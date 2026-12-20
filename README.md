@@ -4,9 +4,13 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.6) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.7) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
+
+## What's new in 0.3.0 beta 7
+
+- **Composer buttons are no longer clipped.** The **Attach** button used a fixed icon-button width while carrying a text label, so it rendered cut off next to **Plugins**. Composer buttons now size to their labels and never shrink or overlap at any window width, and the selected model name stays visible on narrow windows instead of collapsing to a bare chevron.
 
 ## What's new in 0.3.0 beta 6
 
