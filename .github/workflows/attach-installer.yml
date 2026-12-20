@@ -1,0 +1,30 @@
+name: Attach the verified Windows 0.2.2 package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/attach-installer.yml']
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'OJJJN/Ruang-AI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify the original package and attach it to the existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          file=RuangAI-Windows-0.2.2.zip
+          tag=v0.2.2-beta
+          gh api "repos/$GH_REPO/contents/dist/$file?ref=6cd3b0df981f3a237c500090817f494b8d6078e2" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          echo "62ab1b46172a85caa087625f9f7d45c0c2ab81154670b6b9ac8f4e54ab422414  $file" | sha256sum -c -
+          unzip -tq "$file"
+          if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
+            gh release upload "$tag" "$file"
+          fi
+          gh release download "$tag" --pattern "$file" --dir verified
+          cmp "$file" "verified/$file"
