@@ -4,9 +4,14 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.5) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.6) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
+
+## What's new in 0.3.0 beta 6
+
+- **Updates actually take over.** Closing the window leaves the server running, and before beta 6 a freshly installed version could end up opening the older server's UI, so old behaviour (such as the pre-`modelPicker` Coding tools banner) kept showing after updating. The installer now closes a running instance before replacing files, a newly launched version asks an older server on port 17843 to exit and takes over, and **Settings** shows the version that is actually running.
+- **Clearer Coding tools banner.** When the Ruang AI row is already in the Claude Code model picker, the summary says so plainly instead of implying nothing was added, and a kept custom-model slot is reported as kept with the row added separately via `modelPicker`.
 
 ## What's new in 0.3.0 beta 5
 
@@ -23,7 +28,7 @@ Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain
 
 ## Getting started
 
-1. On Windows 11 x64, extract the ZIP and run the unsigned installer. Quit any older instance from Settings first.
+1. On Windows 11 x64, extract the ZIP and run the unsigned installer. Any running older instance is closed by the installer.
 2. Open Ruang AI with your usual apps running. On a fresh setup, **Check your PC** estimates which starter models fit. Choose one or more and review the size. **Confirm and install** downloads only your selection and installs Ollama via WinGet if needed. You can also skip setup and return from **Models**. Existing models are reused and reported as skipped during setup, which shows each stage (checking, installing or starting Ollama, then downloading model X of Y) with overall progress from real download bytes. Coding-tool integrations and automatic plugin selection require Qwen 3.5 4B.
 3. Open Ruang AI and type `/help`. Help works without a model. Once a model is ready, attach a document or photo and ask a question about it. When a newer release exists, Settings offers a checksum-verified in-app update.
 

@@ -43,6 +43,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `<script>if(window.opener){window.opener.postMessage(location.search,location.origin);window.close()}</script>Return to Ruang AI. If this window stays open, paste the full URL in the Gmail confirmation field.`)
 		return
 	}
+	if r.URL.Path == "/version" {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"version": appVersion})
+		return
+	}
 	if r.URL.Path == "/" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(page)

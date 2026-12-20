@@ -58,6 +58,8 @@ func (r vsMergeResult) summary() string {
 		b.WriteString("VS Code configuration was not changed. ")
 	} else if r.Changed {
 		b.WriteString("VS Code configuration updated (" + r.Target + "). ")
+	} else if strings.Contains(strings.Join(r.Skipped, ";"), "modelPicker row (Ruang AI already listed)") {
+		b.WriteString("The \"" + ruangModelName + "\" row is already in the Claude Code model picker; nothing changed. ")
 	} else {
 		b.WriteString("VS Code configuration already contains the Ruang AI entries; nothing changed. ")
 	}
@@ -368,7 +370,7 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 			}
 		}
 	case option != "":
-		result.Skipped = append(result.Skipped, "ANTHROPIC_CUSTOM_MODEL_OPTION (slot already used by "+option+"; replace it by hand if you want the Ruang AI row instead)")
+		result.Skipped = append(result.Skipped, "ANTHROPIC_CUSTOM_MODEL_OPTION (slot already used by "+option+", kept; the Ruang AI row is added separately via modelPicker)")
 	default:
 		for _, entry := range [][2]string{
 			{"ANTHROPIC_CUSTOM_MODEL_OPTION", model},
@@ -478,6 +480,24 @@ func mergeModelPicker(cl *configFile, model string) (bool, error) {
 		var m string
 		if json.Unmarshal(o["model"], &m) == nil && m == model {
 			found = true
+			// Refresh a stale label/description on our own row.
+			label, _ := json.Marshal(ruangModelName)
+			desc, _ := json.Marshal(ruangModelDesc)
+			if string(o["label"]) != string(label) || string(o["description"]) != string(desc) {
+				o["label"] = label
+				o["description"] = desc
+				raw, err := json.Marshal(options)
+				if err != nil {
+					return false, err
+				}
+				picker["options"] = raw
+				rawPicker, err := json.Marshal(picker)
+				if err != nil {
+					return false, err
+				}
+				cl.root["modelPicker"] = rawPicker
+				changed = true
+			}
 		}
 	}
 	if !found {

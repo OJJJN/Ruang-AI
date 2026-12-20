@@ -10,6 +10,15 @@ import (
 
 func main() {
 	ln, e := net.Listen("tcp", addr)
+	if e != nil && takeOverOldInstance("http://"+addr) {
+		// An older version held the port and was asked to exit;
+		// wait for it to release the port, then serve this version
+		// instead of opening the old server's UI.
+		for i := 0; i < 50 && e != nil; i++ {
+			time.Sleep(100 * time.Millisecond)
+			ln, e = net.Listen("tcp", addr)
+		}
+	}
 	if e != nil {
 		openUI()
 		return

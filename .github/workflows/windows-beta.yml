@@ -37,7 +37,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
           1..2 | ForEach-Object {
-            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.5.exe -ArgumentList '/S' -PassThru -Wait
+            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.6.exe -ArgumentList '/S' -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw 'Setup failed' }
             if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
           }
@@ -50,6 +50,8 @@ jobs:
           Start-Sleep 4
           $ui = Invoke-WebRequest $base
           if (!$ui.Content.Contains('agentBtn')) { throw 'Missing Agent Mode' }
+          $ver = Invoke-RestMethod "$base/version"
+          if ($ver.version -ne '0.3.0-beta.6') { throw "Wrong running version: $($ver.version)" }
           $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
           if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
           $headers = @{'X-Ruang'='1'; Origin=$base}
@@ -66,15 +68,15 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $setup = 'RuangAI-Setup-0.3.0-beta.5.exe'
-          $zip = 'RuangAI-Windows-0.3.0-beta.5.zip'
+          $setup = 'RuangAI-Setup-0.3.0-beta.6.exe'
+          $zip = 'RuangAI-Windows-0.3.0-beta.6.zip'
           ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
           Compress-Archive -Path $setup, 'Guide.txt', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
           ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: windows-beta
-          path: RuangAI-Windows-0.3.0-beta.5.zip*
+          path: RuangAI-Windows-0.3.0-beta.6.zip*
           if-no-files-found: error
   publish:
     needs: windows
@@ -91,8 +93,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.3.0-beta.5
-          file=RuangAI-Windows-0.3.0-beta.5.zip
+          tag=v0.3.0-beta.6
+          file=RuangAI-Windows-0.3.0-beta.6.zip
           tr -d '\r' < "$file.sha256" | sha256sum -c -
           unzip -tq "$file"
-          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 5 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. Quit any previous version from Settings first. The installer only installs Ruang AI and does not download models or install Ollama. New in beta 5: Claude Code picker row appears even when the custom slot is used by a gateway model (modelPicker), with a reversible switch to the local Ruang AI gateway and exact restore; Copilot reload and visibility guidance; VS Code extension installs only with explicit approval, allowlisted official Marketplace IDs via the VS Code CLI. Also from beta 4: on-topic search, Agent Mode plan checklist, attach documents and photos, checksum-verified in-app update. Verify the ZIP with the attached .sha256 file; SHA256.txt inside the ZIP covers the installer."
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 6 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. Any running older instance is closed by the installer and by the new version taking over its port, so the updated app is the one that actually runs. The installer only installs Ruang AI and does not download models or install Ollama. New in beta 6: fixes the stale-version trap where an older Ruang AI server kept serving its UI after updating (the pre-modelPicker Coding tools banner on beta 5): the installer closes a running instance before replacing files, a newly launched version asks an older server on port 17843 to exit and takes over, Settings shows the running version, and the Coding tools banner now states plainly when the Ruang AI picker row is already listed. Also from beta 5: on-topic search, Agent Mode plan checklist, attach documents and photos, checksum-verified in-app update. Verify the ZIP with the attached .sha256 file; SHA256.txt inside the ZIP covers the installer."
