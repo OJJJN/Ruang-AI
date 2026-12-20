@@ -4,9 +4,16 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Previous beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.2.2-beta) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.3) · [Hermes credits](HERMES.md)
 
-Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English.
+Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
+
+## What's new in 0.3.0 beta 3
+
+- **Coding tools** adds the local Qwen 3.5 4B model to Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue by merging only missing entries into your existing configuration. Your default model and custom gateway stay untouched, changed files get a timestamped backup first, and running it again changes nothing. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual steps instead of an unsafe automatic edit.
+- The local gateway now also serves OpenAI-compatible Chat Completions, Responses and Models, alongside Anthropic Messages.
+- Setup shows honest progress: checking, installing or starting Ollama, then downloading model X of Y with overall progress from real download bytes. Models that are already installed are reported as skipped.
+- Sidebar spacing is fixed, so hover states no longer touch each other.
 
 ## Getting started
 
@@ -53,7 +60,7 @@ The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/he
 ## Data and connections
 
 - Chats, document excerpts, skills, and memory live in your browser profile without extra encryption. Export important chats before clearing site data. Global memory is shared across projects.
-- On `main`, questions about current events, weather, prices, or similar topics can trigger a web search even when the Web button is off. Up to 200 characters of the question may leave the device. Keep private data out of search queries and scheduled prompts.
+- Questions about current events, weather, prices, or similar topics can trigger a web search even when the Web button is off. Up to 200 characters of the question may leave the device. Keep private data out of search queries and scheduled prompts.
 - Scheduled prompts run while the window is open. A missed run can fire when you reopen it.
 - MCP, Gmail read-only access, and ElevenLabs are optional. Bring your own credentials.
 

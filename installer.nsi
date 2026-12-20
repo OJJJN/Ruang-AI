@@ -3,11 +3,11 @@ Unicode true
 !define MUI_ICON "assets\ruang.ico"
 !define MUI_UNICON "assets\ruang.ico"
 Name "Ruang AI"
-OutFile "RuangAI-Setup-0.3.0-beta.2.exe"
+OutFile "RuangAI-Setup-0.3.0-beta.3.exe"
 InstallDir "$LOCALAPPDATA\Programs\RuangAI"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.3.0-beta.2 for Windows"
+!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.3.0-beta.3 for Windows"
 !define MUI_WELCOMEPAGE_TEXT "Install Ruang AI for your Windows account. Quit any previous instance from Settings first. You can check your PC and choose models after opening the app. This installer does not download models or install Ollama."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -30,7 +30,7 @@ Section
  CreateShortCut "$SMPROGRAMS\Ruang AI.lnk" "$INSTDIR\RuangAI.exe" "" "$INSTDIR\RuangAI.exe" 0
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayName" "Ruang AI"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayIcon" '"$INSTDIR\RuangAI.exe",0'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.3.0-beta.2"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.3.0-beta.3"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
