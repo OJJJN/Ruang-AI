@@ -187,7 +187,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 #packNote,#fitMeta{font-size:14px;color:var(--muted)}
 #fitRows small,#packRows small{display:block}
 #agentHint:not(:empty){font-size:12px;line-height:1.5;color:var(--muted);padding:0 6px 8px}
-.agentSteps{font-size:13px;line-height:1.6;color:var(--muted);padding:4px 0 10px}
+.agentSteps{font-size:13px;line-height:1.6;color:var(--muted);padding:4px 0 10px}.planGoal{font-weight:600;color:var(--ink);margin-bottom:4px}.planStep{display:flex;gap:8px;align-items:baseline;padding:2px 0}.planStep .mark{width:16px;text-align:center;flex:none}.planStep.running{color:var(--ink)}.planStep.done{color:var(--accent)}.planStep small{display:block;color:var(--muted)}#attachBar{display:flex;gap:8px;flex-wrap:wrap;padding:0 2px 8px}#attachBar:empty{display:none}.attachChip{display:flex;align-items:center;gap:8px;background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:5px 8px 5px 5px;font-size:12px;max-width:260px}.attachChip img{width:42px;height:42px;object-fit:cover;border-radius:8px}.attachChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attachChip button{border:0;padding:2px 5px;color:var(--muted)}.user img{max-width:220px;border-radius:12px;display:block;margin-top:8px}.box.dragover{outline:2px dashed var(--accent);outline-offset:-6px}
 .agentSteps:empty{display:none}
 #agentBtn{font-weight:600}
 @media(max-width:575px){.box .bar{gap:3px}.box .bar button:not(#send){padding:6px}.box .bar #modelBtn{max-width:25%}.box .bar #count:empty{display:none}}
@@ -227,6 +227,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <main><header><button id=expand class=icon title="Open sidebar"></button><span id=scope></span><div id=status>Connecting…</div><button class=icon id=exportChat title="Export chat"></button><button class=icon id=quickTheme title="Switch theme"></button><button id=helpBtn class=icon title="Help and commands"></button></header>
 <div id=tip class=off></div><dialog id=onboard aria-labelledby=checkTitle><div class=row><div class=bar><img width=28 height=28 src="/favicon.ico" alt=""><b>Ruang AI</b></div><span id=checkStep></span></div><h2 id=checkTitle></h2><div id=checkPanel></div><div class=pcActions><button id=checkSkip>Skip for now</button><button id=checkBack>Back</button><button class=send id=checkNext>Continue</button></div></dialog><dialog id=question><div class=row><h2 id=askTitle></h2><button class=icon data-close title="Close"></button></div><p id=askBody></p><input class=field id=askInput maxlength=110><div class=row><button id=askCancel>Cancel</button><button class=send id=askOK>Continue</button></div></dialog><dialog id=prefs><div class=row><h2>Settings</h2><button class=icon title="Close" data-close></button></div><h3>Appearance</h3><div id=themeBar role=group aria-label="Theme options"></div><div class=off><select id=theme aria-label="Theme"><option value=auto>System</option><option value=dark>Dark</option><option value=light>Light</option></select></div>
 <div id=meters><h3>Device performance</h3><div id=stats></div></div>
+<div id=updateRow class=row style="align-items:center"><div><b>Update</b><small id=updateState style="display:block;line-height:1.5;margin-top:4px">Checking for updates…</small></div><button id=updateBtn>Check for updates</button></div>
 <div id=releaseRow><div><b>GPU memory</b><small id=gpuState>Checking model status…</small></div><button id=release>Unload model</button></div>
 <button id=exit>Quit Ruang AI</button></dialog>
 <dialog id=help><div class=row><h2>Help</h2><button class=icon title="Close" data-close></button></div><p>Help works offline without a model. Choose a command or type <b>/</b> in the message box.</p><div id=helpList></div><h3>Getting started</h3><p>Open Models to choose a model. Attach a document to add it to your project. Auto picks a model based on your task and available resources.</p></dialog>
@@ -240,8 +241,8 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <h3>Chat history</h3><input class=field id=findChat placeholder="Search titles and messages…"><div id=threads></div>
 </div>
 <div id=knowledge>
-<p>Add a text-based PDF, DOCX, XLSX, TXT, CSV or Markdown file. Its text stays in this project.</p>
-<div class=row><button class=send id=upload>Add document</button><label><input type=checkbox id=rag checked> Use documents as sources</label></div>
+<p>Add a PDF, DOCX, XLSX, TXT, CSV, Markdown or JSON file, or attach a photo in chat. Document text stays in this project and is used as context.</p>
+<div class=row><button class=send id=upload>Add document or photo</button><label><input type=checkbox id=rag checked> Use documents as sources</label></div>
 <div id=docList></div><h3>Search excerpts</h3><input class=field id=docQuery placeholder="Search keywords, files or spreadsheet cells…"><div id=results></div>
 <h3>Project memory</h3><p>These notes apply to all chats in this project. Type <b>/remember</b> in chat to add a note.</p>
 <textarea class=field id=memory maxlength=1600 placeholder="For example, cite your sources and answer in English."></textarea><button id=saveMemory class=send>Save memory</button> <button id=clearMemory>Clear</button>
@@ -299,7 +300,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div id=convo><div id=hello><h1>What would you like to work on?</h1>
 <div class=tiles><button data-q="Find reliable sources about ">Research the web</button><button data-q="Review this code and explain the issue.&#10;">Review code</button><button data-q="Summarize this text in three key points.&#10;">Summarize text</button></div></div><div id=log></div></div>
 </div></section>
-<footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md" multiple><div id=labels></div><div class=box><textarea id=q rows=2 maxlength=5500 placeholder="Message Ruang AI or type /help" aria-label="Message"></textarea><div id=agentHint aria-live=polite></div><div class=bar><button type=button id=agentBtn aria-pressed=false aria-label="Agent Mode" title="Agent Mode">Agent</button><button class=icon id=attach title="Attach a document"></button><button id=autoTool title="Choose a plugin for this request"></button><button id=web title="Search the web"></button><small id=count></small><button id=modelBtn title="Choose a model">Auto</button><button class=send id=send title="Send message"></button></div></div><small class=hint id=hint></small></footer></main>
+<footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md,.json,.log,.xml,.yaml,.yml,image/png,image/jpeg,image/webp,image/gif" multiple><div id=labels></div><div class=box id=composer><div id=attachBar aria-live=polite></div><textarea id=q rows=2 maxlength=5500 placeholder="Message Ruang AI or type /help" aria-label="Message"></textarea><div id=agentHint aria-live=polite></div><div class=bar><button type=button id=agentBtn aria-pressed=false aria-label="Agent Mode" title="Agent Mode">Agent</button><button class=icon id=attach title="Attach a document or photo">Attach</button><button id=autoTool title="Choose a plugin for this request"></button><button id=web title="Search the web"></button><small id=count></small><button id=modelBtn title="Choose a model">Auto</button><button class=send id=send title="Send message"></button></div></div><small class=hint id=hint></small></footer></main>
 <script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('off',!v)
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
@@ -426,6 +427,18 @@ for(let [label,v,txt] of [['CPU',a.CPU],['RAM',a.RAM],['GPU',a.GPU,a.Total?a.GPU
 }catch(e){if(!closed)$('status').textContent="Local engine disconnected"}}
 
 $('setup').onclick=openSetup
+let updateInfo=null
+async function checkUpdate(manual){try{let d=await(await call('update/check')).json();updateInfo=d
+ if(d.available){$('updateState').textContent='Version '+d.latest+' is available (you have '+d.current+'). Chats, documents and models stay.';$('updateBtn').textContent='Download & install update'
+  if(!manual&&localStorage.ruangUpdateSeen!==d.latest)note('Ruang AI '+d.latest+' is available. Open Settings to update.')}
+ else{$('updateState').textContent='Ruang AI '+d.current+' is the latest version.';$('updateBtn').textContent='Check for updates';if(manual)note('Ruang AI is up to date.')}
+}catch(e){$('updateState').textContent=e.message;if(manual)note(e.message)}}
+$('updateBtn').onclick=async()=>{if(!updateInfo?.available)return checkUpdate(true)
+ if(!await ask('Download and install Ruang AI '+updateInfo.latest+'? The download is checksum-verified first. Ruang AI will close and the installer will update it in place. Your chats, documents and downloaded models stay.'))return
+ $('updateBtn').disabled=true;$('updateState').textContent='Downloading and verifying update…'
+ try{await call('update/install');localStorage.ruangUpdateSeen=updateInfo.latest;$('updateState').textContent='Installer started. Ruang AI is closing…';note('Update installer started.')}
+ catch(e){note(e.message);$('updateState').textContent=e.message;$('updateBtn').disabled=false}}
+checkUpdate(false)
 for(let id of ['exit','release'])$(id).onclick=async()=>{try{if(demo&&id==='exit'){ $('prefs').close();note("Close the tab to exit the demo.");return}if(id==='exit'&&!await ask("End this session and stop active downloads?"))return;await call(id);if(id==='exit'){$('prefs').close();closed=true;document.body.textContent="Ruang AI has stopped. You can close this window.";window.close()}else{note("Model unloaded. It will load again with your next message.");update()}}catch(e){note(e.message)}}
 function toggle(v){web=v;$('web').classList.toggle('active',v);paint('web','web','Web');$('web').setAttribute('aria-pressed',String(v));$('hint').textContent=v?"The first 200 characters go to DuckDuckGo and, if needed, Wikipedia. Leave out private details.":"Questions about current events may trigger a web search. Type /help for more."}
 $('web').onclick=()=>toggle(!web)
@@ -479,7 +492,7 @@ function renderMarkdown(el,src){
 // --- akhir markdown ---
 
 // --- Fitur ala Hermes: auto-web, jadwal, memori global ---
-function needsWeb(q){return /\b(hari ini|terbaru|terkini|berita|cuaca|harga|kurs|jadwal|skor|hasil pertandingan|versi terbaru|rilis terbaru|saat ini|latest|today|current|news|weather|price)\b/i.test(q)}
+function needsWeb(q){return /^(who is|who's|siapa)\b/i.test(q.trim())||/\b(hari ini|terbaru|terkini|berita|cuaca|harga|kurs|jadwal|skor|hasil pertandingan|versi terbaru|rilis terbaru|saat ini|latest|today|current|news|weather|price)\b/i.test(q)}
 function nextRun(everyMinutes,from){return from+Math.max(15,everyMinutes)*60000}
 let schedules=[];try{schedules=JSON.parse(localStorage.ruangSchedules||'[]')}catch{}
 function saveSchedules(){try{localStorage.ruangSchedules=JSON.stringify(schedules)}catch{}}
@@ -526,24 +539,24 @@ const agentSearch=agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari su
 const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
  const originalPrompt=$('q').value
  if(researchMode){
- const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':"DuckDuckGo, Wikipedia and Crossref"
+ const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':"DuckDuckGo and Wikipedia"
  if(!await ask("Send this query to "+dest+"? Only the first 200 characters will be sent.\n\n"+Array.from(q).slice(0,200).join('')))return
  if(controller)return
  }
-controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput()
-let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};add(log,agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,'bubble user');let info=add(log,"Preparing…",'info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
+controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput();const sentImages=pendingImages;pendingImages=[];renderAttachBar()
+let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};let userBubble=add(log,agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,'bubble user');for(let im of sentImages){let img=document.createElement('img');img.src=im.dataUrl;img.alt=im.name;userBubble.append(img)};let info=add(log,"Preparing…",'info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
 let trace=agent?add(log,'','agentSteps'):null,trail=[]
 if(trace)trace.setAttribute('role','status')
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
-try{let started=performance.now();let toolRefs=(agent||researchMode)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
+try{let started=performance.now();let toolRefs=(agent||researchMode)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
 showRefs(links,refs)
 const useWeb=!!researchMode||(!agent&&(web||needsWeb(q)))
-let res=await call('chat',{Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:'en',Research:researchMode,Messages:[...prior,msg]},controller.signal)
+let res=await call('chat',{Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language||'en',Images:sentImages.map(x=>x.base64),Research:researchMode,Messages:[...prior,msg]},controller.signal)
 let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
 for(let l of lines){let p=JSON.parse(l);if(p.error)throw Error(p.error)
 if(p.why)info.textContent=(names[p.model]||p.tag||"Local")+' · '+p.why
-if(trace&&p.step){trail.push(p.step);trace.textContent=trail.join('  ›  ')}
+if(trace&&p.plan){trace.dataset.plan='1';trace.replaceChildren();if(p.goal)add(trace,p.goal,'planGoal');for(let st of p.plan){let row=add(trace,'','planStep '+st.status);add(row,st.status==='done'?'✓':st.status==='running'?'◐':'○','mark','span');let body=add(row,st.title,'','span');if(st.detail)add(body,st.detail,'','small')}}else if(trace&&p.step&&!trace.dataset.plan){trail.push(p.step);trace.textContent=trail.join('  ›  ')}
 if(p.retry)info.textContent+=' · '+p.retry
 if(p.text){if(!first){first=performance.now()-started;info.textContent+=" · first token "+(first/1000).toFixed(1)+" s"}raw+=p.text;renderMarkdown(answer,raw)}
 if(p.sources)sources=p.sources;if(p.sources)p.sources.forEach((x,i)=>{let a=add(links,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer';a.dataset.tip=x.Snippet})
@@ -553,7 +566,7 @@ if(researchMode&&raw.trim()){
  const ids=Array.from(raw.matchAll(/\[(\d+)\]/g),m=>Number(m[1]))
  if(!ids.length||ids.some(i=>i<1||i>sources.length))info.textContent+=" · Check missing or out-of-range citations"
 }
-if(agent&&trail.length)info.textContent+=' · '+trail.join(' › ');if(trace)trace.remove();if(raw.trim()){saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
+if(agent&&trail.length&&!trace?.dataset.plan)info.textContent+=' · '+trail.join(' › ');if(trace&&!trace.dataset.plan)trace.remove();if(raw.trim()){saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
 }catch(e){if(trace)trace.textContent+=e.name==='AbortError'?" · Stopped":" · Failed";if(/empty/i.test(e.message)){info.textContent+=" · empty response";let b=add(log,"Try again",'','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?"Stopped.":e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText("Working…");await f();statusText("Done.")}catch(e){note(e.message);statusText("Could not complete the request.")}finally{$(id).disabled=false}}}
@@ -693,7 +706,7 @@ function renderSpace(){syncAll();
  $('projectTitle').textContent=project.name
  $('labels').replaceChildren()
  if(project.rag&&project.docs.length)add($('labels'),project.docs.length+" active documents",'contextTag')
- if(project.memory)add($('labels'),"Project memory",'contextTag')
+ if(project.memory)add($('labels'),"Project memory",'contextTag');renderAttachBar()
  $('recent').replaceChildren();$('threads').replaceChildren();$('docList').replaceChildren()
  if(project.chats.length)add($('recent'),"Recent",'label')
  let search=$('findChat').value.toLowerCase()
@@ -741,7 +754,7 @@ function makeDoc(name,parts){
  if(!chunks.length)throw Error("No text found. Run OCR on scanned PDFs first.")
  return {id:uid(),name,parts:parts.map(x=>x.At),chunks}
 }
-function retrieve(q,limit=4){
+function retrieve(q,limit=4,forceRecent=false){
  let terms=[...new Set(tokenize(q))].slice(0,45),all=[],df=terms.map(()=>0)
  for(let d of project.docs){for(let ch of d.chunks){
  let words=tokenize(d.name+' '+ch.at+' '+ch.text),freq=new Map()
@@ -752,7 +765,7 @@ function retrieve(q,limit=4){
  let avg=all.reduce((sum,x)=>sum+x.len,0)/(all.length||1)||1
  for(let x of all)x.score=x.counts.reduce((s,f,i)=>s+Math.log(1+(all.length-df[i]+.5)/(df[i]+.5))*f*2.2/(f+1.2*(.25+.75*x.len/avg)),0)
  let sorted=all.filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
- if(!sorted.length&&/ringkas|rangkum|dokumen|summary|summar|file/i.test(q))sorted=all
+ if(!sorted.length&&(forceRecent||/ringkas|rangkum|dokumen|document|summary|summar|file|lampiran|attached|\bini\b|\bthis\b/i.test(q)))sorted=[...all].reverse()
  return sorted.slice(0,limit).map(({ch,d},i)=>({label:'[D'+(i+1)+'] '+d.name+' · '+ch.at,text:ch.text}))
 }
 function findDocs(){let q=$('docQuery').value.trim();$('results').replaceChildren();if(q){showRefs($('results'),retrieve(q,12));if(!$('results').children.length)add($('results'),"No matches.",'','p')}}
@@ -766,13 +779,31 @@ async function readFile(f){
  try{if(doc.numPages>400)throw Error("PDFs must have 400 pages or fewer.");for(let i=1;i<=doc.numPages;i++){let p=await doc.getPage(i),t=await p.getTextContent();parts.push({At:"p. "+i,Text:t.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')});p.cleanup?.()}}finally{await task.destroy()}
  }else if(/\.(docx|xlsx)$/i.test(f.name)){
  let r=await fetch('/office',{method:'POST',headers:{'X-Ruang':'1'},body:f});if(!r.ok)throw Error(await r.text());parts=await r.json()||[]
- }else if(/\.(txt|md|csv)$/i.test(f.name))parts=[{At:'teks',Text:await f.text()}]
- else throw Error("Use PDF, DOCX, XLSX, CSV, TXT or Markdown.")
+ }else if(/\.(txt|md|csv|json|log|xml|yaml|yml)$/i.test(f.name))parts=[{At:'teks',Text:await f.text()}]
+ else throw Error("Use PDF, DOCX, XLSX, CSV, TXT, Markdown, JSON or a photo (PNG, JPG, WebP, GIF).")
  if(parts.reduce((n,p)=>n+p.Text.length,0)>5000000)throw Error("Documents cannot exceed 5 million characters.")
  return makeDoc(f.name,parts)
 }
 $('attach').onclick=$('upload').onclick=()=>{if(locked())return;if(demo){project.docs.push(makeDoc("Sprint plan "+(project.docs.length+1)+'.txt',[{At:'Sprint',Text:"The sprint covers login tests and fixes for the reporting page."}]));renderSpace();return note("The demo adds a sample document without reading local files.")} $('pick').click()}
-$('pick').onchange=async()=>{reading=true;let errors=[];for(let f of $('pick').files){note("Reading "+f.name+'…');try{let d=await readFile(f);project.docs.push(d);project.rag=true;$('rag').checked=true;persist()}catch(e){errors.push(f.name+' · '+e.message)}}reading=false;renderSpace();$('pick').value='';note(errors.join(' / ')||"Document saved. Ask about it in chat.")}
+let pendingImages=[]
+function renderAttachBar(){let bar=$('attachBar');if(!bar)return;bar.replaceChildren()
+ for(let [i,im] of pendingImages.entries()){let chip=add(bar,'','attachChip');let img=document.createElement('img');img.src=im.dataUrl;img.alt='';chip.append(img);add(chip,im.name+' · photo','span','span');let x=add(chip,'×','','button');x.title='Remove photo';x.onclick=()=>{pendingImages.splice(i,1);renderAttachBar()}}
+ if(project)for(let d of project.docs){let chip=add(bar,'','attachChip');chip.append(icon('doc'));add(chip,d.name+' · '+d.chunks.length+' excerpts · ready','span','span');let x=add(chip,'×','','button');x.title='Remove document';x.onclick=async()=>{if(locked()||!await ask("Remove "+d.name+" from this project?"))return;project.docs=project.docs.filter(v=>v!==d);persist();renderSpace();renderAttachBar()}}}
+async function readImage(f){if(f.size>25*1024**2)throw Error("Photos must be 25 MB or smaller.")
+ let bmp=await createImageBitmap(f),scale=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas')
+ c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height)
+ let dataUrl=c.toDataURL('image/jpeg',.85);return{name:f.name,dataUrl,base64:dataUrl.split(',')[1]}}
+async function handleFiles(files){if(locked()||!files.length)return;reading=true;let errors=[],added=[]
+ for(let f of files){note("Reading "+f.name+'…');try{
+  if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif)$/i.test(f.name)){if(pendingImages.length>=4)throw Error("Attach up to 4 photos at a time.");pendingImages.push(await readImage(f));added.push(f.name+' (photo, sent with your next message)')}
+  else{let d=await readFile(f);project.docs.push(d);project.rag=true;$('rag').checked=true;persist();added.push(f.name+' ('+d.chunks.length+' excerpts, in context)')}
+ }catch(e){errors.push(f.name+' · '+e.message)}}
+ reading=false;renderSpace();renderAttachBar();note(errors.join(' / ')||("Attached: "+added.join(', ')+". Ask about it in chat."))}
+$('pick').onchange=async()=>{await handleFiles([...$('pick').files]);$('pick').value=''}
+$('composer').addEventListener('dragover',e=>{e.preventDefault();$('composer').classList.add('dragover')})
+$('composer').addEventListener('dragleave',()=>$('composer').classList.remove('dragover'))
+$('composer').addEventListener('drop',e=>{e.preventDefault();$('composer').classList.remove('dragover');handleFiles([...e.dataTransfer.files])})
+$('q').addEventListener('paste',e=>{let files=[...e.clipboardData.files];if(files.length){e.preventDefault();handleFiles(files)}})
 let autoTool=true
 $('autoTool').onclick=()=>{autoTool=!autoTool;$('autoTool').classList.toggle('active',autoTool);$('autoTool').setAttribute('aria-pressed',String(autoTool))}
 async function invokeTool(q,signal){

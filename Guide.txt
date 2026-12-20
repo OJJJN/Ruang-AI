@@ -21,6 +21,12 @@ changing your existing setup or default model (a backup is written
 first), and shows manual steps for other tools. Integrations and
 automatic plugin selection need Qwen 3.5 4B.
 
+Attach documents or photos with the Attach button, drag and drop, or
+paste. Photos need a vision model (Qwen 3.5 or Gemma 4). Settings
+checks GitHub for a newer release; Download & install update verifies
+checksums, then updates in place without touching chats, documents or
+downloaded models.
+
 Chats, documents and settings are stored in your browser profile.
 Export chats before clearing browser data. Web searches and plugins
 can send data outside your PC. Keep sensitive text out of queries.

@@ -81,3 +81,7 @@ func storageFree() int64 { return 70 << 30 }
 func systemInfo() deviceInfo {
 	return deviceInfo{CPU: "Simulated CPU", GPU: "Simulated GPU", DiskFree: storageFree(), TotalMiB: 16384, AvailableMiB: freeRAM()}
 }
+
+func launchInstaller(path string) error {
+	return errors.New("In-app update installs on Windows only.")
+}

@@ -26,6 +26,61 @@ func language(locale string) string {
 	}
 	return l
 }
+
+var searchStop = map[string]bool{"who": true, "what": true, "when": true, "where": true, "why": true, "how": true, "is": true, "are": true, "the": true, "a": true, "an": true, "about": true, "tell": true, "me": true, "please": true, "siapa": true, "apa": true, "kapan": true, "dimana": true, "mengapa": true, "bagaimana": true, "adalah": true, "tentang": true, "tolong": true, "cari": true, "carikan": true, "info": true, "informasi": true, "agent": true}
+
+func searchCore(q string) string {
+	q = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(q), "/agent"))
+	low := strings.ToLower(q)
+	for _, p := range []string{"who is ", "who's ", "what is ", "tell me about ", "siapa itu ", "siapa ", "apa itu ", "cari info tentang ", "carikan info tentang ", "info tentang "} {
+		if strings.HasPrefix(low, p) {
+			q = strings.TrimSpace(q[len(p):])
+			break
+		}
+	}
+	return strings.Trim(strings.TrimSpace(q), "?.! ")
+}
+func queryTokens(q string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, k := range words.FindAllString(strings.ToLower(searchCore(q)), -1) {
+		if len(k) > 1 && !searchStop[k] && !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	return out
+}
+func personIntent(q string) bool {
+	low := strings.ToLower(q)
+	return strings.HasPrefix(low, "who is") || strings.HasPrefix(low, "who's") || strings.HasPrefix(low, "siapa") || strings.Contains(low, " profile") || strings.Contains(low, " profil")
+}
+func queryVariants(q string) []string {
+	core := searchCore(q)
+	if core == "" {
+		return []string{q}
+	}
+	var out []string
+	seen := map[string]bool{}
+	add := func(v string) {
+		if v != "" && !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	if len(queryTokens(core)) >= 2 {
+		add("\"" + core + "\"")
+	}
+	add(core)
+	if personIntent(q) {
+		add("\"" + core + "\" profile")
+		add(core + " LinkedIn GitHub portfolio")
+	}
+	return out
+}
+func academicIntent(q string) bool {
+	return regexp.MustCompile(`(?i)\b(paper|papers|journal|jurnal|doi|arxiv|preprint|publication|publikasi|research paper|artikel ilmiah|tesis|thesis)\b`).MatchString(q)
+}
 func rankSources(q string, rows []Source) []Source {
 	type hit struct {
 		s     Source
@@ -34,10 +89,8 @@ func rankSources(q string, rows []Source) []Source {
 	}
 	var hits []hit
 	tokens := map[string]bool{}
-	for _, k := range words.FindAllString(strings.ToLower(q), -1) {
-		if len(k) > 1 {
-			tokens[k] = true
-		}
+	for _, k := range queryTokens(q) {
+		tokens[k] = true
 	}
 	seen := map[string]bool{}
 	for _, s := range rows {
@@ -65,7 +118,7 @@ func rankSources(q string, rows []Source) []Source {
 		seen[id] = true
 		score := 0
 		title := strings.Join(words.FindAllString(strings.ToLower(s.Title), -1), " ")
-		phrase := strings.Join(words.FindAllString(strings.ToLower(q), -1), " ")
+		phrase := strings.Join(queryTokens(q), " ")
 		if phrase != "" && strings.Contains(title, phrase) {
 			score += 8
 			if title == phrase {
@@ -83,6 +136,28 @@ func rankSources(q string, rows []Source) []Source {
 					counted[k] = true
 				}
 			}
+		}
+		// Relevance gate: a source must actually cover the query, not just
+		// share one common word (e.g. a surname). Irrelevant hits are dropped
+		// instead of being handed to the model as "evidence".
+		covered := map[string]bool{}
+		for _, k := range words.FindAllString(strings.ToLower(s.Title+" "+s.Snippet), -1) {
+			if tokens[k] {
+				covered[k] = true
+			}
+		}
+		need := len(tokens)
+		if need > 2 {
+			need = (len(tokens)*3 + 4) / 5
+		}
+		if need > 4 {
+			need = 4
+		}
+		if len(tokens) > 0 && len(covered) < need {
+			continue
+		}
+		if phrase != "" && strings.Contains(strings.ToLower(s.Title+" "+s.Snippet), phrase) {
+			score += 6
 		}
 		hits = append(hits, hit{s, score, strings.TrimPrefix(u.Hostname(), "www.")})
 	}
@@ -143,17 +218,21 @@ func research(ctx context.Context, q, locale, mode string) []Source {
 		return rankSources(q, paperSources(ctx, q))
 	}
 	if mode != "grounded-citations" {
-		return rankSources(q, webSources(ctx, q, lang, false))
+		return enrichSources(ctx, q, rankSources(q, webSources(ctx, q, lang, false)))
 	}
-	ch := make(chan []Source, 1)
-	go func() { ch <- paperSources(ctx, q) }()
+	// Crossref only for academic intent; a person/general question must not
+	// be answered from unrelated papers.
 	rows := webSources(ctx, q, lang, true)
-	select {
-	case papers := <-ch:
-		rows = append(rows, papers...)
-	case <-ctx.Done():
+	if academicIntent(q) {
+		ch := make(chan []Source, 1)
+		go func() { ch <- paperSources(ctx, q) }()
+		select {
+		case papers := <-ch:
+			rows = append(rows, papers...)
+		case <-ctx.Done():
+		}
 	}
-	return rankSources(q, rows)
+	return enrichSources(ctx, q, rankSources(q, rows))
 }
 func search(ctx context.Context, q string) []Source { return research(ctx, q, "id", "") }
 

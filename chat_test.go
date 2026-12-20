@@ -56,3 +56,16 @@ func TestStreamChatEmptyAndText(t *testing.T) {
 		t.Fatalf("text stream: sent=%v speed=%v got=%q err=%v", sent, speed, got, err)
 	}
 }
+
+func TestValidImages(t *testing.T) {
+	png := "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII="
+	if validImages([]string{png}) != nil {
+		t.Fatal("png rejected")
+	}
+	if validImages([]string{"aGVsbG8gd29ybGQ="}) == nil {
+		t.Fatal("non-image accepted")
+	}
+	if validImages([]string{png, png, png, png, png}) == nil {
+		t.Fatal("too many accepted")
+	}
+}

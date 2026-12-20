@@ -68,7 +68,7 @@ func TestAgentPasses(t *testing.T) {
 			if req.Format != "json" {
 				t.Error("missing plan")
 			}
-			text = `{"steps":["meeting-action-items","weekly-review-planning"]}`
+			text = `{"goal":"Plan the follow-up","steps":[{"id":"meeting-action-items","title":"Extract actions","detail":"Owners and deadlines"},{"id":"weekly-review-planning","title":"Plan the week","detail":"Order the work"}]}`
 		case 2:
 			if !strings.Contains(req.Messages[len(req.Messages)-1].Content, "Separate evidence types") {
 				t.Error("missing Hermes instructions")
@@ -80,15 +80,16 @@ func TestAgentPasses(t *testing.T) {
 			}
 			text = "Draft step two"
 		}
-		json.NewEncoder(w).Encode(map[string]any{"message": Msg{"assistant", text}})
+		json.NewEncoder(w).Encode(map[string]any{"message": Msg{Role: "assistant", Content: text}})
 	}))
 	defer ts.Close()
 	api = ts.URL
 	var events []string
 	opts := map[string]any{}
-	msgs := []Msg{{"user", "Plan follow up for this meeting"}}
+	msgs := []Msg{{Role: "user", Content: "Plan follow up for this meeting"}}
 	got, e := agentRun(context.Background(), Input{Profile: "balanced", Messages: msgs}, tags[0], msgs, opts, func(v any) { events = append(events, fmt.Sprint(v)) })
-	if e != nil || len(events) != 4 || !strings.Contains(got[len(got)-1].Content, "Draft step two") || opts["num_ctx"] != 8192 {
+	joined := strings.Join(events, " ")
+	if e != nil || !strings.Contains(joined, "Extract actions") || !strings.Contains(joined, "Review & revise") || !strings.Contains(got[len(got)-1].Content, "Draft step two") || opts["num_ctx"] != 8192 {
 		t.Fatal(events, e)
 	}
 	if _, e := agentRun(context.Background(), Input{Steps: []string{"meeting-action-items", "weekly-review-planning"}, Profile: "eco"}, tags[0], msgs, opts, func(any) {}); e == nil {

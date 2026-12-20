@@ -4,12 +4,16 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.3) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.4) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## What's new in 0.3.0 beta 3
+## What's new in 0.3.0 beta 4
 
+- **Search that stays on topic.** Person and name questions are searched as exact phrases with profile variants, results must actually cover the question to be used as evidence, Crossref only joins academic searches, and the top relevant pages are read for context. If nothing relevant is found, Ruang AI says so instead of summarising unrelated results.
+- **Agent Mode shows its plan.** The goal and each step appear as a checklist with pending, running and done states, including the source-filtering and final review steps.
+- **Attach documents and photos.** Use **Attach**, drag and drop, or paste. Documents (PDF, DOCX, XLSX, TXT, CSV, Markdown, JSON) show as chips with excerpt counts and are used as context. Photos show a preview and are sent to a vision model (Qwen 3.5 or Gemma 4); if the selected model cannot see images, Ruang AI switches to one that can or tells you to download one.
+- **Update in the app.** Ruang AI checks GitHub releases on launch and notifies you in Settings. **Download & install update** verifies the ZIP and installer checksums before launching the installer, which updates in place. Chats, documents and downloaded models are not touched.
 - **Coding tools** adds the local Qwen 3.5 4B model to Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue by merging only missing entries into your existing configuration. Your default model and custom gateway stay untouched, changed files get a timestamped backup first, and running it again changes nothing. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual steps instead of an unsafe automatic edit.
 - The local gateway now also serves OpenAI-compatible Chat Completions, Responses and Models, alongside Anthropic Messages.
 - Setup shows honest progress: checking, installing or starting Ollama, then downloading model X of Y with overall progress from real download bytes. Models that are already installed are reported as skipped.
@@ -19,7 +23,7 @@ Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain
 
 1. On Windows 11 x64, extract the ZIP and run the unsigned installer. Quit any older instance from Settings first.
 2. Open Ruang AI with your usual apps running. On a fresh setup, **Check your PC** estimates which starter models fit. Choose one or more and review the size. **Confirm and install** downloads only your selection and installs Ollama via WinGet if needed. You can also skip setup and return from **Models**. Existing models are reused and reported as skipped during setup, which shows each stage (checking, installing or starting Ollama, then downloading model X of Y) with overall progress from real download bytes. Coding-tool integrations and automatic plugin selection require Qwen 3.5 4B.
-3. Open Ruang AI and type `/help`. Help works without a model. Once a model is ready, attach a document to the project and ask a question about it.
+3. Open Ruang AI and type `/help`. Help works without a model. Once a model is ready, attach a document or photo and ask a question about it. When a newer release exists, Settings offers a checksum-verified in-app update.
 
 The app opens in Edge or your default browser at `127.0.0.1:17843`. Closing the window leaves the server running. Choose **Settings → Quit Ruang AI** to stop it. See [the Windows guide](Guide.txt).
 

@@ -37,7 +37,7 @@ func TestResearch(t *testing.T) {
 		t.Fatal(pre)
 	}
 	a := research(context.Background(), "GPU", "fr-FR", "grounded-citations")
-	if len(a) != 3 {
+	if len(a) != 2 {
 		t.Fatal(a)
 	}
 	b := research(context.Background(), "GPU", "fr", "papers")
@@ -45,7 +45,7 @@ func TestResearch(t *testing.T) {
 		t.Fatal(b)
 	}
 	r := rankSources("database", []Source{{"a", "https://one.test/x?utm_source=ad", ""}, {"a", "https://one.test/x", ""}, {"database", "https://two.test/", ""}, {"x", "javascript:bad", ""}, {"b", "https://one.test/y", ""}, {"c", "https://one.test/z", ""}})
-	if len(r) != 3 || r[0].Title != "database" {
+	if len(r) != 1 || r[0].Title != "database" {
 		t.Fatal(r)
 	}
 }
@@ -70,5 +70,24 @@ func TestCanonicalPaper(t *testing.T) {
 	a := rankSources("attention", []Source{{"Attention", "https://arxiv.org/pdf/1706.03762.pdf", ""}, {"Attention", "https://arxiv.org/abs/1706.03762", ""}})
 	if len(a) != 1 {
 		t.Fatal(a)
+	}
+}
+
+func TestPersonSearchRelevance(t *testing.T) {
+	rows := []Source{
+		{"Budaya keselamatan pasien di Klinik Pratama", "https://one.test/a", "Pratama clinic safety"},
+		{"Yusuf, Sir Mohamad", "https://en.wikipedia.org/wiki/Yusuf", "Indian landowner"},
+		{"Indonesia at the Asian Games", "https://two.test/b", "Muhamad Asrul Alam and Khaerulloh Akmal Ahdan"},
+		{"Mohamad Fauzan Akmal Pratama", "https://github.com/OJJJN", "Mohamad Fauzan Akmal Pratama builds Ruang AI"},
+	}
+	got := rankSources("who is mohamad fauzan akmal pratama", rows)
+	if len(got) != 1 || got[0].Link != "https://github.com/OJJJN" {
+		t.Fatal(got)
+	}
+	if v := queryVariants("who is mohamad fauzan akmal pratama"); len(v) < 2 || v[0] != "\"mohamad fauzan akmal pratama\"" {
+		t.Fatal(v)
+	}
+	if academicIntent("who is mohamad fauzan akmal pratama") || !academicIntent("papers about GPU scheduling") {
+		t.Fatal("academic gate")
 	}
 }

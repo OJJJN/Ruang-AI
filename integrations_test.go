@@ -17,7 +17,7 @@ func (fixtureTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	case "ollama.com":
 		x = `<a href="/library/test:3b">test 2GB</a><a href="/library/test:cloud">1GB</a>`
 	case "id.wikipedia.org":
-		x = `{"query":{"search":[{"title":"Data","pageid":25}]}}`
+		x = `{"query":{"search":[{"title":"Test data","pageid":25}]}}`
 	case "api.crossref.org":
 		x = `{"message":{"items":[{"title":["Artikel"],"DOI":"test"}]}}`
 	case "registry.modelcontextprotocol.io":
@@ -55,7 +55,7 @@ func TestOfflineConnectors(t *testing.T) {
 		})
 	}
 	ctx := context.Background()
-	if a := search(ctx, "test"); len(a) != 1 || a[0].Title != "Data" {
+	if a := search(ctx, "test"); len(a) != 1 || a[0].Title != "Test data" {
 		t.Fatal(a)
 	}
 	if a, e := catalogPage(ctx, "test", ""); e != nil || len(a) != 1 || a[0]["name"] != "test:3b" {

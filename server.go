@@ -57,6 +57,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/update/check", "/update/install":
+		updateAPIHandler(w, r)
 	case "/compatibility":
 		checkFit(w, r)
 	case "/integrations":

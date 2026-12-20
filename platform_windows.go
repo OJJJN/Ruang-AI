@@ -287,3 +287,7 @@ func systemInfo() deviceInfo {
 	}
 	return d
 }
+
+func launchInstaller(path string) error {
+	return exec.Command(path).Start()
+}
