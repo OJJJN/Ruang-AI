@@ -1,6 +1,6 @@
-<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Ruang AI</title>
-<style>:root{--bg:#faf9f5;--side:#f0efe9;--card:#fffefa;--ink:#282723;--muted:#706e68;--line:#dfddd6;--hover:#e9e7df;--user:#efede6;--accent:#bc5735;--tint:#f6e6dc;--logo:#377255;--soft:#0000000b;--serif:Georgia,"Times New Roman",serif}
-:root[data-dark]{color-scheme:dark;--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#f0eee7;--muted:#b0ada5;--line:#464541;--hover:#373633;--user:#393835;--accent:#e09271;--tint:#48352c;--logo:#92bea1;--soft:#0002}
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Ruang AI</title><link rel="icon" href="/favicon.ico">
+<style>:root{--bg:#faf9f5;--side:#f0efe9;--card:#fffefa;--ink:#282723;--muted:#706e68;--line:#dfddd6;--hover:#e9e7df;--user:#efede6;--accent:#306b4b;--tint:#e0f0e5;--logo:#377255;--soft:#0000000b;--serif:Georgia,"Times New Roman",serif}
+:root[data-dark]{color-scheme:dark;--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#f0eee7;--muted:#b0ada5;--line:#464541;--hover:#373633;--user:#393835;--accent:#92cea7;--tint:#2c4435;--logo:#92bea1;--soft:#0002}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 body{margin:0;display:flex;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -76,8 +76,8 @@ textarea{width:100%;resize:vertical;border:none;background:none;outline:0}
 #mode{margin-left:auto;max-width:38%;font-weight:600;color:var(--ink)}
 .bar button.active:not(#send){background:var(--tint);color:var(--accent)}
 #send{width:36px;min-height:36px;padding:0;border-radius:11px}
-.send{color:white;background:#bd5f40;border:1px solid #b85d3f;font-weight:600}
-button.send:enabled:hover{background:#a74f32}
+.send{color:white;background:#326d4e;border:1px solid #306747;font-weight:600}
+button.send:enabled:hover{background:#245339}
 #count{font-size:11px;color:var(--muted)}#labels{display:flex;gap:12px;padding:0 6px;flex-wrap:wrap}
 .contextTag{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;gap:5px;align-items:center}
 .contextTag svg{width:14px}
@@ -143,7 +143,7 @@ aside .pickWrap{margin:0 2px 9px}.pickWrap[data-key=mode]{flex:1;min-width:150px
 .pickMenu .selectedOption{background:var(--tint);color:var(--accent)}
 input[type=checkbox]{appearance:none;position:relative;width:34px;height:20px;border-radius:12px;background:var(--muted);border:0;vertical-align:middle;margin:0 6px 2px 0;cursor:pointer}
 input[type=checkbox]:after{content:'';position:absolute;top:3px;left:3px;border-radius:50%;width:14px;height:14px;background:#fff;transition:transform .18s}
-input[type=checkbox]:checked{background:#bf603c}input[type=checkbox]:checked:after{transform:translateX(14px)}
+input[type=checkbox]:checked{background:#377b56}input[type=checkbox]:checked:after{transform:translateX(14px)}
 input[type=range]{appearance:none;background:var(--line);height:6px;border-radius:6px;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:3px solid var(--card);background:var(--accent);border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 input[type=range]::-moz-range-thumb{width:15px;height:15px;border:3px solid var(--card);background:var(--accent);border-radius:50%}
@@ -186,6 +186,11 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 #packQuery{width:100%;margin:8px 0}
 #packNote,#fitMeta{font-size:14px;color:var(--muted)}
 #fitRows small,#packRows small{display:block}
+#agentHint:not(:empty){font-size:12px;line-height:1.5;color:var(--muted);padding:0 6px 8px}
+.agentSteps{font-size:13px;line-height:1.6;color:var(--muted);padding:4px 0 10px}
+.agentSteps:empty{display:none}
+#agentBtn{font-weight:600}
+@media(max-width:575px){.box .bar{gap:3px}.box .bar button:not(#send){padding:6px}.box .bar #modelBtn{max-width:25%}.box .bar #count:empty{display:none}}
 </style><aside>
 <div class=brand><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M4 12 20 3l16 9-16 9zM4 20l16 9 16-9M4 28l16 9 16-9"/></svg><span>Ruang AI</span><button id=collapse class=icon title="Tutup bilah samping"></button></div>
 <button class=nav id=fresh>Obrolan baru</button><button class=nav id=manageBtn>Proyek dan riwayat</button>
@@ -270,8 +275,8 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div id=convo><div id=hello><h1>Apa yang ingin kamu bahas?</h1>
 <div class=tiles><button data-q="Cari sumber tentang ">Riset web</button><button data-q="Tinjau kode berikut dan jelaskan letak masalahnya.&#10;">Tinjau kode</button><button data-q="Rangkum teks ini menjadi tiga poin utama.&#10;">Ringkas teks</button></div></div><div id=log></div></div>
 </div></section>
-<footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md" multiple><div id=labels></div><div class=box><textarea id=q rows=2 maxlength=5500 placeholder="Tulis pesan atau ketik /help" aria-label=Pesan></textarea><div class=bar><button class=icon id=attach title="Lampirkan dokumen"></button><button id=autoTool title="Pilih plugin sesuai permintaan"></button><button id=web title="Cari di web"></button><small id=count></small><button id=modelBtn title="Pilih model">Otomatis</button><button class=send id=send title="Kirim pesan"></button></div></div><small class=hint id=hint></small></footer></main>
-<script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script>
+<footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md" multiple><div id=labels></div><div class=box><textarea id=q rows=2 maxlength=5500 placeholder="Tulis pesan atau ketik /help" aria-label=Pesan></textarea><div id=agentHint aria-live=polite></div><div class=bar><button type=button id=agentBtn aria-pressed=false aria-label="Agent Mode" title="Agent Mode">Agent</button><button class=icon id=attach title="Lampirkan dokumen"></button><button id=autoTool title="Pilih plugin sesuai permintaan"></button><button id=web title="Cari di web"></button><small id=count></small><button id=modelBtn title="Pilih model">Otomatis</button><button class=send id=send title="Kirim pesan"></button></div></div><small class=hint id=hint></small></footer></main>
+<script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('off',!v)
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function drawTheme(){document.documentElement.toggleAttribute('data-dark',$('theme').value==='dark'||($('theme').value==='auto'&&systemTheme.matches))}
@@ -298,7 +303,7 @@ $('setup').disabled=a.Installing||n===5;$('setup').textContent=a.Installing?'Sed
 $('banner').textContent=a.Stage;$('cards').replaceChildren()
 names.forEach((name,i)=>{let c=add($('cards'),'','card'),r=add(c,'','row'),l=add(r,'','');add(l,name,'','b');add(l,desc[i],'','small');add(r,a.Ready[i]?'Siap':a.Errors[i]?'Gagal':i===a.Current?a.Percent+'%':'Belum diunduh','','span');if(a.Errors[i])add(c,a.Errors[i],'','em');if(i===a.Current)add(add(c,'','track'),'','','i').style.width=a.Percent+'%'})
 $('stats').replaceChildren()
-for(let [label,v,txt] of [['CPU',a.CPU],['RAM',a.RAM],['GPU',a.GPU,a.Total?a.GPU+'% · '+a.Temp+'°C':'—'],['VRAM',(a.Total-a.Free)*100/(a.Total||1),a.Total?((a.Total-a.Free)/1024).toFixed(1)+' / '+(a.Total/1024).toFixed(1)+' GB':'—']]){let gauge=add($('stats'),'','gauge'),line=add(gauge,label,'metric');add(line,txt||v+'%','','span');let i=add(add(gauge,'','track'),'','','i');i.style.width=v+'%';if(v>85)i.style.background='#ffb885'}
+for(let [label,v,txt] of [['CPU',a.CPU],['RAM',a.RAM],['GPU',a.GPU,a.Total?a.GPU+'% · '+a.Temp+'°C':'—'],['VRAM',(a.Total-a.Free)*100/(a.Total||1),a.Total?((a.Total-a.Free)/1024).toFixed(1)+' / '+(a.Total/1024).toFixed(1)+' GB':'—']]){let gauge=add($('stats'),'','gauge'),line=add(gauge,label,'metric');add(line,txt||v+'%','','span');let i=add(add(gauge,'','track'),'','','i');i.style.width=v+'%';if(v>85)i.style.background='#e17681'}
 }catch(e){if(!closed)$('status').textContent='Mesin terputus'}}
 
 $('setup').onclick=async()=>{note('');await call('setup');update()}
@@ -374,19 +379,32 @@ function renderSchedules(){
 function runSchedule(t){
  if(controller||!project){t.next=Date.now()+60000;saveSchedules();renderSchedules();return}
  t.last=Date.now();t.next=nextRun(t.every,t.last);saveSchedules();renderSchedules()
- tab(false);note('Menjalankan jadwal: '+t.name);$('q').value=t.prompt;send()
+ tab(false);note('Menjalankan jadwal: '+t.name);$('q').value=t.prompt;send(true)
 }
 function checkSchedules(){let due=schedules.find(t=>t.enabled&&t.next<=Date.now());if(due)runSchedule(due)}
 setInterval(checkSchedules,30000);setTimeout(checkSchedules,6000)
 // --- akhir fitur ala Hermes ---
-async function send(){
+async function send(scheduled=false){
 let q=$('q').value.trim();if(!q)return
  if(/^\/[a-z]+$/i.test(q)&&command(q.slice(1).toLowerCase())){$('q').value='';resizeQ();return}
  if(locked()||!project)return
 if(/^\/ingat-global\s+/i.test(q)){let val=((localStorage.ruangGlobalMemory||'')+'\n'+q.replace(/^\/ingat-global\s+/i,'')).trim();if(val.length>1600)return note('Memori global penuh. Edit melalui Dokumen dan memori.');localStorage.ruangGlobalMemory=val;$('globalMemory').value=val;$('q').value='';$('q').oninput();note('Disimpan ke memori global.');return}
 if(/^\/ingat\s+/i.test(q)){let val=(project.memory+'\n'+q.replace(/^\/ingat\s+/i,'')).trim();if(val.length>1600)return note('Memori penuh. Edit melalui Dokumen dan memori.');$('memory').value=val;$('saveMemory').click();$('q').value='';$('q').oninput();return}
+const oneShot=/^\/agent(?:\s|$)/i.test(q),agent=oneShot||(!scheduled&&agentEnabled)
+if(oneShot)q=q.replace(/^\/agent\s*/i,'')
+if(agent&&!q)return note('Masukkan tugas setelah /agent.')
+const steps=[]
+if(agent)while(q.startsWith('/')){
+ const key=q.slice(1).split(/\s/)[0]
+ if(!Object.hasOwn(hermes,key))break
+ steps.push(key);q=q.slice(1+key.length).trim()
+}
+if(steps.length>(profile==='eco'?1:2))return note('Profil Eco mendukung satu skill. Profil lainnya maksimal dua.')
+if(steps.length&&!q)return note('Masukkan teks atau pertanyaan setelah nama skill.')
 let skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note('Isi pertanyaan setelah perintah skill.')}
-const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:''
+if(agent&&match&&!skill)return note('Skill belum dipasang. Pilih skill di menu Skills.')
+const agentSearch=agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
+const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
  const originalPrompt=$('q').value
  if(researchMode){
  const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':'DuckDuckGo, Wikipedia, dan Crossref'
@@ -394,15 +412,19 @@ const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match
  if(controller)return
  }
 controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput()
-let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};add(log,(skill?'/'+match[1]+' ':'')+q,'bubble user');let info=add(log,'Menyiapkan…','info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
+let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};add(log,agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,'bubble user');let info=add(log,'Menyiapkan…','info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
+let trace=agent?add(log,'','agentSteps'):null,trail=[]
+if(trace)trace.setAttribute('role','status')
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
-try{let started=performance.now();let toolRefs=researchMode?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
+try{let started=performance.now();let toolRefs=(agent||researchMode)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
 showRefs(links,refs)
-let useWeb=!!researchMode||web||needsWeb(q);let res=await call('chat',{Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language,Research:researchMode,Messages:[...prior,msg]},controller.signal)
+const useWeb=!!researchMode||(!agent&&(web||needsWeb(q)))
+let res=await call('chat',{Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language,Research:researchMode,Messages:[...prior,msg]},controller.signal)
 let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
 for(let l of lines){let p=JSON.parse(l);if(p.error)throw Error(p.error)
 if(p.why)info.textContent=(names[p.model]||p.tag||'Lokal')+' · '+p.why
+if(trace&&p.step){trail.push(p.step);trace.textContent=trail.join('  ›  ')}
 if(p.retry)info.textContent+=' · '+p.retry
 if(p.text){if(!first){first=performance.now()-started;info.textContent+=' · mulai '+(first/1000).toFixed(1)+' dtk'}raw+=p.text;renderMarkdown(answer,raw)}
 if(p.sources)sources=p.sources;if(p.sources)p.sources.forEach((x,i)=>{let a=add(links,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer';a.dataset.tip=x.Snippet})
@@ -412,8 +434,8 @@ if(researchMode&&raw.trim()){
  const ids=Array.from(raw.matchAll(/\[(\d+)\]/g),m=>Number(m[1]))
  if(!ids.length||ids.some(i=>i<1||i>sources.length))info.textContent+=' · Periksa kutipan yang hilang atau di luar daftar'
 }
-if(raw.trim()){saveTurn({q,title:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,'Salin','','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent='Disalin'}}else throw Error('Jawaban kosong. Coba ulang.')
-}catch(e){if(/kosong/i.test(e.message)){info.textContent+=' · jawaban kosong';let b=add(log,'Coba lagi','','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{controller=null;sending(false);update()}}
+if(agent&&trail.length)info.textContent+=' · '+trail.join(' › ');if(trace)trace.remove();if(raw.trim()){saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,'Salin','','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent='Disalin'}}else throw Error('Jawaban kosong. Coba ulang.')
+}catch(e){if(trace)trace.textContent+=e.name==='AbortError'?' · Dihentikan':' · Gagal';if(/kosong/i.test(e.message)){info.textContent+=' · jawaban kosong';let b=add(log,'Coba lagi','','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText('Memproses…');await f();statusText('Selesai.')}catch(e){note(e.message);statusText('Belum berhasil.')}finally{$(id).disabled=false}}}
 async function plugin(name,data){return (await call('plugin/'+name,data)).json()}
@@ -442,7 +464,9 @@ $('addserver').onclick=()=>{$('saved').value='';selectServer('');openDetail('cus
 $('lookup').onkeydown=e=>{if(e.key==='Enter')$('discover').click()}
 action('discover',async()=>{let cat=$('catalog');cat.replaceChildren();let a=await plugin('registry',{Text:$('lookup').value.trim()});if(!a.length)note('Tidak ada server HTTPS Streamable HTTP yang sesuai pada halaman hasil ini.');for(let x of a){let b=add(cat,'','','button');add(b,x.Title,'','b');add(b,x.Snippet,'','small');b.onclick=()=>{$('addserver').click();$('url').value=x.Link;note('Periksa URL penyedia sebelum menghubungkan. Sebagian server memerlukan OAuth khusus yang belum didukung.')}}})
 action('findpaper',async()=>{let x=await plugin('papers',{Text:$('paperq').value});output(x.text||'Paper tidak ditemukan.');$('output').scrollIntoView()})
-const pack=window.RuangPack||{},reference=window.HermesIndex||[]
+const hermes=window.HermesLocal||{},pack={...window.RuangPack},reference=window.HermesIndex||[]
+for(const [key,h] of Object.entries(hermes))pack[key]=['Hermes · '+h.description,h.body]
+reference.sort((a,b)=>Number(Object.hasOwn(hermes,b[0]))-Number(Object.hasOwn(hermes,a[0])))
 let defaults={
 'review':['Review kode','Periksa kode. Urutkan masalah dari dampak tertinggi dan sertakan contoh input, perbaikan minimum, dan tes regresi. Hindari dugaan tanpa bukti.'],
 'paper':['Telaah jurnal','Bandingkan pertanyaan riset, metode, sampel, hasil, dan keterbatasan. Jangan mengarang sumber atau DOI. Tandai data yang tidak tersedia.'],
@@ -463,11 +487,17 @@ function drawPack(){
  $('packNote').textContent=count+' skill · Pilih untuk mencoba atau edit instruksinya.';return}
  let linked=packTab==='hermes'
  let list=(linked?reference:Object.entries(pack).map(([n,[d,b]])=>[n,d,b])).filter(([n,d])=>(n+' '+d).toLowerCase().includes(query))
- $('packNote').textContent=list.length+(linked?' referensi Hermes · Buka petunjuk asli di GitHub. Ruang AI tidak menjalankan skrip, terminal, atau dependensi Hermes.':' skill lokal · Tinjau instruksi sebelum memasang. Tiga skill riset memerlukan persetujuan untuk mencari di internet.')
+ $('packNote').textContent=list.length+(linked?' referensi Hermes · '+Object.keys(hermes).length+' adaptasi siap di Agent Mode · Buka petunjuk asli di GitHub. Ruang AI tidak menjalankan skrip, terminal, atau dependensi Hermes.':' skill lokal · Tinjau instruksi sebelum memasang. Tiga skill riset memerlukan persetujuan untuk mencari di internet.')
  for(const [n,d,b] of list){
  let r=add($('packRows'),'','item'),label=add(r,'','')
  add(label,linked?n:'/'+n,'','b');add(label,d,'','small')
- if(linked){let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
+ if(Object.hasOwn(hermes,n)){
+ const h=hermes[n]
+ add(label,'Hermes · '+h.author+' · v'+h.version+' · '+h.license+' · '+localeText('Adapted for local drafts','Adaptasi draf lokal'),'','small')
+ if(linked){let run=add(label,localeText('Use in Agent Mode','Pakai di Agent Mode'),'','button')
+ run.onclick=()=>{if(locked())return;tab(false);$('q').value='/agent /'+n+' '+$('q').value.replace(/^\/agent\s+/,'');resizeQ();$('q').focus()}}
+}
+if(linked){let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
  if(Object.hasOwn(pack,n)){const btn=add(label,'Tinjau versi lokal','','button');btn.onclick=()=>{$('packTab').click();$('packQuery').value=n;drawPack();$('packRows').querySelector('button').click()}}}
  else{let btn=add(r,skills.has(n)?'Lihat':'Tinjau','','button');btn.onclick=()=>{$('skillName').value=n;$('description').value=d;$('instruction').value=b;openDetail('editor')}}
  }
@@ -673,9 +703,19 @@ document.querySelector('aside').addEventListener('click',e=>{if(innerWidth<=820&
 $('quickTheme').onclick=()=>{$('theme').value=document.documentElement.hasAttribute('data-dark')?'light':'dark';$('theme').onchange()}
 $('settingsBtn').onclick=$('status').onclick=()=>$('prefs').showModal()
 $('notice').onclick=()=>note('')
-function sending(b){$('send').dataset.tip=b?'Hentikan jawaban':'Kirim pesan';$('send').setAttribute('aria-label',$('send').dataset.tip);paint('send',b?'stop':'send')}
-function commands(){return [['help','Buka panduan perintah'],['baru','Mulai obrolan baru'],['model','Pilih model atau tingkat'],['dokumen','Buka dokumen proyek'],['ingat','Simpan catatan untuk proyek ini'],['riwayat','Cari obrolan'],['plugin','Kelola plugin'],['jadwal','Prompt terjadwal ala cron'],['ingat-global','Simpan catatan untuk semua proyek'],['tema','Ganti tema terang atau gelap'],...[...skills].map(([k,v])=>[k,v[0]])]}
-function command(n){let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',jadwal:'scheduleBtn',tema:'quickTheme'}[n]
+let agentEnabled=false
+function toggleAgent(value){
+ agentEnabled=value
+ $('agentBtn').classList.toggle('active',value)
+ $('agentBtn').setAttribute('aria-pressed',String(value))
+ $('agentBtn').dataset.tip=value?'Agent aktif · '+profile+' · Klik untuk kembali ke chat':'Agent Mode'
+ $('agentHint').textContent=value?localeText('Agent · '+profile+' · Local steps with final review. Search asks first.','Agent · '+profile+' · Langkah lokal dan tinjauan akhir. Pencarian perlu persetujuan.'):''
+ $('autoTool').disabled=value
+}
+$('agentBtn').onclick=()=>toggleAgent(!agentEnabled)
+function sending(b){$('agentBtn').disabled=b;$('send').dataset.tip=b?'Hentikan jawaban':'Kirim pesan';$('send').setAttribute('aria-label',$('send').dataset.tip);paint('send',b?'stop':'send')}
+function commands(){return [['help','Buka panduan perintah'],['agent','Agent Mode · /agent diikuti tugas atau /agent /meeting-action-items lalu catatan'],['baru','Mulai obrolan baru'],['model','Pilih model atau tingkat'],['dokumen','Buka dokumen proyek'],['ingat','Simpan catatan untuk proyek ini'],['riwayat','Cari obrolan'],['plugin','Kelola plugin'],['jadwal','Prompt terjadwal ala cron'],['ingat-global','Simpan catatan untuk semua proyek'],['tema','Ganti tema terang atau gelap'],...[...skills].map(([k,v])=>[k,v[0]])]}
+function command(n){if(n==='agent'){if(!controller)toggleAgent(!agentEnabled);return true}let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',jadwal:'scheduleBtn',tema:'quickTheme'}[n]
  if(btn){$(btn).click();return true}if(n==='help'){helpList();$('help').showModal();return true}return false}
 function pickCommand(n){if($('help').open)$('help').close();show('suggest',false);$('q').value='';if(!command(n)){$('q').value='/'+n+' ';$('q').focus()}resizeQ()}
 function fillCommands(id,items){$(id).replaceChildren();for(let [n,d] of items){let b=add($(id),'','helpRow','button');add(b,'/'+n,'','b');add(b,d,'','small');b.onclick=()=>pickCommand(n)}}
@@ -751,7 +791,7 @@ let profile=localStorage.ruangFit||'balanced',fitRun=0
 if(!['eco','balanced','performance'].includes(profile))profile='balanced'
 $('fitTitle').textContent=localeText('Multitasking estimate','Perkiraan saat multitasking')
 for(const [key,en,id] of [['eco','Eco','Hemat'],['balanced','Balanced','Seimbang'],['performance','Performance','Performa'],['refresh','Recheck','Cek ulang']]){
- let b=add($('fitModes'),localeText(en,id),'','button');b.dataset.profile=key;b.onclick=()=>{if(key!=='refresh'){profile=key;localStorage.ruangFit=key}refreshFit()}
+ let b=add($('fitModes'),localeText(en,id),'','button');b.dataset.profile=key;b.onclick=()=>{if(key!=='refresh'){profile=key;localStorage.ruangFit=key;if(agentEnabled)toggleAgent(true)}refreshFit()}
 }
 function formatFit(f){
  const label={estimated:['Likely fits','Diperkirakan muat'],review:['Check CPU offload','Periksa penggunaan CPU'],avoid:['Low headroom','Ruang terbatas'],unknown:['Check manually','Periksa manual'],wait:['PC busy','PC sibuk']}
@@ -763,7 +803,7 @@ async function refreshFit(){
  for(const b of $('fitModes').children)b.setAttribute('aria-pressed',String(b.dataset.profile===profile))
  let tags=[...new Set([...baseTags,...local.map(x=>x.Name)])].slice(0,500)
  try{let {device:d,fits:data}=await fits(tags);if(run!==fitRun)return
- $('fitMeta').textContent=(d.Backend==='cpu'?localeText('CPU estimate','Estimasi CPU'):'GPU')+' · '+(d.RAMFree/1024).toFixed(1)+' GiB RAM · '+(d.VRAMFree/1024).toFixed(1)+' GiB VRAM '+localeText('free. Cold load at 4K context. Release the current model before checking. This preview does not change routing.','tersedia. Estimasi muat awal pada konteks 4K. Lepas model aktif sebelum mengecek. Pratinjau ini tidak mengubah router.')
+ $('fitMeta').textContent=(d.Backend==='cpu'?localeText('CPU estimate','Estimasi CPU'):'GPU')+' · '+(d.RAMFree/1024).toFixed(1)+' GiB RAM · '+(d.VRAMFree/1024).toFixed(1)+' GiB VRAM '+localeText('free. Cold load at 4K context. Release the current model before checking. Agent Mode uses this profile. Regular chat keeps its own routing.','tersedia. Estimasi muat awal pada konteks 4K. Lepas model aktif sebelum mengecek. Profil ini juga dipakai Agent Mode.')
  $('fitRows').replaceChildren()
  for(const tag of tags){const row=add($('fitRows'),'','item'),l=add(row,'','');add(l,shortName(tag),'','b');add(l,formatFit(data[tag]),'','small')}
  }catch{$('fitMeta').textContent=localeText('Device data unavailable','Data perangkat belum tersedia')}}

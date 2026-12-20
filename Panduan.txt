@@ -1,4 +1,4 @@
-RUANG AI 0.3.0-dev • Windows 11 x64
+RUANG AI 0.3.0-beta.1 • Windows 11 x64
 
 1. Pilih Keluar dari Ruang AI melalui Pengaturan bila versi sebelumnya masih berjalan. Jalankan installer dan biarkan opsi penyiapan model dicentang. Buka Ruang AI dari desktop. Antarmuka memakai Microsoft Edge atau browser default di http://127.0.0.1:17843.
 2. Jika opsi penyiapan dilewati, buka Model AI dan pilih Siapkan semua model. Siapkan 25–30 GB kosong dan internet. WinGet memasang Ollama jika belum tersedia. Jika WinGet gagal, gunakan https://ollama.com/download/windows lalu coba lagi. Gunakan versi Ollama terbaru. Jika unduhan gagal, coba lagi tanpa mengunduh ulang model yang sudah lengkap.
@@ -21,7 +21,7 @@ Fitur tambahan
 • Uninstall tidak menghapus profil VS Code lokal dan data browser. Jika perlu, hapus data situs 127.0.0.1:17843 lewat browser yang digunakan dan arsipkan profil sebelum membersihkannya.
 
 
-Ruang AI 0.3.0-dev
+Ruang AI 0.3.0-beta.1
 • Otomatis memilih tingkat Cepat, Sedang, atau Mendalam berbasis aturan. Klik Otomatis di kolom pesan untuk mengubahnya. Di Model AI > Router, tentukan pilihan manual tiap tingkat. Penilaian memakai perkiraan ukuran, nama, dan keluarga model. Model baru belum tentu bisa menghasilkan teks, mendukung tools, atau cocok di GPU. Heretic tetap dipilih manual kecuali dipetakan sendiri. Abaikan model embedding untuk chat.
 • Model AI > Tambah model membaca katalog daring Ollama saat dibuka. Katalog dapat berubah atau memuat model yang tidak sesuai. Unduh lewat nama:tag jika pencarian gagal. Model tersedia dicek tiap 30 detik saat idle. Model tidak diperbarui otomatis. Berkas model, konteks dan beban tampilan sama-sama mempengaruhi kebutuhan memori.
 • Dokumen dan memori. PDF teks hingga 400 halaman, DOCX, XLSX, CSV, TXT, MD. Maksimum 25 MB per file dan 5 juta karakter. PDF scan membutuhkan OCR di luar aplikasi. Tabel dan kolom dapat berubah urutannya. Word hanya isi utama. Excel membaca sel lembar terlihat, nilai tersimpan atau rumus sebagai teks, tanpa menghitung ulang. PDF.js 6.5.438 disertakan. Pencarian BM25 berdasarkan kata kunci, sampai 4 cuplikan relevan, bukan seluruh dokumen. Periksa kutipan. Konteks chat 4096 token atau 8192 saat ada memori atau cuplikan. Menghapus dokumen tidak menghapus riwayat kutipan yang telah disimpan.
@@ -31,6 +31,11 @@ Ruang AI 0.3.0-dev
 • Klik ikon di samping logo untuk menciutkan bilah samping. Arahkan kursor ke ikon untuk melihat nama menu. Pilihan bilah samping dan tema tersimpan di profil browser. Profil baru menggunakan tema gelap.
 
 Fitur pratinjau
-• Model AI → Router menampilkan estimasi kebutuhan memori saat memuat satu model dengan konteks 4K. Tekan Cek ulang setelah berganti aplikasi. Pilihan profil hanya untuk simulasi. Model AI → Tambah model juga menampilkan estimasi untuk versi yang dikenal.
+• Model AI → Router menampilkan estimasi kebutuhan memori saat memuat satu model dengan konteks 4K. Tekan Cek ulang setelah berganti aplikasi. Profil mengatur batas beban Agent Mode. Obrolan biasa tetap menggunakan router sebelumnya. Model AI → Tambah model juga menampilkan estimasi untuk versi yang dikenal.
 • Skills → Katalog lokal → Tinjau → Simpan skill. /grounded-citations mencari cuplikan web, Wikipedia, dan Crossref. /papers mencari metadata Crossref. /arxiv mencari pracetak. Periksa 200 karakter pertama kueri sebelum menyetujui pengiriman. Periksa kutipan pada sumber asli.
 • Tab Hermes berisi tautan ke panduan resmi di GitHub. Tautan membuka situs eksternal. Impor SKILL.md hanya mengambil instruksi teks. Script, tool dan kredensial tidak diimpor.
+
+Agent Mode
+Klik Agent atau gunakan /agent untuk satu permintaan. Coba /agent /meeting-action-items /weekly-review-planning Susun prioritas minggu depan dari notulen terlampir.
+Eco menjalankan satu tahap skill. Seimbang dan Performa mengizinkan dua tahap berurutan. Perencanaan dan pemeriksaan akhir memerlukan waktu tambahan. Klik Stop untuk membatalkan. Saat beban tinggi, agen dapat menunggu hingga 15 detik di antara tahap atau berhenti.
+Lima alur teks diadaptasi dari Hermes Agent. Lihat HERMES.md untuk versi dan atribusi. Tab Hermes → Pakai di Agent Mode menjalankan adaptasi lokal. Perintah terminal dan tindakan eksternal tidak dijalankan oleh perencana. Pencarian meminta persetujuan terlebih dahulu.

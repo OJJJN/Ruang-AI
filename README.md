@@ -1,8 +1,12 @@
 # Ruang AI
 
+<img src="assets/ruang.svg" alt="Ruang AI" width="64">
+
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-**The Windows download is still [0.2.2](dist/RuangAI-Windows-0.2.2.zip).** The compatibility preview, skill catalog, and research commands described below are on `main`. Build from source to try them. Most of the interface is in Indonesian.
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Previous beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.2.2-beta) · [Hermes credits](HERMES.md)
+
+Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. Most of the interface is in Indonesian.
 
 ## Getting started
 
@@ -16,7 +20,21 @@ The app opens in Edge or your default browser at `127.0.0.1:17843`. Closing the 
 
 Open **Model AI → Router**. Check the available memory while the other apps you normally use are open. If a model is already loaded, release it before checking a cold start. Try Eco when you need room for a video call or an editor.
 
-The preview estimates one text request at 4K context. The profiles change the estimate only. The existing router and your manual assignments still control model selection. Windows currently reads the first NVIDIA GPU through `nvidia-smi` and falls back to a CPU estimate if those readings are missing. See the [data and assumptions](compatibility/README.md) for other hardware, including shared memory.
+The preview estimates one text request at 4K context. Agent Mode uses the selected profile to check load and limit work. Ordinary chats keep the existing routing rules. Windows currently reads the first NVIDIA GPU through `nvidia-smi` and falls back to a CPU estimate if those readings are missing. See the [data and assumptions](compatibility/README.md) for other hardware, including shared memory.
+
+## Agent Mode
+
+Click **Agent** in the composer or type `/agent` before one request. For a meeting transcript, try attaching the notes and asking for two steps.
+
+```text
+/agent /meeting-action-items /weekly-review-planning Turn these notes into a plan for next week.
+```
+
+Without named steps the local model selects from 31 text procedures. The agent runs one at a time and reviews the draft before displaying the final answer. Click Stop to cancel. Five workflows are adapted from [Hermes Agent](HERMES.md). In **Skills → Hermes**, choose **Pakai di Agent Mode** to run one. The other upstream links are references.
+
+Eco allows one skill pass. Balanced and Performance allow two. Planning and final review add separate inference calls, so agent requests can take longer than a single chat. The runner checks memory before starting and load between stages. It can wait up to 15 seconds between stages. These are estimates, not hard limits. Use a smaller model if other apps need the GPU.
+
+Agent Mode uses the current chat and document excerpts. It asks before a search and does not automatically run shell commands or MCP actions. Ordinary chat retains its own search and plugin settings.
 
 ## Research
 
@@ -30,7 +48,7 @@ Open **Skills → Katalog lokal**, choose **Tinjau** to read the instructions, t
 
 Each command shows the outbound query before sending it. Results are snippets or metadata. Open the links before relying on a claim. A warning flags missing or out-of-range citation numbers, but cannot tell whether a paper supports the answer.
 
-The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/hermes-agent/tree/02b8f3353462c1c459ea987b9c665aba91518ca3/skills). Look for **Tinjau versi lokal** to review an available local adaptation. Importing a `SKILL.md` reads text only. Scripts and external tools need separate setup. See [credits](HERMES-LICENSE.txt).
+The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/hermes-agent/tree/02b8f3353462c1c459ea987b9c665aba91518ca3/skills). Look for **Tinjau versi lokal** to review an available local adaptation. Importing a `SKILL.md` reads text only. Scripts and external tools need separate setup. See [credits](HERMES.md).
 
 ## Data and connections
 
@@ -40,6 +58,8 @@ The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/he
 - MCP, Gmail read-only access, and ElevenLabs are optional. Bring your own credentials. The VS Code integration opens a separate profile and uses a local Anthropic-compatible endpoint.
 
 ## Development
+
+The checked-in Windows x64 icon resource comes from `assets/ruang.ico`. To regenerate it, run `go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico assets/ruang.ico -o icon_windows_amd64.syso`.
 
 Use Go 1.24.4 or later. For the installer, put NSIS 3 on your Windows PATH.
 

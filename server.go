@@ -21,6 +21,12 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		gateway(w, r)
 		return
 	}
+	if r.URL.Path == "/favicon.ico" || r.URL.Path == "/assets/ruang.ico" {
+		b, _ := assets.ReadFile("assets/ruang.ico")
+		w.Header().Set("Content-Type", "image/x-icon")
+		w.Write(b)
+		return
+	}
 	if strings.HasPrefix(r.URL.Path, "/assets/") {
 		b, e := assets.ReadFile(strings.TrimPrefix(r.URL.Path, "/"))
 		if e != nil {

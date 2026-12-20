@@ -47,7 +47,7 @@ The estimate is a conservative starting point for one cold text request. The pro
 | Balanced | 3 GiB | 1 GiB | 80% |
 | Performance | 1.5 GiB | 0.5 GiB | 90% |
 
-Shared-memory profiles count RAM once. The live preview uses currently available memory and does not reclaim the active model. It checks 4K context. Web, memory and document requests can use 8K. Profiles are advisory, not process limits. The Windows installer still offers the original five-model setup. Disk space, CPU instruction support, driver versions and inference speed must be checked separately.
+Shared-memory profiles count RAM once. The live preview uses currently available memory and does not reclaim the active model. The preview checks 4K context. Agent Mode checks an 8K cold load and rechecks available resources between stages. Web, memory and document requests can use 8K. Profiles are advisory, not process limits. The Windows installer still offers the original five-model setup. Disk space, CPU instruction support, driver versions and inference speed must be checked separately.
 
 ## Evidence and maintenance
 

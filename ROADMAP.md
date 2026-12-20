@@ -5,6 +5,9 @@ perangkat pengguna, tindakan eksternal selalu minta persetujuan, dan tidak ada
 skor atau klaim yang belum diuji.
 
 ## Sudah ada
+ 
+Agent Mode menjalankan langkah lokal berurutan dan meninjau draf. Lima prosedur diadaptasi dari [Hermes Agent](HERMES.md).
+
 
 | Kemampuan | Di Ruang AI |
 | --- | --- |

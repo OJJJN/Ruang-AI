@@ -1,0 +1,95 @@
+name: Windows beta
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-beta.yml']
+permissions:
+  contents: read
+concurrency:
+  group: release-windows-beta-0301
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.repository == 'OJJJN/Ruang-AI' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test and compile
+        shell: pwsh
+        run: |
+          go version
+          go test -count=1 ./...
+          if ($LASTEXITCODE) { throw 'Tests failed' }
+          go vet ./...
+          if ($LASTEXITCODE) { throw 'vet failed' }
+          go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o RuangAI.exe .
+          if ($LASTEXITCODE) { throw 'Build failed' }
+          $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $compiler)) { choco install nsis --yes --no-progress }
+          & $compiler /V2 installer.nsi
+          if ($LASTEXITCODE) { throw 'Installer failed' }
+      - name: Install, update, check the app and uninstall
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
+          1..2 | ForEach-Object {
+            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.1.exe -ArgumentList '/S' -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw 'Setup failed' }
+            if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
+          }
+          $icon = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI').DisplayIcon
+          if (!$icon.Contains('RuangAI.exe')) { throw 'Missing DisplayIcon' }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Ruang AI.lnk")
+          if ($shortcut.TargetPath -ne "$dir\RuangAI.exe") { throw 'Broken shortcut' }
+          $app = Start-Process "$dir\RuangAI.exe" -PassThru
+          $base = 'http://127.0.0.1:17843'
+          Start-Sleep 4
+          $ui = Invoke-WebRequest $base
+          if (!$ui.Content.Contains('agentBtn')) { throw 'Missing Agent Mode' }
+          $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
+          if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
+          $headers = @{'X-Ruang'='1'; Origin=$base}
+          Invoke-WebRequest "$base/exit" -Method Post -Headers $headers | Out-Null
+          if (!$app.WaitForExit(15000)) { throw 'Exit timed out' }
+          $u = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait -PassThru
+          Start-Sleep 3
+          if (Test-Path "$dir\RuangAI.exe") { throw 'Uninstall failed' }
+      - name: Package
+        shell: pwsh
+        run: |
+          $setup = 'RuangAI-Setup-0.3.0-beta.1.exe'
+          $zip = 'RuangAI-Windows-0.3.0-beta.1.zip'
+          ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
+          Compress-Archive -Path $setup, 'Panduan.txt', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
+          ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-beta
+          path: RuangAI-Windows-0.3.0-beta.1.zip*
+          if-no-files-found: error
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-beta
+      - name: Publish the tested installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.3.0-beta.1
+          file=RuangAI-Windows-0.3.0-beta.1.zip
+          tr -d '\r' < "$file.sha256" | sha256sum -c -
+          unzip -tq "$file"
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 1 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. Quit any previous version from Settings first. Optional setup downloads model weights separately. This beta adds Agent Mode, five adapted Hermes workflows, research with citations, a hardware fit preview, green accents and Windows icons. The CI test checks installation, upgrade, startup and removal without downloading models. GPU performance varies. See HERMES.md for credits and scope."
+          gh release download "$tag" --pattern "$file" --dir verify
+          cmp "$file" "verify/$file"

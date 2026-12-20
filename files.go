@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-//go:embed assets/*.mjs
+//go:embed assets/*.mjs assets/ruang.ico
 var assets embed.FS
 
 type part struct{ At, Text string }
