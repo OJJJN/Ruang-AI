@@ -196,7 +196,7 @@ func plugin(w http.ResponseWriter, r *http.Request) {
 				for _, p := range m.Payload.Headers {
 					t += p.Name + ": " + p.Value + "\n"
 				}
-				lines = append(lines, t+clean(m.Snippet))
+				lines = append(lines, t+cleanText(m.Snippet))
 			}
 		}
 		result = map[string]string{"text": strings.Join(lines, "\n\n")}
@@ -261,7 +261,7 @@ func papers(ctx context.Context, q string) (any, error) {
 		if len(x.Published.Dates) > 0 && len(x.Published.Dates[0]) > 0 {
 			year = strconv.Itoa(x.Published.Dates[0][0])
 		}
-		out = append(out, strings.Join(x.Title, " ")+" ("+year+") — "+x.Publisher+"\nhttps://doi.org/"+x.DOI+"\n"+clean(x.Abstract))
+		out = append(out, strings.Join(x.Title, " ")+" ("+year+") — "+x.Publisher+"\nhttps://doi.org/"+x.DOI+"\n"+cleanText(x.Abstract))
 	}
 	return map[string]string{"text": strings.Join(out, "\n\n")}, nil
 }

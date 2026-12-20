@@ -66,7 +66,7 @@ func catalogPage(ctx context.Context, name, q string) ([]map[string]string, erro
 		if !allowed.MatchString(tag) || seen[tag] || strings.Contains(tag, "mlx") || strings.Contains(tag, "cloud") || strings.Contains(tag, ":") != (name != "") {
 			continue
 		}
-		st := size.FindString(clean(m[2]))
+		st := size.FindString(cleanText(m[2]))
 		if name != "" && (!strings.HasPrefix(tag, name+":") || st == "") {
 			continue
 		}
