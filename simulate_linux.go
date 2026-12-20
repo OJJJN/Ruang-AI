@@ -1,0 +1,60 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"os/exec"
+	"time"
+)
+
+func command(c context.Context, p string, args ...string) *exec.Cmd {
+	return exec.CommandContext(c, p, args...)
+}
+func readStats() Metrics          { return Metrics{8192, 7010, 7, 52, 45, 18} }
+func engineMissing() bool         { return true }
+func enginePath() (string, error) { return "", errors.New("Windows only") }
+func launchVS() error             { return nil }
+func openUI() {
+	if os.Getenv("RUANG_SIM") != "yes" {
+		quit()
+		return
+	}
+	ln := api[7:]
+	go http.ListenAndServe(ln, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/tags":
+			a := snapshot()
+			var m []modelFile
+			for i, t := range tags {
+				if a.Ready[i] {
+					m = append(m, modelFile{Name: t, Size: 2100000000})
+				}
+			}
+			json.NewEncoder(w).Encode(map[string]any{"models": m})
+		case "/api/pull":
+			time.Sleep(150 * time.Millisecond)
+			fmt.Fprintln(w, `{"status":"success"}`)
+		case "/api/chat":
+			var req struct{ Format string }
+			json.NewDecoder(r.Body).Decode(&req)
+			if req.Format == "json" {
+				fmt.Fprintln(w, `{"message":{"content":"{\"name\":\"echo\",\"args\":{}}"}}`)
+				return
+			}
+			fmt.Fprintln(w, `{"message":{"content":"Contoh jawaban dari simulasi lokal."},"done":true,"eval_count":10,"eval_duration":200000000}`)
+		case "/api/ps":
+			fmt.Fprint(w, `{"models":[{"name":"test"}]}`)
+		case "/api/generate":
+			fmt.Fprint(w, "{}")
+		case "/mcp":
+			var p map[string]any
+			json.NewDecoder(r.Body).Decode(&p)
+			json.NewEncoder(w).Encode(map[string]any{"id": p["id"], "jsonrpc": "2.0", "result": map[string]any{"protocolVersion": "2025-06-18", "tools": []any{map[string]any{"name": "echo", "inputSchema": map[string]string{"type": "object"}}}, "content": []any{map[string]string{"text": "test-ok"}}}})
+		}
+	}))
+	fmt.Println(api)
+}
