@@ -42,7 +42,7 @@ header{min-height:68px;display:flex;align-items:center;gap:10px;padding:10px 23p
 #expand{display:none}.collapsed aside{display:none}.collapsed #expand{display:inline-flex}
 section{overflow:auto;flex:1;min-height:0}
 .wrap,footer{width:min(calc(100% - 56px),790px);margin:0 auto}
-#hub,#plugins,#skills,#models{padding:30px 0 64px}
+#hub,#plugins,#skills,#models,#schedule{padding:30px 0 64px}
 .pill{font-size:12px;letter-spacing:.08em;font-weight:600}
 #hello{text-align:center;padding:clamp(30px,16vh,210px) 0 24px}
 #hello h1{font-size:clamp(35px,3.6vw,49px);margin:12px 0 24px}
@@ -111,6 +111,14 @@ audio{display:block;max-width:100%;margin:12px 0}
 #effort{width:100%;accent-color:var(--accent);margin:18px 0 0}
 .modeltabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}.modeltabs button{border:0}
 #modelQuery{flex:1;min-width:140px}.item select{max-width:100%}.route{padding:18px 0;border-bottom:1px solid var(--line)}.route small{display:block;margin:4px 0 12px}
+.answer{white-space:normal}.answer p{color:inherit;margin:0 0 14px}.answer p:last-child{margin-bottom:0}
+.answer ul,.answer ol{margin:4px 0 16px;padding-left:26px}.answer li{margin:5px 0;padding-left:2px}
+.answer h3,.answer h4,.answer h5{font-family:var(--serif);line-height:1.3;margin:20px 0 8px}.answer h3{font-size:23px}.answer h4{font-size:20px}.answer h5{font-size:18px}
+.answer blockquote{margin:12px 0;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}
+.answer hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.answer table{border-collapse:collapse;margin:12px 0 18px;font-size:15px;display:block;overflow-x:auto}
+.answer th,.answer td{border:1px solid var(--line);padding:7px 11px;text-align:left}.answer th{background:var(--side);font-weight:600}
+.answer strong{font-weight:700}.answer pre{white-space:pre-wrap}
 #log .answer pre{padding:15px;background:var(--side);border-radius:12px;font:14px/1.5 Consolas,monospace}
 #log code{font-size:.85em;background:var(--side);padding:2px 4px;border-radius:5px}
 #status{cursor:pointer}#results{max-height:400px;overflow:auto}#scope{font-size:15px}#scope:after{content:"";display:inline-block;width:6px;height:6px;transform:rotate(45deg);border-right:1px solid;border-bottom:1px solid;margin:0 7px 3px 9px}
@@ -175,7 +183,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div class=label>Proyek aktif</div><select id=project aria-label="Proyek aktif"></select>
 <button class="nav on" id=home>Obrolan</button><button class=nav id=knowledgeBtn>Dokumen dan memori</button>
 <div class=label>Alat</div>
-<button class=nav id=library>Model AI</button><button class=nav id=plug>Plugin</button><button class=nav id=skillsBtn>Skills</button><button class=nav id=vs>Buka VS Code</button>
+<button class=nav id=library>Model AI</button><button class=nav id=plug>Plugin</button><button class=nav id=skillsBtn>Skills</button><button class=nav id=scheduleBtn>Jadwal</button><button class=nav id=vs>Buka VS Code</button>
 <div id=recent></div><div class=spacer></div>
 <button class=nav id=settingsBtn>Pengaturan dan kinerja</button></aside>
 <main><header><button id=expand class=icon title="Buka bilah samping"></button><span id=scope></span><div id=status>Menghubungkan…</div><button class=icon id=exportChat title="Unduh obrolan"></button><button class=icon id=quickTheme title="Ganti tema"></button><button id=helpBtn class=icon title="Bantuan dan perintah"></button></header>
@@ -199,6 +207,8 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div id=docList></div><h3>Cari kutipan</h3><input class=field id=docQuery placeholder="Cari kata kunci, nama file, atau sel Excel…"><div id=results></div>
 <h3>Memori proyek</h3><p>Catatan ini berlaku untuk semua obrolan dalam proyek. Ketik <b>/ingat</b> di chat untuk menambahkan catatan.</p>
 <textarea class=field id=memory maxlength=1600 placeholder="Misalnya, selalu sebutkan sumber dan tulis jawaban dalam bahasa Indonesia."></textarea><button id=saveMemory class=send>Simpan memori</button> <button id=clearMemory>Kosongkan</button>
+<h3>Memori global</h3><p>Berlaku di semua proyek. Ketik <b>/ingat-global</b> di chat untuk menambahkan catatan.</p>
+<textarea class=field id=globalMemory maxlength=1600 placeholder="Misalnya, nama saya … dan saya lebih suka jawaban ringkas."></textarea><button id=saveGlobalMemory class=send>Simpan memori global</button>
 </div></div>
 <div id=models class=off><h1>Model AI</h1>
 <div class=modeltabs><button id=installTab>Terpasang</button><button id=routeTab>Router</button><button id=catalogTab>Tambah model</button></div>
@@ -212,6 +222,13 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <input id=fileSkill type=file accept=".md"><input id=skillName placeholder="Nama perintah"><input id=description placeholder="Deskripsi singkat"><textarea id=instruction style="height:170px" maxlength=4000 placeholder="Instruksi untuk model lokal…"></textarea><button class=send id=installSkill>Simpan skill</button><button id=deleteSkill>Hapus</button>
 <p>Periksa instruksi sebelum menyimpan. Skill tersimpan di browser lokal untuk profil ini. Isi maksimal 4.000 karakter.</p></details>
 </div>
+<div id=schedule class=off><div class=pill>OTOMASI LOKAL</div><h1>Jadwal</h1>
+<p>Prompt terjadwal ala cron yang berjalan saat Ruang AI terbuka. Jika aplikasi tertutup, tugas yang terlewat dijalankan sekali saat dibuka lagi. Tugas memakai proyek dan model yang sedang aktif.</p>
+<input class=field id=schedName maxlength=80 placeholder="Nama tugas, misalnya Ringkasan pagi">
+<textarea class=field id=schedPrompt maxlength=2000 placeholder="Prompt yang dijalankan, misalnya: Cari berita teknologi hari ini dan ringkas tiga poin terpenting."></textarea>
+<label>Ulangi setiap <input class=field id=schedEvery type=number min=15 step=15 value=1440 style="display:inline-block;width:130px;margin:6px"> menit (1440 = harian)</label>
+<div class=row><button class=send id=addSched>Tambah jadwal</button></div>
+<div id=schedList></div></div>
 <div id=plugins class=off><div class=pill>KONEKSI OPSIONAL</div><h1>Plugin dan layanan</h1><p>Koneksi berlaku selama sesi ini. Setiap layanan memakai izin dan kuotanya sendiri.</p>
 <div class="row" style="margin-bottom:18px"><input id=lookup placeholder="Cari plugin publik di MCP Registry…" maxlength=90><button class=send id=discover>Cari</button><button id=addserver>Tambah</button></div>
 <div class=grid id=catalog></div>
@@ -256,7 +273,7 @@ let web=false,historyMsgs=[],controller,initial=true,closed=false
 async function call(path,data,signal){let r=await fetch('/'+path,{method:'POST',headers:{'X-Ruang':'1'},body:JSON.stringify(data),signal});if(!r.ok)throw Error(await r.text());return r}
 function note(t){$('notice').textContent=t;show('notice',!!t)}
 $('plug').onclick=()=>{tab(true);show('models',false);show('plugins',true);$('plug').classList.add('on');$('library').classList.remove('on')}
-function tab(v){show('hub',false);$('manageBtn').classList.remove('on');$('knowledgeBtn').classList.remove('on');show('skills',false);$('skillsBtn').classList.remove('on');show('plugins',false);$('plug').classList.remove('on');show('models',v);show('convo',!v);document.querySelector('footer').classList.toggle('off',v);$('library').classList.toggle('on',v);$('home').classList.toggle('on',!v);$('scroll').scrollTop=v?0:$('scroll').scrollHeight}
+function tab(v){show('hub',false);$('manageBtn').classList.remove('on');$('knowledgeBtn').classList.remove('on');show('skills',false);$('skillsBtn').classList.remove('on');show('schedule',false);$('scheduleBtn').classList.remove('on');show('plugins',false);$('plug').classList.remove('on');show('models',v);show('convo',!v);document.querySelector('footer').classList.toggle('off',v);$('library').classList.toggle('on',v);$('home').classList.toggle('on',!v);$('scroll').scrollTop=v?0:$('scroll').scrollHeight}
 $('library').onclick=()=>tab(true);$('home').onclick=()=>tab(false)
 $('fresh').onclick=()=>{if(controller)return;thread=null;historyMsgs=[];$('log').replaceChildren();show('hello',true);note('');tab(false);toggle(false);$('q').value='';$('q').oninput()}
 function add(p,t,c,tag='div'){let a=document.createElement(tag);a.textContent=t;a.className=c;if(t==='Salin')a.prepend(icon('copy'));if(c==='contextTag')a.prepend(icon(t.includes('dokumen')?'doc':'skills'));p.append(a);return a}
@@ -281,10 +298,81 @@ $('q').oninput=()=>$('count').textContent=$('q').value.length+' / 5500'
 document.querySelectorAll('[data-q]').forEach((b,i)=>b.onclick=()=>{toggle(i===0);$('q').value=b.dataset.q;$('q').oninput();$('q').focus()})
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)send()}}
 $('send').onclick=()=>controller?controller.abort():send()
+
+// --- Markdown aman: bangun DOM dengan text node, tanpa innerHTML dari model ---
+function mdInline(parent,text){
+ let re=/(`[^`\n]+`)|(\*\*[^*\n]+?\*\*)|(__[^_\n]+?__)|(~~[^~\n]+?~~)|(\*[^*\n]+?\*)|(_[^_\n]+?_)|(\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\))/g,last=0,m
+ while((m=re.exec(text))){
+  if(m.index>last)parent.append(document.createTextNode(text.slice(last,m.index)))
+  let tok=m[0],el
+  if(m[1]){el=document.createElement('code');el.textContent=tok.slice(1,-1)}
+  else if(m[2]||m[3]){el=document.createElement('strong');mdInline(el,tok.slice(2,-2))}
+  else if(m[4]){el=document.createElement('s');mdInline(el,tok.slice(2,-2))}
+  else if(m[5]||m[6]){el=document.createElement('em');mdInline(el,tok.slice(1,-1))}
+  else{el=document.createElement('a');el.href=m[9];el.target='_blank';el.rel='noopener noreferrer';mdInline(el,m[8])}
+  parent.append(el);last=m.index+tok.length
+ }
+ if(last<text.length)parent.append(document.createTextNode(text.slice(last)))
+}
+function mdBlock(parent,tag,text){let el=document.createElement(tag);mdInline(el,text);parent.append(el);return el}
+function renderMarkdown(el,src){
+ el.replaceChildren()
+ let lines=String(src||'').replace(/\r\n?/g,'\n').split('\n'),i=0
+ let isBlock=l=>/^\s*(#{1,5}\s|[-*+]\s|\d+[.)]\s|>\s?|```|---+\s*$|\*\*\*+\s*$)/.test(l)
+ while(i<lines.length){
+  let line=lines[i]
+  if(!line.trim()){i++;continue}
+  if(/^\s*```/.test(line)){let buf=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i]))buf.push(lines[i++]);i++;let pre=document.createElement('pre'),code=document.createElement('code');code.textContent=buf.join('\n');pre.append(code);el.append(pre);continue}
+  let h=line.match(/^\s*(#{1,5})\s+(.*)$/)
+  if(h){mdBlock(el,'h'+Math.min(5,h[1].length+2),h[2].trim());i++;continue}
+  if(/^\s*(---+|\*\*\*+)\s*$/.test(line)){el.append(document.createElement('hr'));i++;continue}
+  if(/^\s*>\s?/.test(line)){let buf=[];while(i<lines.length&&/^\s*>\s?/.test(lines[i]))buf.push(lines[i++].replace(/^\s*>\s?/,''));let bq=document.createElement('blockquote');mdBlock(bq,'p',buf.join(' '));el.append(bq);continue}
+  if(/^\s*[-*+]\s+/.test(line)){let ul=document.createElement('ul');while(i<lines.length&&/^\s*[-*+]\s+/.test(lines[i]))mdBlock(ul,'li',lines[i++].replace(/^\s*[-*+]\s+/,''));el.append(ul);continue}
+  if(/^\s*\d+[.)]\s+/.test(line)){let ol=document.createElement('ol');while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i]))mdBlock(ol,'li',lines[i++].replace(/^\s*\d+[.)]\s+/,''));el.append(ol);continue}
+  if(line.includes('|')&&i+1<lines.length&&/^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i+1])&&lines[i+1].includes('-')){
+   let cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim())
+   let table=document.createElement('table'),head=document.createElement('tr')
+   cells(line).forEach(c=>mdBlock(head,'th',c));table.append(head);i+=2
+   while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){let tr=document.createElement('tr');cells(lines[i++]).forEach(c=>mdBlock(tr,'td',c));table.append(tr)}
+   el.append(table);continue
+  }
+  let buf=[line.trim()];i++
+  while(i<lines.length&&lines[i].trim()&&!isBlock(lines[i]))buf.push(lines[i++].trim())
+  mdBlock(el,'p',buf.join(' '))
+ }
+}
+// --- akhir markdown ---
+
+// --- Fitur ala Hermes: auto-web, jadwal, memori global ---
+function needsWeb(q){return /\b(hari ini|terbaru|terkini|berita|cuaca|harga|kurs|jadwal|skor|hasil pertandingan|versi terbaru|rilis terbaru|saat ini|latest|today|current|news|weather|price)\b/i.test(q)}
+function nextRun(everyMinutes,from){return from+Math.max(15,everyMinutes)*60000}
+let schedules=[];try{schedules=JSON.parse(localStorage.ruangSchedules||'[]')}catch{}
+function saveSchedules(){try{localStorage.ruangSchedules=JSON.stringify(schedules)}catch{}}
+function renderSchedules(){
+ let list=$('schedList');if(!list)return;list.replaceChildren()
+ if(!schedules.length){add(list,'Belum ada jadwal. Tambahkan tugas pertama di atas.','hint','p');return}
+ for(let t of schedules){
+  let card=add(list,'','card'),main=add(card,'','mainItem','button')
+  add(main,t.name,'','b');add(main,t.prompt,'','small')
+  add(main,(t.enabled?'Aktif':'Nonaktif')+' · setiap '+t.every+' menit · berikutnya '+new Date(t.next).toLocaleString('id-ID')+(t.last?' · terakhir '+new Date(t.last).toLocaleString('id-ID'):''),'','small')
+  main.onclick=()=>runSchedule(t)
+  let toggle=add(card,t.enabled?'Nonaktifkan':'Aktifkan','','button');toggle.onclick=()=>{t.enabled=!t.enabled;if(t.enabled&&t.next<Date.now())t.next=nextRun(t.every,Date.now());saveSchedules();renderSchedules()}
+  let del=add(card,'Hapus','','button');del.onclick=async()=>{if(await ask('Hapus jadwal '+t.name+'?')){schedules=schedules.filter(x=>x!==t);saveSchedules();renderSchedules()}}
+ }
+}
+function runSchedule(t){
+ if(controller||!project){t.next=Date.now()+60000;saveSchedules();renderSchedules();return}
+ t.last=Date.now();t.next=nextRun(t.every,t.last);saveSchedules();renderSchedules()
+ tab(false);note('Menjalankan jadwal: '+t.name);$('q').value=t.prompt;send()
+}
+function checkSchedules(){let due=schedules.find(t=>t.enabled&&t.next<=Date.now());if(due)runSchedule(due)}
+setInterval(checkSchedules,30000);setTimeout(checkSchedules,6000)
+// --- akhir fitur ala Hermes ---
 async function send(){
 let q=$('q').value.trim();if(!q)return
  if(/^\/[a-z]+$/i.test(q)&&command(q.slice(1).toLowerCase())){$('q').value='';resizeQ();return}
  if(locked()||!project)return
+if(/^\/ingat-global\s+/i.test(q)){let val=((localStorage.ruangGlobalMemory||'')+'\n'+q.replace(/^\/ingat-global\s+/i,'')).trim();if(val.length>1600)return note('Memori global penuh. Edit melalui Dokumen dan memori.');localStorage.ruangGlobalMemory=val;$('globalMemory').value=val;$('q').value='';$('q').oninput();note('Disimpan ke memori global.');return}
 if(/^\/ingat\s+/i.test(q)){let val=(project.memory+'\n'+q.replace(/^\/ingat\s+/i,'')).trim();if(val.length>1600)return note('Memori penuh. Edit melalui Dokumen dan memori.');$('memory').value=val;$('saveMemory').click();$('q').value='';$('q').oninput();return}
 let skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note('Isi pertanyaan setelah perintah skill.')}
 controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput()
@@ -292,17 +380,18 @@ let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};add(log,(skill?'
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
 try{let started=performance.now();let toolRefs=await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
 showRefs(links,refs)
-let res=await call('chat',{Memory:project.memory,Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:web,Messages:[...prior,msg]},controller.signal)
-let pending='',first=0
+let useWeb=web||needsWeb(q);let res=await call('chat',{Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web,Messages:[...prior,msg]},controller.signal)
+let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
 for(let l of lines){let p=JSON.parse(l);if(p.error)throw Error(p.error)
 if(p.why)info.textContent=(names[p.model]||p.tag||'Lokal')+' · '+p.why
-if(p.text){if(!first){first=performance.now()-started;info.textContent+=' · mulai '+(first/1000).toFixed(1)+' dtk'}answer.textContent+=p.text}
+if(p.retry)info.textContent+=' · '+p.retry
+if(p.text){if(!first){first=performance.now()-started;info.textContent+=' · mulai '+(first/1000).toFixed(1)+' dtk'}raw+=p.text;renderMarkdown(answer,raw)}
 if(p.sources)sources=p.sources;if(p.sources)p.sources.forEach((x,i)=>{let a=add(links,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer';a.dataset.tip=x.Snippet})
 if(p.speed)info.textContent+=' · '+p.speed.toFixed(1)+' tok/s'+(p.reason==='length'?' · batas output tercapai':'')
 }if(scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<330)scroll.scrollTop=scroll.scrollHeight}
-if(answer.textContent){saveTurn({q,title:(skill?'/'+match[1]+' ':'')+q,answer:answer.textContent,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:answer.textContent});let b=add(log,'Salin','','button');b.onclick=async()=>{await navigator.clipboard.writeText(answer.textContent);b.textContent='Disalin'}}else throw Error('Jawaban kosong. Coba ulang.')
-}catch(e){note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=q;$('q').oninput()}finally{controller=null;sending(false);update()}}
+if(raw.trim()){saveTurn({q,title:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,'Salin','','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent='Disalin'}}else throw Error('Jawaban kosong. Coba ulang.')
+}catch(e){if(/kosong/i.test(e.message)){info.textContent+=' · jawaban kosong';let b=add(log,'Coba lagi','','button');b.onclick=()=>{if(controller)return;$('q').value=q;send()}}else note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=q;$('q').oninput()}finally{controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText('Memproses…');await f();statusText('Selesai.')}catch(e){note(e.message);statusText('Belum berhasil.')}finally{$(id).disabled=false}}}
 async function plugin(name,data){return (await call('plugin/'+name,data)).json()}
@@ -340,6 +429,10 @@ let defaults={
 'tesis':['Review tesis','Berikan daftar revisi singkat untuk mahasiswa. Periksa konsistensi rumusan masalah, tujuan, metode, sitasi dan batasan penelitian.']}
 let skills=new Map(Object.entries(defaults));try{let mine=JSON.parse(localStorage.getItem('ruangSkills'));if(mine)skills=new Map(mine)}catch{}
 $('skillsBtn').onclick=()=>{tab(true);show('models',false);show('skills',true);$('skillsBtn').classList.add('on');$('library').classList.remove('on')}
+$('scheduleBtn').onclick=()=>{tab(true);show('models',false);show('schedule',true);$('scheduleBtn').classList.add('on');$('library').classList.remove('on');renderSchedules()}
+$('addSched').onclick=()=>{let name=$('schedName').value.trim(),prompt=$('schedPrompt').value.trim(),every=Math.max(15,parseInt($('schedEvery').value)||1440);if(!name||!prompt)return note('Isi nama dan prompt jadwal.');schedules.push({id:uid(),name,prompt,every,enabled:true,next:nextRun(every,Date.now()),last:0});saveSchedules();renderSchedules();$('schedName').value='';$('schedPrompt').value='';note('Jadwal tersimpan. Pertama jalan '+new Date(schedules[schedules.length-1].next).toLocaleString('id-ID')+'.')}
+try{$('globalMemory').value=localStorage.ruangGlobalMemory||''}catch{}
+$('saveGlobalMemory').onclick=()=>{try{localStorage.ruangGlobalMemory=$('globalMemory').value.trim()}catch{}note('Memori global tersimpan.')}
 function renderSkills(){
  $('skillslist').replaceChildren()
  for(let [name,[desc,body]] of skills){let c=add($('skillslist'),'','skillItem'),b=add(c,'','','button');add(b,'/'+name,'','b');add(b,desc,'','small');b.onclick=()=>{tab(false);$('q').value='/'+name+' '+$('q').value.replace(/^\/[-a-z0-9]+\s*/,'');$('q').oninput();$('q').focus()}
@@ -418,7 +511,7 @@ $('rag').onchange=()=>{project.rag=$('rag').checked;persist();renderSpace()}
 function loadThread(c){
  if(locked())return
  $('fresh').click();thread=c;show('hello',false)
- for(let t of c.turns){let log=$('log');add(log,t.title,'bubble user');add(log,t.meta,'info');add(log,t.answer,'bubble answer');let refs=add(log,'','links');showRefs(refs,t.refs);for(let [i,x] of t.sources.entries()){let a=add(refs,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer'}
+ for(let t of c.turns){let log=$('log');add(log,t.title,'bubble user');add(log,t.meta,'info');renderMarkdown(add(log,'','bubble answer'),t.answer);let refs=add(log,'','links');showRefs(refs,t.refs);for(let [i,x] of t.sources.entries()){let a=add(refs,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer'}
  let b=add(log,'Salin','','button');b.onclick=()=>navigator.clipboard.writeText(t.answer);historyMsgs.push({role:'user',content:t.q},{role:'assistant',content:t.answer})}
  $('scroll').scrollTop=$('scroll').scrollHeight
 }
@@ -465,7 +558,7 @@ async function readFile(f){
 }
 $('attach').onclick=$('upload').onclick=()=>{if(locked())return;if(demo){project.docs.push(makeDoc('Rencana sprint '+(project.docs.length+1)+'.txt',[{At:'Sprint',Text:'Rencana sprint mencakup pengujian login dan perbaikan halaman laporan.'}]));renderSpace();return note('Demo menambahkan dokumen contoh tanpa membaca file perangkat.')} $('pick').click()}
 $('pick').onchange=async()=>{reading=true;let errors=[];for(let f of $('pick').files){note('Membaca '+f.name+'…');try{let d=await readFile(f);project.docs.push(d);project.rag=true;$('rag').checked=true;persist()}catch(e){errors.push(f.name+' · '+e.message)}}reading=false;renderSpace();$('pick').value='';note(errors.join(' / ')||'Dokumen tersimpan. Tanyakan isinya di obrolan.')}
-let autoTool=false
+let autoTool=true
 $('autoTool').onclick=()=>{autoTool=!autoTool;$('autoTool').classList.toggle('active',autoTool);$('autoTool').setAttribute('aria-pressed',String(autoTool))}
 async function invokeTool(q,signal){
  if(!autoTool)return []
@@ -517,7 +610,7 @@ send:'M12 20V4m-7 7 7-7 7 7',stop:'M5 5h14v14H5z',down:'M6 9l6 6 6-6',
 close:'M6 6l12 12M6 18 18 6',copy:'M8 8h12v13H8zM4 16H3V3h12v1',doc:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4'}
 function icon(k){let s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');let p=document.createElementNS(s.namespaceURI,'path');for(let [n,v] of Object.entries({d:paths[k],fill:'none',stroke:'currentColor','stroke-linecap':'round','stroke-linejoin':'round','stroke-width':1.65}))p.setAttribute(n,v);s.append(p);return s}
 function paint(id,k,t){let b=$(id);b.replaceChildren(icon(k));if(t)add(b,t,'','span');if(b.title)b.setAttribute('aria-label',b.title)}
-for(let [id,k] of Object.entries({fresh:'edit',manageBtn:'history',home:'chat',knowledgeBtn:'folder',library:'cube',plug:'plug',skillsBtn:'skills',vs:'code',settingsBtn:'sliders',quickTheme:'sun',helpBtn:'help',collapse:'panel',expand:'panel',exportChat:'download',attach:'plus',send:'send'}))paint(id,k,$(id).textContent)
+for(let [id,k] of Object.entries({fresh:'edit',manageBtn:'history',home:'chat',knowledgeBtn:'folder',library:'cube',plug:'plug',skillsBtn:'skills',scheduleBtn:'history',vs:'code',settingsBtn:'sliders',quickTheme:'sun',helpBtn:'help',collapse:'panel',expand:'panel',exportChat:'download',attach:'plus',send:'send'}))paint(id,k,$(id).textContent)
 for(let b of document.querySelectorAll('[data-close]')){b.append(icon('close'));b.onclick=()=>b.closest('dialog').close()}
 document.querySelectorAll('[data-q]').forEach((b,i)=>b.prepend(icon(['web','code','doc'][i])))
 const smallScreen=matchMedia('(max-width:820px)')
@@ -534,8 +627,8 @@ $('quickTheme').onclick=()=>{$('theme').value=document.documentElement.hasAttrib
 $('settingsBtn').onclick=$('status').onclick=()=>$('prefs').showModal()
 $('notice').onclick=()=>note('')
 function sending(b){$('send').dataset.tip=b?'Hentikan jawaban':'Kirim pesan';$('send').setAttribute('aria-label',$('send').dataset.tip);paint('send',b?'stop':'send')}
-function commands(){return [['help','Buka panduan perintah'],['baru','Mulai obrolan baru'],['model','Pilih model atau tingkat'],['dokumen','Buka dokumen proyek'],['ingat','Simpan catatan untuk proyek ini'],['riwayat','Cari obrolan'],['plugin','Kelola plugin'],['tema','Ganti tema terang atau gelap'],...[...skills].map(([k,v])=>[k,v[0]])]}
-function command(n){let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',tema:'quickTheme'}[n]
+function commands(){return [['help','Buka panduan perintah'],['baru','Mulai obrolan baru'],['model','Pilih model atau tingkat'],['dokumen','Buka dokumen proyek'],['ingat','Simpan catatan untuk proyek ini'],['riwayat','Cari obrolan'],['plugin','Kelola plugin'],['jadwal','Prompt terjadwal ala cron'],['ingat-global','Simpan catatan untuk semua proyek'],['tema','Ganti tema terang atau gelap'],...[...skills].map(([k,v])=>[k,v[0]])]}
+function command(n){let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',jadwal:'scheduleBtn',tema:'quickTheme'}[n]
  if(btn){$(btn).click();return true}if(n==='help'){helpList();$('help').showModal();return true}return false}
 function pickCommand(n){if($('help').open)$('help').close();show('suggest',false);$('q').value='';if(!command(n)){$('q').value='/'+n+' ';$('q').focus()}resizeQ()}
 function fillCommands(id,items){$(id).replaceChildren();for(let [n,d] of items){let b=add($(id),'','helpRow','button');add(b,'/'+n,'','b');add(b,d,'','small');b.onclick=()=>pickCommand(n)}}
@@ -705,5 +798,5 @@ smallScreen.addEventListener('change',()=>{document.body.classList.toggle('colla
 document.querySelector('aside').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))tip(e.target)})
 document.querySelector('aside').addEventListener('focusout',ttOff)
 refreshRail()
-paint('autoTool','plug','Plugin');startSpace()
+paint('autoTool','plug','Plugin');$('autoTool').classList.add('active');$('autoTool').setAttribute('aria-pressed','true');startSpace()
 </script></html>

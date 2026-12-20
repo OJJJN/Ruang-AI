@@ -9,6 +9,18 @@ Asisten lokal Windows 11 x64 dengan Ollama untuk obrolan, riset dokumen, dan pem
 3. Biarkan penyiapan model dicentang untuk memasang Ollama via WinGet bila diperlukan dan mengunduh lima model. Siapkan koneksi internet dan ruang kosong 25–30 GB.
 4. Ketik `/help` untuk membaca panduan meski belum ada model. Atur peran tiap model di Model AI → Router.
 
+## Fitur
+
+- Identitas model jujur: asisten tahu model lokal yang sedang dipakai dan tidak mengaku sebagai layanan cloud.
+- Jawaban Markdown ter-render rapi (judul, daftar, tabel, kode); jawaban kosong diulang otomatis sekali.
+- Web search manual atau otomatis untuk info terkini, lengkap dengan sumber.
+- Plugin MCP, Crossref, Gmail baca-saja, dan ElevenLabs dengan persetujuan sebelum eksekusi.
+- Memori proyek dan global, dokumen sebagai sumber jawaban, skills lewat perintah `/nama`.
+- Menu Jadwal untuk prompt berulang ala cron saat aplikasi terbuka.
+- Gateway lokal kompatibel Anthropic untuk alat seperti VS Code.
+
+Lihat [ROADMAP.md](ROADMAP.md) untuk pemetaan fitur berikutnya.
+
 Baca [Panduan.txt](Panduan.txt) untuk format dokumen, pemasangan skill, konfigurasi plugin, akses VS Code, dan batasan. Aplikasi membuka antarmuka di 127.0.0.1 port 17843. Riwayat dan dokumen disimpan lokal dalam profil browser tanpa enkripsi tambahan. Web dan plugin bisa mengirim data keluar. Kredensial layanan tidak disertakan.
 
 ## Build Windows x64
