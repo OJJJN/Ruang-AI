@@ -37,7 +37,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
           1..2 | ForEach-Object {
-            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.7.exe -ArgumentList '/S' -PassThru -Wait
+            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.8.exe -ArgumentList '/S' -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw 'Setup failed' }
             if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
           }
@@ -51,7 +51,7 @@ jobs:
           $ui = Invoke-WebRequest $base
           if (!$ui.Content.Contains('agentBtn')) { throw 'Missing Agent Mode' }
           $ver = Invoke-RestMethod "$base/version"
-          if ($ver.version -ne '0.3.0-beta.7') { throw "Wrong running version: $($ver.version)" }
+          if ($ver.version -ne '0.3.0-beta.8') { throw "Wrong running version: $($ver.version)" }
           $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
           if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
           $headers = @{'X-Ruang'='1'; Origin=$base}
@@ -68,15 +68,15 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $setup = 'RuangAI-Setup-0.3.0-beta.7.exe'
-          $zip = 'RuangAI-Windows-0.3.0-beta.7.zip'
+          $setup = 'RuangAI-Setup-0.3.0-beta.8.exe'
+          $zip = 'RuangAI-Windows-0.3.0-beta.8.zip'
           ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
           Compress-Archive -Path $setup, 'Guide.txt', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
           ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: windows-beta
-          path: RuangAI-Windows-0.3.0-beta.7.zip*
+          path: RuangAI-Windows-0.3.0-beta.8.zip*
           if-no-files-found: error
   publish:
     needs: windows
@@ -93,8 +93,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.3.0-beta.7
-          file=RuangAI-Windows-0.3.0-beta.7.zip
+          tag=v0.3.0-beta.8
+          file=RuangAI-Windows-0.3.0-beta.8.zip
           tr -d '\r' < "$file.sha256" | sha256sum -c -
           unzip -tq "$file"
-          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 7 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. New in beta 7: the composer Attach button is no longer clipped (it used a fixed icon-button width while carrying a label), composer buttons no longer shrink or overlap at any window width, and the model name stays visible on narrow windows. Also from beta 6: the installer closes a running older instance and a newly launched version takes over its port, so the updated app is the one that actually runs; Settings shows the running version. Verify the ZIP with the attached .sha256 file; SHA256.txt inside the ZIP covers the installer."
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 8 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. New in beta 8: picking the Ruang AI row in Claude Code now actually runs locally even when you already use your own gateway. With your approval, Claude Code goes through the Ruang AI local proxy: the Ruang AI model is served on this PC and every other model is forwarded to your gateway unchanged with your original token. Your setup is snapshotted first and Coding tools, restore my gateway undoes it exactly. Also from beta 7: the composer Attach button is no longer clipped and composer buttons never overlap. Verify the ZIP with the attached .sha256 file; SHA256.txt inside the ZIP covers the installer."

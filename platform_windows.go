@@ -194,9 +194,9 @@ func integrate(target string, install bool) (string, error) {
 		var merged vsMergeResult
 		var err error
 		if target == "claude-switch" {
-			merged, err = switchClaudeToRuang(paths.ClaudeSettings, snapshot, base, key, tags[0])
+			merged, err = switchClaudeToRuang(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, tags[0])
 		} else {
-			merged, err = restoreClaudeGateway(paths.ClaudeSettings, snapshot)
+			merged, err = restoreClaudeGateway(paths.VSCodeSettings, paths.ClaudeSettings, snapshot)
 		}
 		if code := findVSCode(); code != "" {
 			exec.Command(code, "--new-window").Start()
@@ -210,7 +210,8 @@ func integrate(target string, install bool) (string, error) {
 		var merged vsMergeResult
 		var err error
 		if target == "claude" {
-			merged, err = mergeVSCodeConfig(paths.VSCodeSettings, paths.ClaudeSettings, base, key, tags[0])
+			snapshot := filepath.Join(filepath.Dir(paths.ClaudeSettings), "ruang-ai-switch-backup.json")
+			merged, err = integrateClaude(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, tags[0])
 		} else {
 			merged, err = mergeCopilotConfig(paths.ChatLanguageModels, base, key, tags[0])
 		}

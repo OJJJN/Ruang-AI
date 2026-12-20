@@ -606,7 +606,7 @@ $('vs').onclick=async()=>{
      if(!await ask('The '+target.ExtensionID+' extension by '+target.Publisher+' is not installed. Install it from the official VS Code Marketplace using the VS Code CLI (code --install-extension '+target.ExtensionID+'), then add Ruang AI? Nothing is installed without this approval.'))return
      install=true
     }
-    if(target.ID==='claude-switch'&&!await ask('Switch Claude Code to the local Ruang AI gateway? Your current gateway and custom model slot are snapshotted and can be restored exactly from Coding tools. While switched, your other gateway models will not answer.'))return
+    if((target.ID==='claude'||target.ID==='claude-switch')&&!await ask('Add Ruang AI to Claude Code? If you already use your own gateway, Claude Code will go through the Ruang AI local proxy: the Ruang AI row runs on this PC, and your other models are forwarded to your gateway unchanged with your original token. Your current setup is snapshotted first and Coding tools, restore my gateway undoes this exactly. Keep Ruang AI running while you use Claude Code.'))return
     for(let x of list.children)x.disabled=true
     note((install?'Installing extension, then adding':'Adding')+' Ruang AI to '+target.Name+'…')
     try{let summary=await(await call('integrate',{Target:target.ID,Install:install})).text();note(summary);$('integrate').close()}

@@ -127,23 +127,34 @@ func TestMergeClaudeKeepsOccupiedCustomSlot(t *testing.T) {
 	}
 }
 
-// Switch to Ruang AI and restore must round-trip Ethan's exact
-// gateway and Aria slot.
+// Switch to the Ruang AI local proxy and restore must round-trip
+// Ethan's exact gateway and Aria slot. The slot is kept, the base
+// URL points at Ruang AI, and the snapshot remembers the upstream
+// gateway so other models keep answering through it.
 func TestSwitchAndRestoreClaudeGateway(t *testing.T) {
 	dir := t.TempDir()
 	claude := filepath.Join(dir, ".claude", "settings.json")
 	snapshot := filepath.Join(dir, ".claude", "ruang-ai-switch-backup.json")
 	writeFixture(t, claude, `{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:20128","ANTHROPIC_AUTH_TOKEN":"garuda-token","ANTHROPIC_CUSTOM_MODEL_OPTION":"aria-sonnet","ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":"Sonnet 4.5 Aria via 9Router"}}`)
-	if _, err := switchClaudeToRuang(claude, snapshot, testBase, testToken, tags[0]); err != nil {
+	if _, err := switchClaudeToRuang(filepath.Join(dir, "settings.json"), claude, snapshot, testBase, testToken, tags[0]); err != nil {
 		t.Fatal(err)
 	}
 	content := readFile(t, claude)
-	for _, want := range []string{testBase, testToken, tags[0], ruangModelName} {
+	for _, want := range []string{testBase, testToken, tags[0], ruangModelName, "aria-sonnet", "Sonnet 4.5 Aria via 9Router"} {
 		if !strings.Contains(content, want) {
 			t.Fatalf("switched settings missing %q: %s", want, content)
 		}
 	}
-	if _, err := restoreClaudeGateway(claude, snapshot); err != nil {
+	if strings.Contains(content, "garuda-token") {
+		t.Fatal("upstream token must move to the snapshot, not stay in settings")
+	}
+	snap := readFile(t, snapshot)
+	for _, want := range []string{"http://127.0.0.1:20128", "garuda-token"} {
+		if !strings.Contains(snap, want) {
+			t.Fatalf("snapshot missing upstream %q: %s", want, snap)
+		}
+	}
+	if _, err := restoreClaudeGateway(filepath.Join(dir, "settings.json"), claude, snapshot); err != nil {
 		t.Fatal(err)
 	}
 	content = readFile(t, claude)

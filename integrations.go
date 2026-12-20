@@ -88,7 +88,7 @@ func extensionInstalled(dir, prefix string) bool {
 // tools that look installed on this PC.
 func integrationTargets(p integrationPaths) []integrationTarget {
 	targets := []integrationTarget{
-		{ID: "claude", Name: "Claude Code (VS Code)", Detail: "Adds a Ruang AI row to the model picker in your existing VS Code profile.",
+		{ID: "claude", Name: "Claude Code (VS Code)", Detail: "Adds the Ruang AI row to the model picker and, with your approval, routes Claude Code through the Ruang AI local proxy: the Ruang AI row runs on this PC, your other models keep going to your gateway unchanged. Restore undoes it exactly.",
 			Detected: extensionInstalled(p.ExtensionsDir, "anthropic.claude-code") || fileExists(p.ClaudeSettings)},
 		{ID: "codex", Name: "Codex", Detail: "Adds a ruang-ai provider and profile; run codex --profile ruang-ai. Your default model stays.",
 			Detected: fileExists(p.CodexConfig)},
@@ -102,7 +102,7 @@ func integrationTargets(p integrationPaths) []integrationTarget {
 			Detected: extensionInstalled(p.ExtensionsDir, "saoudrizwan.claude-dev") || extensionInstalled(p.ExtensionsDir, "rooveterinaryinc.roo-cline"), Manual: true},
 		{ID: "aider", Name: "Aider", Detail: "Shows a one-off command; your Aider defaults are not changed.", Manual: true},
 		{ID: "generic", Name: "Other OpenAI-compatible tool", Detail: "Base URL, key location and model ID for any tool that accepts a custom endpoint.", Manual: true},
-		{ID: "claude-switch", Name: "Claude Code: switch to Ruang AI (reversible)", Detail: "Temporarily points Claude Code at the local Ruang AI gateway so the Ruang AI picker row actually runs on this PC. Your current gateway and custom slot are snapshotted and restored exactly with the restore option below."},
+		{ID: "claude-switch", Name: "Claude Code: switch to Ruang AI (reversible)", Detail: "Same local-proxy setup as the Claude Code target above: the Ruang AI row runs on this PC, your other models are forwarded to your gateway unchanged, and restore puts everything back exactly."},
 		{ID: "claude-restore", Name: "Claude Code: restore my gateway", Detail: "Puts back the exact gateway and custom model slot from before the Ruang AI switch."},
 	}
 	for i := range targets {

@@ -179,6 +179,39 @@ func (c *configFile) setEnv(name, value string) error {
 	return nil
 }
 
+// removeEnv deletes one variable from the in-memory copy.
+func (c *configFile) removeEnv(name string) error {
+	delete(c.env, name)
+	if !c.vscode {
+		raw, err := json.Marshal(c.env)
+		if err != nil {
+			return err
+		}
+		c.root["env"] = raw
+		return nil
+	}
+	var list []map[string]json.RawMessage
+	if raw, ok := c.root["claudeCode.environmentVariables"]; ok {
+		if err := json.Unmarshal(raw, &list); err != nil {
+			return err
+		}
+	}
+	kept := list[:0]
+	for _, entry := range list {
+		var existing string
+		if json.Unmarshal(entry["name"], &existing) == nil && existing == name {
+			continue
+		}
+		kept = append(kept, entry)
+	}
+	raw, err := json.Marshal(kept)
+	if err != nil {
+		return err
+	}
+	c.root["claudeCode.environmentVariables"] = raw
+	return nil
+}
+
 func (c *configFile) write(backup bool) (string, error) {
 	if err := os.MkdirAll(filepath.Dir(c.path), 0700); err != nil {
 		return "", err
@@ -409,7 +442,7 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 
 	switch {
 	case customGateway || providerSetup:
-		result.Note = "The \"" + ruangModelName + "\" row now appears in the Claude Code model picker (reload the VS Code window: Ctrl+Shift+P, Developer: Reload Window, then start a new Claude Code session). Claude Code sends every model to one gateway, and yours still points at your existing gateway, so that row only answers locally if your gateway routes \"" + model + "\" to " + baseURL + ". To run it locally right away, use Coding tools, Claude Code: switch to Ruang AI (reversible, your current gateway and custom slot are snapshotted and restored exactly)."
+		result.Note = "The \"" + ruangModelName + "\" row now appears in the Claude Code model picker. Claude Code sends every model to one gateway, and yours still points at your existing gateway, which does not know the local model, so run Coding tools, Claude Code (VS Code) once more and approve the local proxy: the Ruang AI row then runs on this PC while your other models keep going to your gateway unchanged. Restore puts everything back exactly."
 	case ruangGateway:
 		result.Note = "Pick \"" + ruangModelName + "\" in the Claude Code model picker to use the local model."
 	default:
@@ -541,94 +574,238 @@ func mergeModelPicker(cl *configFile, model string) (bool, error) {
 
 var switchKeys = []string{"ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_CUSTOM_MODEL_OPTION", "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME", "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION"}
 
-// switchClaudeToRuang temporarily points Claude Code at the local
-// Ruang AI gateway so the picker row actually runs locally, after
-// snapshotting the exact previous env values for restore.
-func switchClaudeToRuang(claudeSettings, snapshotPath, baseURL, token, model string) (vsMergeResult, error) {
+// integrateClaude is the Claude Code target. With no gateway of the
+// user's own it is a plain merge. With a custom gateway it switches
+// Claude Code to the Ruang AI local proxy (with the consent asked in
+// the UI), because a picker row alone would send the local model tag
+// to that gateway, which does not know it. A provider setup without
+// a base URL (own API key, Bedrock, Vertex) is never hijacked.
+func integrateClaude(vscodeSettings, claudeSettings, snapshotPath, baseURL, token, model string) (vsMergeResult, error) {
+	vs, err := readConfigFile(vscodeSettings, true)
+	if err != nil {
+		return mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model)
+	}
+	cl, err := readConfigFile(claudeSettings, false)
+	if err != nil {
+		return mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model)
+	}
+	base := ""
+	for _, f := range []*configFile{cl, vs} {
+		if v := f.env["ANTHROPIC_BASE_URL"]; v != "" {
+			if base != "" && base != v {
+				return mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model)
+			}
+			base = v
+		}
+	}
+	if base != "" && base != baseURL {
+		return switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, token, model)
+	}
+	return mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model)
+}
+
+// switchClaudeToRuang points Claude Code at the Ruang AI local proxy
+// after snapshotting the exact previous env values of both settings
+// files. The user's gateway and token are remembered as the
+// upstream: the Ruang AI row runs locally, every other model is
+// forwarded to that gateway unchanged. The custom-model slot and
+// aliases are kept exactly as they are.
+func switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, token, model string) (vsMergeResult, error) {
+	vs, err := readConfigFile(vscodeSettings, true)
+	if err != nil {
+		return manualResult("Could not safely read your VS Code settings: " + err.Error() + ". Nothing was changed."), nil
+	}
 	cl, err := readConfigFile(claudeSettings, false)
 	if err != nil {
 		return manualResult("Could not safely read your Claude Code settings: " + err.Error() + ". Nothing was changed."), nil
 	}
+	files := []*configFile{cl, vs}
 	result := vsMergeResult{Target: claudeSettings}
 	if fileExists(snapshotPath) {
-		result.Skipped = append(result.Skipped, "already switched to Ruang AI (use restore to go back)")
-		result.Note = "Pick \"" + ruangModelName + "\" in the Claude Code model picker after reloading the VS Code window (Ctrl+Shift+P, Developer: Reload Window) and starting a new session."
+		// Already switched: make sure the picker row is present and
+		// say plainly that the local row runs through the proxy.
+		if changed, err := mergeModelPicker(cl, model); err == nil && changed {
+			if backup, err := cl.write(true); err == nil {
+				result.Backup = backup
+				result.Changed = true
+				result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+			}
+		}
+		result.Skipped = append(result.Skipped, "Claude Code already points at the Ruang AI local proxy")
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" to run locally. Your other models are forwarded to your gateway unchanged. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
 		return result, nil
 	}
-	snapshot := map[string]*string{}
-	for _, k := range switchKeys {
-		if v, ok := cl.env[k]; ok {
-			vv := v
-			snapshot[k] = &vv
-		} else {
-			snapshot[k] = nil
+	// The upstream is whatever gateway is configured now, in
+	// whichever file carries it.
+	upstream := &upstreamGateway{}
+	for _, f := range files {
+		if v := f.env["ANTHROPIC_BASE_URL"]; v != "" && v != baseURL {
+			if upstream.BaseURL != "" && upstream.BaseURL != v {
+				return manualResult("Your VS Code and Claude Code settings point ANTHROPIC_BASE_URL at different gateways, so Ruang AI cannot tell which setup is active. Nothing was changed."), nil
+			}
+			upstream.BaseURL = v
+			upstream.Token = f.env["ANTHROPIC_AUTH_TOKEN"]
 		}
 	}
-	data, _ := json.MarshalIndent(snapshot, "", "  ")
+	snap := switchSnapshot{Files: map[string]map[string]*string{}}
+	if upstream.BaseURL != "" {
+		snap.Upstream = upstream
+	}
+	for _, f := range files {
+		values := map[string]*string{}
+		for _, k := range switchKeys {
+			if v, ok := f.env[k]; ok {
+				vv := v
+				values[k] = &vv
+			} else {
+				values[k] = nil
+			}
+		}
+		snap.Files[f.path] = values
+	}
+	data, _ := json.MarshalIndent(snap, "", "  ")
 	if err := writeFileAtomic(snapshotPath, append(data, '\n')); err != nil {
 		return result, err
 	}
-	values := map[string]string{
-		"ANTHROPIC_BASE_URL": baseURL, "ANTHROPIC_AUTH_TOKEN": token,
-		"ANTHROPIC_CUSTOM_MODEL_OPTION": model, "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": ruangModelName,
-		"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": ruangModelDesc,
+	changed := map[*configFile]bool{}
+	set := func(f *configFile, name, value string) error {
+		if f.env[name] == value {
+			return nil
+		}
+		if err := f.setEnv(name, value); err != nil {
+			return err
+		}
+		changed[f] = true
+		return nil
 	}
-	for _, k := range switchKeys {
-		if err := cl.setEnv(k, values[k]); err != nil {
+	// Point every file that carried a gateway (or the Claude
+	// settings file when none did) at the local proxy, so no stale
+	// entry in the other file overrides it.
+	pointed := false
+	for _, f := range files {
+		if f.env["ANTHROPIC_BASE_URL"] != "" {
+			if err := set(f, "ANTHROPIC_BASE_URL", baseURL); err != nil {
+				return result, err
+			}
+			if err := set(f, "ANTHROPIC_AUTH_TOKEN", token); err != nil {
+				return result, err
+			}
+			pointed = true
+		}
+	}
+	if !pointed {
+		if err := set(cl, "ANTHROPIC_BASE_URL", baseURL); err != nil {
+			return result, err
+		}
+		if err := set(cl, "ANTHROPIC_AUTH_TOKEN", token); err != nil {
 			return result, err
 		}
 	}
-	if _, err := mergeModelPicker(cl, model); err != nil {
-		return result, err
+	// Fill the custom-model slot only when it is free; an occupied
+	// slot (for example Aria) stays, and the modelPicker row carries
+	// Ruang AI either way.
+	slotFree := true
+	for _, f := range files {
+		if f.env["ANTHROPIC_CUSTOM_MODEL_OPTION"] != "" {
+			slotFree = false
+		}
 	}
-	backup, err := cl.write(true)
-	result.Backup = backup
-	if err != nil {
-		return result, err
+	if slotFree {
+		for name, value := range map[string]string{
+			"ANTHROPIC_CUSTOM_MODEL_OPTION":             model,
+			"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":        ruangModelName,
+			"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": ruangModelDesc,
+		} {
+			if err := set(cl, name, value); err != nil {
+				return result, err
+			}
+		}
+	} else {
+		result.Skipped = append(result.Skipped, "your custom model slot and aliases (kept exactly as they are)")
 	}
-	result.Changed = true
-	result.Added = append(result.Added, "Claude Code gateway switched to Ruang AI locally (previous gateway and custom slot snapshotted)")
-	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" in the model picker. While switched, your other gateway models will not answer; use Coding tools, Claude Code: restore my gateway to switch back exactly."
+	if pickerChanged, err := mergeModelPicker(cl, model); err != nil {
+		return result, err
+	} else if pickerChanged {
+		changed[cl] = true
+		result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+	}
+	for _, f := range files {
+		if !changed[f] {
+			continue
+		}
+		backup, err := f.write(true)
+		if err != nil {
+			return result, err
+		}
+		if result.Backup == "" {
+			result.Backup = backup
+		}
+		result.Changed = true
+	}
+	if upstream.BaseURL != "" {
+		result.Added = append(result.Added, "Claude Code now goes through the Ruang AI local proxy; your gateway "+upstream.BaseURL+" still answers every other model")
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" to run locally. Your other models are forwarded to your gateway unchanged, with your original token. Keep Ruang AI running while you use Claude Code. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
+	} else {
+		result.Added = append(result.Added, "Claude Code gateway switched to Ruang AI locally")
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" in the model picker. Use Coding tools, Claude Code: restore my gateway to switch back exactly."
+	}
 	return result, nil
 }
 
 // restoreClaudeGateway puts back the exact env values snapshotted by
-// switchClaudeToRuang, removing keys that were absent before.
-func restoreClaudeGateway(claudeSettings, snapshotPath string) (vsMergeResult, error) {
-	cl, err := readConfigFile(claudeSettings, false)
-	if err != nil {
-		return manualResult("Could not safely read your Claude Code settings: " + err.Error() + ". Nothing was changed."), nil
-	}
+// switchClaudeToRuang in both settings files, removing keys that
+// were absent before, and stops forwarding.
+func restoreClaudeGateway(vscodeSettings, claudeSettings, snapshotPath string) (vsMergeResult, error) {
 	result := vsMergeResult{Target: claudeSettings}
-	data, err := os.ReadFile(snapshotPath)
+	snap, err := loadSwitchSnapshot(snapshotPath)
 	if err != nil {
-		result.Skipped = append(result.Skipped, "no Ruang AI switch snapshot found; nothing to restore")
-		return result, nil
-	}
-	var snapshot map[string]*string
-	if err := json.Unmarshal(data, &snapshot); err != nil {
+		if os.IsNotExist(err) {
+			result.Skipped = append(result.Skipped, "no Ruang AI switch snapshot found; nothing to restore")
+			return result, nil
+		}
 		return result, fmt.Errorf("switch snapshot is unreadable; restore by hand from %s", snapshotPath)
 	}
-	for _, k := range switchKeys {
-		if v := snapshot[k]; v != nil {
-			cl.env[k] = *v
-		} else {
-			delete(cl.env, k)
+	// Legacy snapshots name only the Claude settings file; map any
+	// unknown path onto the current Claude settings location.
+	paths := map[string]bool{vscodeSettings: true, claudeSettings: true}
+	for path, values := range snap.Files {
+		target := path
+		if !paths[target] {
+			target = claudeSettings
+		}
+		f, err := readConfigFile(target, target == vscodeSettings)
+		if err != nil {
+			return manualResult("Could not safely read " + target + ": " + err.Error() + ". Nothing was changed."), nil
+		}
+		changed := false
+		for _, k := range switchKeys {
+			if v := values[k]; v != nil {
+				if f.env[k] != *v {
+					if err := f.setEnv(k, *v); err != nil {
+						return result, err
+					}
+					changed = true
+				}
+			} else if _, ok := f.env[k]; ok {
+				if err := f.removeEnv(k); err != nil {
+					return result, err
+				}
+				changed = true
+			}
+		}
+		if changed {
+			backup, err := f.write(true)
+			if err != nil {
+				return result, err
+			}
+			if result.Backup == "" {
+				result.Backup = backup
+			}
+			result.Changed = true
 		}
 	}
-	raw, err := json.Marshal(cl.env)
-	if err != nil {
-		return result, err
-	}
-	cl.root["env"] = raw
-	backup, err := cl.write(true)
-	result.Backup = backup
-	if err != nil {
-		return result, err
-	}
 	os.Remove(snapshotPath)
-	result.Changed = true
 	result.Added = append(result.Added, "your previous Claude Code gateway and custom model slot restored exactly")
-	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window) and start a new Claude Code session. The Ruang AI modelPicker row stays listed; it answers only while switched to Ruang AI or if your gateway routes it locally."
+	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window) and start a new Claude Code session. The Ruang AI row stays in the picker; it runs locally only while Claude Code goes through the Ruang AI proxy, which Coding tools, Claude Code (VS Code) sets up again with your approval."
 	return result, nil
 }

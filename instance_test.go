@@ -120,7 +120,7 @@ func TestMergeClaudeEthanSplitConfig(t *testing.T) {
 		t.Fatalf("second run not idempotent: %+v", second)
 	}
 	summary := second.summary()
-	for _, want := range []string{"already in the Claude Code model picker", "modelPicker", "switch to Ruang AI"} {
+	for _, want := range []string{"already in the Claude Code model picker", "modelPicker", "approve the local proxy"} {
 		if !strings.Contains(summary, want) {
 			t.Fatalf("second-run banner missing %q: %s", want, summary)
 		}

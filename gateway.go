@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -18,9 +19,13 @@ var key = persistedGatewayKey()
 var vslock sync.Mutex
 
 // gateway serves the local Anthropic Messages and OpenAI-compatible
-// endpoints that coding-tool integrations point at. Every request is
-// served by the Qwen 3.5 4B starter model through Ollama, whatever
-// model name the client asked for, and requires the gateway token.
+// endpoints that coding-tool integrations point at, and requires the
+// gateway token. Requests for the local model are served by the
+// Qwen 3.5 4B starter model through Ollama. When Claude Code was
+// switched from the user's own gateway, Anthropic requests for any
+// other model are forwarded to that gateway unchanged (see
+// upstream.go), so their existing models keep answering exactly as
+// before while the Ruang AI row runs locally.
 func gateway(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Origin") != "" || (r.Header.Get("Authorization") != "Bearer "+key && r.Header.Get("x-api-key") != key) {
 		http.Error(w, "Unauthorized", 401)
@@ -46,10 +51,25 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(code)
 		json.NewEncoder(w).Encode(map[string]any{"type": "error", "error": map[string]string{"type": "api_error", "message": msg}})
 	}
-	var data map[string]any
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4000000)).Decode(&data) != nil || data == nil {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 32000000))
+	if err != nil {
 		fail(400, "Invalid request")
 		return
+	}
+	var data map[string]any
+	if json.Unmarshal(raw, &data) != nil || data == nil {
+		fail(400, "Invalid request")
+		return
+	}
+	// Anthropic requests for a model that is not the local one go to
+	// the user's own gateway, byte for byte, when a switch is active.
+	if strings.HasPrefix(r.URL.Path, "/v1/messages") {
+		if model, _ := data["model"].(string); model != tags[0] {
+			if up := loadUpstreamGateway(); up != nil {
+				forwardUpstream(w, r, raw, up)
+				return
+			}
+		}
 	}
 	if strings.HasSuffix(r.URL.Path, "count_tokens") {
 		b, _ := json.Marshal(data)
@@ -109,6 +129,60 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 			w.(http.Flusher).Flush()
 		}
 		if e != nil {
+			return
+		}
+	}
+}
+
+// forwardUpstream proxies one Anthropic request to the user's own
+// gateway with their original token, streaming the response back.
+func forwardUpstream(w http.ResponseWriter, r *http.Request, raw []byte, up *upstreamGateway) {
+	req, err := http.NewRequestWithContext(r.Context(), "POST", up.BaseURL+r.URL.Path, bytes.NewReader(raw))
+	if err != nil {
+		http.Error(w, "Bad upstream gateway", 502)
+		return
+	}
+	for _, name := range []string{"Content-Type", "anthropic-version", "anthropic-beta", "User-Agent", "x-app"} {
+		if value := r.Header.Get(name); value != "" {
+			req.Header.Set(name, value)
+		}
+	}
+	if req.Header.Get("Content-Type") == "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if up.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+up.Token)
+		req.Header.Set("x-api-key", up.Token)
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(502)
+		json.NewEncoder(w).Encode(map[string]any{"type": "error", "error": map[string]string{
+			"type":    "api_error",
+			"message": "Ruang AI could not reach your gateway at " + up.BaseURL + ": " + err.Error(),
+		}})
+		return
+	}
+	defer res.Body.Close()
+	for name, values := range res.Header {
+		for _, value := range values {
+			w.Header().Add(name, value)
+		}
+	}
+	w.WriteHeader(res.StatusCode)
+	buf := make([]byte, 16384)
+	for {
+		n, err := res.Body.Read(buf)
+		if n > 0 {
+			if _, werr := w.Write(buf[:n]); werr != nil {
+				return
+			}
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+		}
+		if err != nil {
 			return
 		}
 	}

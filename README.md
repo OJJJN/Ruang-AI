@@ -4,9 +4,13 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.7) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.8) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
+
+## What's new in 0.3.0 beta 8
+
+- **The Ruang AI row in Claude Code actually runs locally.** Claude Code sends every model to one gateway, so when you already route through your own gateway the local model tag used to fail there with "model may not exist". Now, with your approval in **Coding tools → Claude Code (VS Code)**, Claude Code goes through the Ruang AI local proxy: the **Ruang AI · Qwen 3.5 4B (local)** row is served on this PC, and every other model is forwarded to your gateway unchanged with your original token. Your custom slot, aliases and default model stay exactly as they are, the previous setup is snapshotted first, and **Coding tools → Claude Code: restore my gateway** undoes it exactly. Keep Ruang AI running while you use Claude Code.
 
 ## What's new in 0.3.0 beta 7
 
@@ -81,7 +85,7 @@ The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/he
 
 ## Coding tools
 
-**Coding tools** in the sidebar adds the local Qwen 3.5 4B model to a tool you already use: Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue. Your existing configuration and default model are never overwritten: only missing Ruang AI entries are added, any file that changes gets a timestamped backup first, running it again changes nothing, and a config format that cannot be edited safely (for example VS Code settings with comments) is left alone with manual steps instead. If you already route Claude Code through your own gateway, that gateway stays in charge and the summary explains how to route the Ruang AI model through it. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual values, because their settings live in secret storage or would replace your default endpoint.
+**Coding tools** in the sidebar adds the local Qwen 3.5 4B model to a tool you already use: Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue. Your existing configuration and default model are never overwritten: only missing Ruang AI entries are added, any file that changes gets a timestamped backup first, running it again changes nothing, and a config format that cannot be edited safely (for example VS Code settings with comments) is left alone with manual steps instead. If you already route Claude Code through your own gateway, Ruang AI asks to sit in front of it as a local proxy: the Ruang AI row runs on this PC and every other model is forwarded to your gateway unchanged, with restore putting your exact previous setup back. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual values, because their settings live in secret storage or would replace your default endpoint.
 
 The local gateway at `127.0.0.1:17843` speaks Anthropic Messages and OpenAI-compatible Chat Completions/Responses, requires a token stored in your user config folder (`RuangAI/gateway.key`), and always serves requests with the local Qwen 3.5 4B model. A 4B local model is much weaker at tool use than hosted coding models.
 
