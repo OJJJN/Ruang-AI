@@ -68,7 +68,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Set up Qwen 3.5 4B first (Models).", 409)
 			return
 		}
-		var req struct{ Target string }
+		var req struct {
+			Target  string
+			Install bool
+		}
 		json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&req)
 		if req.Target == "" {
 			req.Target = "claude"
@@ -78,7 +81,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer vslock.Unlock()
-		summary, e := integrate(req.Target)
+		summary, e := integrate(req.Target, req.Install)
 		if e != nil {
 			http.Error(w, strings.TrimSpace(summary+" "+e.Error()), 500)
 			return

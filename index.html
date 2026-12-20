@@ -600,9 +600,15 @@ $('vs').onclick=async()=>{
    if(target.Manual)add(b,'Manual steps','badge','span')
    add(b,target.Name,'','b');add(b,target.Detail,'','small')
    b.onclick=async()=>{
+    let install=false
+    if(target.ExtensionID&&!target.ExtDetected){
+     if(!await ask('The '+target.ExtensionID+' extension by '+target.Publisher+' is not installed. Install it from the official VS Code Marketplace using the VS Code CLI (code --install-extension '+target.ExtensionID+'), then add Ruang AI? Nothing is installed without this approval.'))return
+     install=true
+    }
+    if(target.ID==='claude-switch'&&!await ask('Switch Claude Code to the local Ruang AI gateway? Your current gateway and custom model slot are snapshotted and can be restored exactly from Coding tools. While switched, your other gateway models will not answer.'))return
     for(let x of list.children)x.disabled=true
-    note('Adding Ruang AI to '+target.Name+'…')
-    try{let summary=await(await call('integrate',{Target:target.ID})).text();note(summary);$('integrate').close()}
+    note((install?'Installing extension, then adding':'Adding')+' Ruang AI to '+target.Name+'…')
+    try{let summary=await(await call('integrate',{Target:target.ID,Install:install})).text();note(summary);$('integrate').close()}
     catch(e){note(e.message)}
     finally{for(let x of list.children)x.disabled=false}
    }

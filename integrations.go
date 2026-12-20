@@ -39,11 +39,33 @@ type integrationPaths struct {
 }
 
 type integrationTarget struct {
-	ID       string
-	Name     string
-	Detail   string
-	Detected bool
-	Manual   bool
+	ID          string
+	Name        string
+	Detail      string
+	Detected    bool
+	Manual      bool
+	ExtensionID string // VS Code Marketplace ID, empty when not an extension
+	Publisher   string
+	ExtDetected bool
+}
+
+// extensionForTarget is the server-side allowlist for consented
+// extension installs. Only these official Marketplace IDs can ever
+// be installed, via the VS Code CLI, after explicit user consent.
+func extensionForTarget(target string) (id, publisher string) {
+	switch target {
+	case "claude", "claude-switch":
+		return "anthropic.claude-code", "Anthropic"
+	case "copilot":
+		return "github.copilot", "GitHub"
+	case "continue":
+		return "Continue.continue", "Continue"
+	case "cline":
+		return "saoudrizwan.claude-dev", "saoudrizwan"
+	case "codex":
+		return "openai.chatgpt", "OpenAI"
+	}
+	return "", ""
 }
 
 func fileExists(path string) bool {
@@ -65,7 +87,7 @@ func extensionInstalled(dir, prefix string) bool {
 // integrationTargets lists the choices shown in the UI, marking the
 // tools that look installed on this PC.
 func integrationTargets(p integrationPaths) []integrationTarget {
-	return []integrationTarget{
+	targets := []integrationTarget{
 		{ID: "claude", Name: "Claude Code (VS Code)", Detail: "Adds a Ruang AI row to the model picker in your existing VS Code profile.",
 			Detected: extensionInstalled(p.ExtensionsDir, "anthropic.claude-code") || fileExists(p.ClaudeSettings)},
 		{ID: "codex", Name: "Codex", Detail: "Adds a ruang-ai provider and profile; run codex --profile ruang-ai. Your default model stays.",
@@ -80,7 +102,17 @@ func integrationTargets(p integrationPaths) []integrationTarget {
 			Detected: extensionInstalled(p.ExtensionsDir, "saoudrizwan.claude-dev") || extensionInstalled(p.ExtensionsDir, "rooveterinaryinc.roo-cline"), Manual: true},
 		{ID: "aider", Name: "Aider", Detail: "Shows a one-off command; your Aider defaults are not changed.", Manual: true},
 		{ID: "generic", Name: "Other OpenAI-compatible tool", Detail: "Base URL, key location and model ID for any tool that accepts a custom endpoint.", Manual: true},
+		{ID: "claude-switch", Name: "Claude Code: switch to Ruang AI (reversible)", Detail: "Temporarily points Claude Code at the local Ruang AI gateway so the Ruang AI picker row actually runs on this PC. Your current gateway and custom slot are snapshotted and restored exactly with the restore option below."},
+		{ID: "claude-restore", Name: "Claude Code: restore my gateway", Detail: "Puts back the exact gateway and custom model slot from before the Ruang AI switch."},
 	}
+	for i := range targets {
+		id, pub := extensionForTarget(targets[i].ID)
+		targets[i].ExtensionID, targets[i].Publisher = id, pub
+		if id != "" {
+			targets[i].ExtDetected = extensionInstalled(p.ExtensionsDir, strings.ToLower(id))
+		}
+	}
+	return targets
 }
 
 func backupFile(path string) (string, error) {
@@ -274,8 +306,8 @@ func writeCopilotGroups(path string, groups []map[string]json.RawMessage, exists
 	result.Added = append(result.Added, added)
 	result.Changed = true
 	result.Skipped = append(result.Skipped, "your existing Copilot model groups and selected model (unchanged)")
-	result.Note = "Restart VS Code if the model does not appear, then pick \"" + ruangModelName + "\" in the chat model picker. " +
-		"The token is stored in chatLanguageModels.json. BYOK covers chat and agent mode, not inline suggestions."
+	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), open Chat, and pick \"" + ruangModelName + "\" in the chat model picker. " +
+		"If it is missing: run Chat: Manage Language Models, make sure the Ruang AI model eye icon is visible, choose the Custom Endpoint provider tab in the picker, trust the workspace, and use Agent or Ask mode (toolCalling is on). The token is stored in chatLanguageModels.json. BYOK covers chat and agent mode, not inline suggestions."
 	return result, nil
 }
 

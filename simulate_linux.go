@@ -30,7 +30,7 @@ func listIntegrations() []integrationTarget {
 		ExtensionsDir:  filepath.Join(home, ".vscode", "extensions"),
 	})
 }
-func integrate(target string) (string, error) {
+func integrate(target string, install bool) (string, error) {
 	return "Demo only: on Windows this merges the Ruang AI model into your existing " + target +
 		" configuration (with a backup, without changing your default model) or shows manual steps for tools whose settings cannot be written safely.", nil
 }

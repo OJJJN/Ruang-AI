@@ -161,10 +161,47 @@ func findVSCode() string {
 // rules) and returns a summary of what was added or left alone.
 // Claude Code and Copilot also open the user's own VS Code profile;
 // no separate profile is created and nothing needs setting up again.
-func integrate(target string) (string, error) {
+func integrate(target string, install bool) (string, error) {
 	paths := windowsIntegrationPaths()
 	base := "http://" + addr
+	installedNote := ""
+	// Consented extension install: only allowlisted official
+	// Marketplace IDs, only when the user explicitly approved it in
+	// the UI, via the VS Code CLI (no shell, no silent install).
+	if extID, publisher := extensionForTarget(target); extID != "" && !extensionInstalled(paths.ExtensionsDir, strings.ToLower(extID)) {
+		if !install {
+			return "", errors.New("The " + extID + " extension by " + publisher + " is not installed. Choose the target again and approve installing it from the official VS Code Marketplace; nothing was installed or changed.")
+		}
+		code := findVSCode()
+		if code == "" {
+			return "", errors.New("Install the standard Windows edition of VS Code first.")
+		}
+		ctx, c := context.WithTimeout(root, 4*time.Minute)
+		cli := filepath.Join(filepath.Dir(code), "resources", "app", "out", "cli.js")
+		cmd := command(ctx, code, cli, "--install-extension", extID)
+		cmd.Env = append(os.Environ(), "ELECTRON_RUN_AS_NODE=1")
+		out, e := cmd.CombinedOutput()
+		c()
+		if e != nil || !extensionInstalled(paths.ExtensionsDir, strings.ToLower(extID)) {
+			return "", errors.New("Extension install failed (" + extID + "). Install it from the VS Code Extensions view instead. Output: " + strings.TrimSpace(string(out)))
+		}
+		defer func() {}()
+		installedNote = " Extension " + extID + " by " + publisher + " installed from the official VS Code Marketplace with your approval."
+	}
 	switch target {
+	case "claude-switch", "claude-restore":
+		snapshot := filepath.Join(filepath.Dir(paths.ClaudeSettings), "ruang-ai-switch-backup.json")
+		var merged vsMergeResult
+		var err error
+		if target == "claude-switch" {
+			merged, err = switchClaudeToRuang(paths.ClaudeSettings, snapshot, base, key, tags[0])
+		} else {
+			merged, err = restoreClaudeGateway(paths.ClaudeSettings, snapshot)
+		}
+		if code := findVSCode(); code != "" {
+			exec.Command(code, "--new-window").Start()
+		}
+		return merged.summary() + installedNote, err
 	case "claude", "copilot":
 		code := findVSCode()
 		if code == "" {
@@ -182,33 +219,21 @@ func integrate(target string) (string, error) {
 			return summary, err
 		}
 		summary += " If VS Code was already running, reload the window or start a new chat session so it re-reads the configuration."
-		if target == "claude" && !extensionInstalled(paths.ExtensionsDir, "anthropic.claude-code") {
-			ctx, c := context.WithTimeout(root, 4*time.Minute)
-			defer c()
-			cli := filepath.Join(filepath.Dir(code), "resources", "app", "out", "cli.js")
-			cmd := command(ctx, code, cli, "--install-extension", "anthropic.claude-code")
-			cmd.Env = append(os.Environ(), "ELECTRON_RUN_AS_NODE=1")
-			if e := cmd.Run(); e != nil {
-				exec.Command(code, "--new-window").Start()
-				return summary, errors.New("Claude Code extension installation failed. In VS Code, open Extensions, install Claude Code by Anthropic and reload.")
-			}
-			summary += " Claude Code extension installed into your profile."
-		}
 		if e := exec.Command(code, "--new-window").Start(); e != nil {
 			return summary, e
 		}
-		return summary, nil
+		return summary + installedNote, nil
 	case "codex":
 		merged, err := mergeCodexConfig(paths.CodexConfig, paths.CodexProfile, base, key, tags[0])
-		return merged.summary(), err
+		return merged.summary() + installedNote, err
 	case "opencode":
 		merged, err := mergeOpenCodeConfig(paths.OpenCodeConfig, paths.OpenCodeJSONC, base, key, tags[0])
-		return merged.summary(), err
+		return merged.summary() + installedNote, err
 	case "continue":
 		merged, err := mergeContinueConfig(paths.ContinueConfig, base, key, tags[0])
 		return merged.summary(), err
 	case "cline", "aider", "generic":
-		return manualIntegration(target, paths, base, tags[0]), nil
+		return manualIntegration(target, paths, base, tags[0]) + installedNote, nil
 	default:
 		return "", errors.New("Unknown integration target.")
 	}

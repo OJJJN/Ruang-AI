@@ -385,11 +385,29 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 		}
 	}
 
+	// modelPicker (Claude Code v2.1.242+) lists extra rows even when
+	// the single custom-option slot is occupied, so the Ruang AI row
+	// always appears in the picker. It lives in user settings only.
+	if changed, err := mergeModelPicker(cl, model); err != nil {
+		return result, err
+	} else if changed {
+		result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+		result.Changed = true
+		if target != cl {
+			// Both files change: write the picker file first.
+			if _, err := cl.write(true); err != nil {
+				return result, err
+			}
+		}
+	} else {
+		result.Skipped = append(result.Skipped, "modelPicker row (Ruang AI already listed)")
+	}
+
 	result.Skipped = append(result.Skipped, "your default model and model aliases (unchanged)")
 
 	switch {
 	case customGateway || providerSetup:
-		result.Note = "Your existing setup was kept. Claude Code sends every model to one gateway, so the Ruang AI row only answers locally if your current gateway/provider routes \"" + model + "\" to " + baseURL + " (add Ruang AI as a provider in your gateway, using the token from the Ruang AI gateway key file); otherwise keep using your current models in this window."
+		result.Note = "The \"" + ruangModelName + "\" row now appears in the Claude Code model picker (reload the VS Code window: Ctrl+Shift+P, Developer: Reload Window, then start a new Claude Code session). Claude Code sends every model to one gateway, and yours still points at your existing gateway, so that row only answers locally if your gateway routes \"" + model + "\" to " + baseURL + ". To run it locally right away, use Coding tools, Claude Code: switch to Ruang AI (reversible, your current gateway and custom slot are snapshotted and restored exactly)."
 	case ruangGateway:
 		result.Note = "Pick \"" + ruangModelName + "\" in the Claude Code model picker to use the local model."
 	default:
@@ -433,4 +451,164 @@ func persistedGatewayKey() string {
 		return random()
 	}
 	return loadGatewayKey(filepath.Join(dir, "RuangAI"))
+}
+
+// mergeModelPicker appends the Ruang AI row to the modelPicker
+// setting in user settings, preserving existing rows and the
+// replaceBuiltInOptions flag. An availableModels allowlist that
+// would filter the row out gets the model appended.
+func mergeModelPicker(cl *configFile, model string) (bool, error) {
+	changed := false
+	var picker map[string]json.RawMessage
+	if raw, ok := cl.root["modelPicker"]; ok {
+		if err := json.Unmarshal(raw, &picker); err != nil || picker == nil {
+			return false, fmt.Errorf("modelPicker in %s is not an object", cl.path)
+		}
+	} else {
+		picker = map[string]json.RawMessage{}
+	}
+	var options []map[string]json.RawMessage
+	if raw, ok := picker["options"]; ok {
+		if err := json.Unmarshal(raw, &options); err != nil {
+			return false, fmt.Errorf("modelPicker.options in %s is not a list", cl.path)
+		}
+	}
+	found := false
+	for _, o := range options {
+		var m string
+		if json.Unmarshal(o["model"], &m) == nil && m == model {
+			found = true
+		}
+	}
+	if !found {
+		row, _ := json.Marshal(map[string]string{"model": model, "label": ruangModelName, "description": ruangModelDesc})
+		var r map[string]json.RawMessage
+		json.Unmarshal(row, &r)
+		options = append(options, r)
+		raw, err := json.Marshal(options)
+		if err != nil {
+			return false, err
+		}
+		picker["options"] = raw
+		rawPicker, err := json.Marshal(picker)
+		if err != nil {
+			return false, err
+		}
+		cl.root["modelPicker"] = rawPicker
+		changed = true
+	}
+	if raw, ok := cl.root["availableModels"]; ok {
+		var allow []string
+		if err := json.Unmarshal(raw, &allow); err == nil && len(allow) > 0 {
+			allowed := false
+			for _, a := range allow {
+				if a == model || a == "*" {
+					allowed = true
+				}
+			}
+			if !allowed {
+				rawAllow, err := json.Marshal(append(allow, model))
+				if err != nil {
+					return changed, err
+				}
+				cl.root["availableModels"] = rawAllow
+				changed = true
+			}
+		}
+	}
+	return changed, nil
+}
+
+var switchKeys = []string{"ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_CUSTOM_MODEL_OPTION", "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME", "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION"}
+
+// switchClaudeToRuang temporarily points Claude Code at the local
+// Ruang AI gateway so the picker row actually runs locally, after
+// snapshotting the exact previous env values for restore.
+func switchClaudeToRuang(claudeSettings, snapshotPath, baseURL, token, model string) (vsMergeResult, error) {
+	cl, err := readConfigFile(claudeSettings, false)
+	if err != nil {
+		return manualResult("Could not safely read your Claude Code settings: " + err.Error() + ". Nothing was changed."), nil
+	}
+	result := vsMergeResult{Target: claudeSettings}
+	if fileExists(snapshotPath) {
+		result.Skipped = append(result.Skipped, "already switched to Ruang AI (use restore to go back)")
+		result.Note = "Pick \"" + ruangModelName + "\" in the Claude Code model picker after reloading the VS Code window (Ctrl+Shift+P, Developer: Reload Window) and starting a new session."
+		return result, nil
+	}
+	snapshot := map[string]*string{}
+	for _, k := range switchKeys {
+		if v, ok := cl.env[k]; ok {
+			vv := v
+			snapshot[k] = &vv
+		} else {
+			snapshot[k] = nil
+		}
+	}
+	data, _ := json.MarshalIndent(snapshot, "", "  ")
+	if err := writeFileAtomic(snapshotPath, append(data, '\n')); err != nil {
+		return result, err
+	}
+	values := map[string]string{
+		"ANTHROPIC_BASE_URL": baseURL, "ANTHROPIC_AUTH_TOKEN": token,
+		"ANTHROPIC_CUSTOM_MODEL_OPTION": model, "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": ruangModelName,
+		"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": ruangModelDesc,
+	}
+	for _, k := range switchKeys {
+		if err := cl.setEnv(k, values[k]); err != nil {
+			return result, err
+		}
+	}
+	if _, err := mergeModelPicker(cl, model); err != nil {
+		return result, err
+	}
+	backup, err := cl.write(true)
+	result.Backup = backup
+	if err != nil {
+		return result, err
+	}
+	result.Changed = true
+	result.Added = append(result.Added, "Claude Code gateway switched to Ruang AI locally (previous gateway and custom slot snapshotted)")
+	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" in the model picker. While switched, your other gateway models will not answer; use Coding tools, Claude Code: restore my gateway to switch back exactly."
+	return result, nil
+}
+
+// restoreClaudeGateway puts back the exact env values snapshotted by
+// switchClaudeToRuang, removing keys that were absent before.
+func restoreClaudeGateway(claudeSettings, snapshotPath string) (vsMergeResult, error) {
+	cl, err := readConfigFile(claudeSettings, false)
+	if err != nil {
+		return manualResult("Could not safely read your Claude Code settings: " + err.Error() + ". Nothing was changed."), nil
+	}
+	result := vsMergeResult{Target: claudeSettings}
+	data, err := os.ReadFile(snapshotPath)
+	if err != nil {
+		result.Skipped = append(result.Skipped, "no Ruang AI switch snapshot found; nothing to restore")
+		return result, nil
+	}
+	var snapshot map[string]*string
+	if err := json.Unmarshal(data, &snapshot); err != nil {
+		return result, fmt.Errorf("switch snapshot is unreadable; restore by hand from %s", snapshotPath)
+	}
+	for _, k := range switchKeys {
+		if v := snapshot[k]; v != nil {
+			cl.env[k] = *v
+		} else {
+			delete(cl.env, k)
+		}
+	}
+	raw, err := json.Marshal(cl.env)
+	if err != nil {
+		return result, err
+	}
+	cl.root["env"] = raw
+	backup, err := cl.write(true)
+	result.Backup = backup
+	if err != nil {
+		return result, err
+	}
+	os.Remove(snapshotPath)
+	result.Changed = true
+	result.Added = append(result.Added, "your previous Claude Code gateway and custom model slot restored exactly")
+	result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window) and start a new Claude Code session. The Ruang AI modelPicker row stays listed; it answers only while switched to Ruang AI or if your gateway routes it locally."
+	return result, nil
 }

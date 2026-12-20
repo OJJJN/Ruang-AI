@@ -4,16 +4,18 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.4) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.3.0-beta.5) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## What's new in 0.3.0 beta 4
+## What's new in 0.3.0 beta 5
 
 - **Search that stays on topic.** Person and name questions are searched as exact phrases with profile variants, results must actually cover the question to be used as evidence, Crossref only joins academic searches, and the top relevant pages are read for context. If nothing relevant is found, Ruang AI says so instead of summarising unrelated results.
 - **Agent Mode shows its plan.** The goal and each step appear as a checklist with pending, running and done states, including the source-filtering and final review steps.
 - **Attach documents and photos.** Use **Attach**, drag and drop, or paste. Documents (PDF, DOCX, XLSX, TXT, CSV, Markdown, JSON) show as chips with excerpt counts and are used as context. Photos show a preview and are sent to a vision model (Qwen 3.5 or Gemma 4); if the selected model cannot see images, Ruang AI switches to one that can or tells you to download one.
 - **Update in the app.** Ruang AI checks GitHub releases on launch and notifies you in Settings. **Download & install update** verifies the ZIP and installer checksums before launching the installer, which updates in place. Chats, documents and downloaded models are not touched.
+- **Claude Code picker row that actually shows.** Even when the single custom-model slot is already used (for example by a gateway model), Ruang AI adds a `modelPicker` row so **Ruang AI · Qwen 3.5 4B (local)** appears in the picker after reloading the VS Code window. **Claude Code: switch to Ruang AI** temporarily points Claude Code at the local gateway so the row runs on your PC, snapshotting your current gateway and slot; **restore my gateway** puts them back exactly.
+- **Extension installs only with your approval.** If a coding tool's VS Code extension is missing, Ruang AI asks first, naming the official Marketplace ID and publisher, and installs only allowlisted extensions through the VS Code CLI (`code --install-extension`). Nothing is installed silently.
 - **Coding tools** adds the local Qwen 3.5 4B model to Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue by merging only missing entries into your existing configuration. Your default model and custom gateway stay untouched, changed files get a timestamped backup first, and running it again changes nothing. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual steps instead of an unsafe automatic edit.
 - The local gateway now also serves OpenAI-compatible Chat Completions, Responses and Models, alongside Anthropic Messages.
 - Setup shows honest progress: checking, installing or starting Ollama, then downloading model X of Y with overall progress from real download bytes. Models that are already installed are reported as skipped.

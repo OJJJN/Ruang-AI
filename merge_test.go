@@ -98,21 +98,78 @@ func TestMergeClaudeKeepsGarudaSetup(t *testing.T) {
 }
 
 // When the single custom-model slot is already used (Aria via
-// 9Router), nothing may be overwritten or added.
+// 9Router, Ethan's setup), the slot and gateway stay untouched but
+// the modelPicker row is added so Ruang AI appears in the picker.
 func TestMergeClaudeKeepsOccupiedCustomSlot(t *testing.T) {
 	dir := t.TempDir()
 	claude := filepath.Join(dir, ".claude", "settings.json")
-	original := `{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:20128","ANTHROPIC_CUSTOM_MODEL_OPTION":"aria-sonnet","ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":"Sonnet 4.5 Aria via 9Router"}}`
+	original := `{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:20128","ANTHROPIC_CUSTOM_MODEL_OPTION":"aria-sonnet","ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":"Sonnet 4.5 Aria via 9Router","ANTHROPIC_DEFAULT_OPUS_MODEL":"Garuda-Ultra","ANTHROPIC_DEFAULT_SONNET_MODEL":"Garuda-Smart","ANTHROPIC_DEFAULT_HAIKU_MODEL":"GLM-Flash"}}`
 	writeFixture(t, claude, original)
 	result, err := mergeVSCodeConfig(filepath.Join(dir, "settings.json"), claude, testBase, testToken, tags[0])
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Changed || readFile(t, claude) != original || backupCount(claude) != 0 {
-		t.Fatalf("occupied slot must not be touched: %+v", result)
+	if !result.Changed || result.Backup == "" {
+		t.Fatalf("modelPicker row should be added with backup: %+v", result)
 	}
-	if !strings.Contains(result.summary(), "aria-sonnet") {
-		t.Fatalf("summary should name the kept model: %s", result.summary())
+	content := readFile(t, claude)
+	for _, want := range []string{"aria-sonnet", "Sonnet 4.5 Aria via 9Router", "Garuda-Ultra", "Garuda-Smart", "http://127.0.0.1:20128", `"modelPicker"`, tags[0], ruangModelName} {
+		if !strings.Contains(content, want) {
+			t.Fatalf("merged settings missing %q: %s", want, content)
+		}
+	}
+	if strings.Contains(content, testToken) {
+		t.Fatal("token must not be written while the user's gateway is in charge")
+	}
+	second, _ := mergeVSCodeConfig(filepath.Join(dir, "settings.json"), claude, testBase, testToken, tags[0])
+	if second.Changed {
+		t.Fatalf("modelPicker merge not idempotent: %+v", second)
+	}
+}
+
+// Switch to Ruang AI and restore must round-trip Ethan's exact
+// gateway and Aria slot.
+func TestSwitchAndRestoreClaudeGateway(t *testing.T) {
+	dir := t.TempDir()
+	claude := filepath.Join(dir, ".claude", "settings.json")
+	snapshot := filepath.Join(dir, ".claude", "ruang-ai-switch-backup.json")
+	writeFixture(t, claude, `{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:20128","ANTHROPIC_AUTH_TOKEN":"garuda-token","ANTHROPIC_CUSTOM_MODEL_OPTION":"aria-sonnet","ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":"Sonnet 4.5 Aria via 9Router"}}`)
+	if _, err := switchClaudeToRuang(claude, snapshot, testBase, testToken, tags[0]); err != nil {
+		t.Fatal(err)
+	}
+	content := readFile(t, claude)
+	for _, want := range []string{testBase, testToken, tags[0], ruangModelName} {
+		if !strings.Contains(content, want) {
+			t.Fatalf("switched settings missing %q: %s", want, content)
+		}
+	}
+	if _, err := restoreClaudeGateway(claude, snapshot); err != nil {
+		t.Fatal(err)
+	}
+	content = readFile(t, claude)
+	for _, want := range []string{"http://127.0.0.1:20128", "garuda-token", "aria-sonnet", "Sonnet 4.5 Aria via 9Router"} {
+		if !strings.Contains(content, want) {
+			t.Fatalf("restored settings missing %q: %s", want, content)
+		}
+	}
+	if strings.Contains(content, testToken) {
+		t.Fatal("Ruang AI token left behind after restore")
+	}
+	if fileExists(snapshot) {
+		t.Fatal("snapshot should be removed after restore")
+	}
+}
+
+func TestExtensionAllowlist(t *testing.T) {
+	for target, want := range map[string]string{"claude": "anthropic.claude-code", "copilot": "github.copilot", "continue": "Continue.continue", "cline": "saoudrizwan.claude-dev", "codex": "openai.chatgpt"} {
+		if id, _ := extensionForTarget(target); id != want {
+			t.Fatalf("%s extension = %q, want %q", target, id, want)
+		}
+	}
+	for _, target := range []string{"opencode", "aider", "generic", "claude-restore", "../../evil"} {
+		if id, _ := extensionForTarget(target); id != "" {
+			t.Fatalf("%s must not be installable, got %q", target, id)
+		}
 	}
 }
 
