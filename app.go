@@ -23,10 +23,22 @@ type State struct {
 	Local              []modelFile
 	Extra, Downloading string
 	Metrics
-	Stage                    string
-	Errors                   [5]string
-	Current, Percent, Loaded int
-	Busy, Installing, Engine bool
+	// Stage is the human-readable setup step, Step its machine name
+	// (checking-ollama, installing-ollama, starting-engine,
+	// downloading, done, failed) and Detail the live sub-status.
+	// Percent is the current model's byte progress; Overall combines
+	// finished setup stages with download bytes, never a guess.
+	Stage, Step, Detail       string
+	Errors                    [5]string
+	Current, Percent, Loaded  int
+	Overall                   int
+	ModelIndex, ModelTotal    int
+	Downloaded, TotalDownload int64
+	Skipped                   []string
+	OllamaInstalled           bool
+	OllamaRunning             bool
+	OllamaVersion             string
+	Busy, Installing, Engine  bool
 }
 
 var s = State{Current: -1, Loaded: -1}

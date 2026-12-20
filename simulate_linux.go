@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"ruang/compatibility"
 	"time"
 )
@@ -15,10 +16,25 @@ import (
 func command(c context.Context, p string, args ...string) *exec.Cmd {
 	return exec.CommandContext(c, p, args...)
 }
-func readStats() Metrics              { return Metrics{8192, 7010, 7, 52, 45, 18} }
-func engineMissing() bool             { return true }
-func enginePath(bool) (string, error) { return "", errors.New("Windows only") }
-func launchVS() error                 { return nil }
+func readStats() Metrics    { return Metrics{8192, 7010, 7, 52, 45, 18} }
+func engineMissing() bool   { return true }
+func engineVersion() string { return "" }
+func enginePath(bool, func(time.Duration)) (string, error) {
+	return "", errors.New("Windows only")
+}
+func listIntegrations() []integrationTarget {
+	home, _ := os.UserHomeDir()
+	return integrationTargets(integrationPaths{
+		ClaudeSettings: filepath.Join(home, ".claude", "settings.json"),
+		CodexConfig:    filepath.Join(home, ".codex", "config.toml"),
+		ExtensionsDir:  filepath.Join(home, ".vscode", "extensions"),
+	})
+}
+func integrate(target string) (string, error) {
+	return "Demo only: on Windows this merges the Ruang AI model into your existing " + target +
+		" configuration (with a backup, without changing your default model) or shows manual steps for tools whose settings cannot be written safely.", nil
+}
+
 func openUI() {
 	if os.Getenv("RUANG_SIM") != "yes" {
 		quit()

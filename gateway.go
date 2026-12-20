@@ -13,12 +13,32 @@ import (
 
 func random() string { var b [32]byte; rand.Read(b[:]); return hex.EncodeToString(b[:]) }
 
-var key = random()
+// Stable across restarts so merged VS Code / gateway configs keep working.
+var key = persistedGatewayKey()
 var vslock sync.Mutex
 
+// gateway serves the local Anthropic Messages and OpenAI-compatible
+// endpoints that coding-tool integrations point at. Every request is
+// served by the Qwen 3.5 4B starter model through Ollama, whatever
+// model name the client asked for, and requires the gateway token.
 func gateway(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || r.Header.Get("Origin") != "" || (r.Header.Get("Authorization") != "Bearer "+key && r.Header.Get("x-api-key") != key) {
+	if r.Header.Get("Origin") != "" || (r.Header.Get("Authorization") != "Bearer "+key && r.Header.Get("x-api-key") != key) {
 		http.Error(w, "Unauthorized", 401)
+		return
+	}
+	if r.URL.Path == "/v1/models" {
+		if r.Method != "GET" {
+			http.Error(w, "Method", 405)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"object": "list", "data": []map[string]any{
+			{"id": tags[0], "object": "model", "owned_by": "ruang-ai"},
+		}})
+		return
+	}
+	if r.Method != "POST" {
+		http.Error(w, "Method", 405)
 		return
 	}
 	fail := func(code int, msg string) {
@@ -59,11 +79,15 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 	mu.Unlock()
 	defer func() { mu.Lock(); s.Busy = false; mu.Unlock() }()
 	data["model"] = tags[0]
-	delete(data, "thinking")
-	delete(data, "output_config")
-	delete(data, "context_management")
+	// Fields Ollama's compatibility endpoints reject or ignore; the
+	// Responses API here is stateless, so clients must resend history
+	// (Codex and VS Code do when previous_response_id is absent).
+	for _, field := range []string{"thinking", "output_config", "context_management",
+		"previous_response_id", "conversation", "store", "truncation"} {
+		delete(data, field)
+	}
 	b, _ := json.Marshal(data)
-	req, _ := http.NewRequestWithContext(r.Context(), "POST", api+"/v1/messages", bytes.NewReader(b))
+	req, _ := http.NewRequestWithContext(r.Context(), "POST", api+r.URL.Path, bytes.NewReader(b))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("anthropic-version", "2023-06-01")
 	req.Header.Set("x-api-key", "ollama")

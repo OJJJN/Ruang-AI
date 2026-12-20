@@ -11,7 +11,7 @@ Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain
 ## Getting started
 
 1. On Windows 11 x64, extract the ZIP and run the unsigned installer. Quit any older instance from Settings first.
-2. Open Ruang AI with your usual apps running. On a fresh setup, **Check your PC** estimates which starter models fit. Choose one or more and review the size. **Confirm and install** downloads only your selection and installs Ollama via WinGet if needed. You can also skip setup and return from **Models**. Existing models are reused. The VS Code profile and automatic plugin selection require Qwen 3.5 4B.
+2. Open Ruang AI with your usual apps running. On a fresh setup, **Check your PC** estimates which starter models fit. Choose one or more and review the size. **Confirm and install** downloads only your selection and installs Ollama via WinGet if needed. You can also skip setup and return from **Models**. Existing models are reused and reported as skipped during setup, which shows each stage (checking, installing or starting Ollama, then downloading model X of Y) with overall progress from real download bytes. Coding-tool integrations and automatic plugin selection require Qwen 3.5 4B.
 3. Open Ruang AI and type `/help`. Help works without a model. Once a model is ready, attach a document to the project and ask a question about it.
 
 The app opens in Edge or your default browser at `127.0.0.1:17843`. Closing the window leaves the server running. Choose **Settings → Quit Ruang AI** to stop it. See [the Windows guide](Guide.txt).
@@ -55,7 +55,13 @@ The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/he
 - Chats, document excerpts, skills, and memory live in your browser profile without extra encryption. Export important chats before clearing site data. Global memory is shared across projects.
 - On `main`, questions about current events, weather, prices, or similar topics can trigger a web search even when the Web button is off. Up to 200 characters of the question may leave the device. Keep private data out of search queries and scheduled prompts.
 - Scheduled prompts run while the window is open. A missed run can fire when you reopen it.
-- MCP, Gmail read-only access, and ElevenLabs are optional. Bring your own credentials. The VS Code integration opens a separate profile and uses a local Anthropic-compatible endpoint.
+- MCP, Gmail read-only access, and ElevenLabs are optional. Bring your own credentials.
+
+## Coding tools
+
+**Coding tools** in the sidebar adds the local Qwen 3.5 4B model to a tool you already use: Claude Code, Codex, GitHub Copilot chat in VS Code, OpenCode or Continue. Your existing configuration and default model are never overwritten: only missing Ruang AI entries are added, any file that changes gets a timestamped backup first, running it again changes nothing, and a config format that cannot be edited safely (for example VS Code settings with comments) is left alone with manual steps instead. If you already route Claude Code through your own gateway, that gateway stays in charge and the summary explains how to route the Ruang AI model through it. Cline/Roo Code, Aider and other OpenAI-compatible tools get exact manual values, because their settings live in secret storage or would replace your default endpoint.
+
+The local gateway at `127.0.0.1:17843` speaks Anthropic Messages and OpenAI-compatible Chat Completions/Responses, requires a token stored in your user config folder (`RuangAI/gateway.key`), and always serves requests with the local Qwen 3.5 4B model. A 4B local model is much weaker at tool use than hosted coding models.
 
 ## Development
 

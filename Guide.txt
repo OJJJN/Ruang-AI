@@ -14,7 +14,12 @@ Open Models and choose Check PC & choose models to run the check again.
 The estimate uses a 4K context and leaves room for multitasking.
 Dedicated GPU readings require nvidia-smi on the first NVIDIA GPU.
 Without them, the estimate uses system RAM. Actual speed varies.
-VS Code integration and automatic plugin selection need Qwen 3.5 4B.
+Setup shows each stage and overall progress; models you already have
+are skipped. Coding tools in the sidebar adds the local model to
+Claude Code, Codex, Copilot chat, OpenCode or Continue without
+changing your existing setup or default model (a backup is written
+first), and shows manual steps for other tools. Integrations and
+automatic plugin selection need Qwen 3.5 4B.
 
 Chats, documents and settings are stored in your browser profile.
 Export chats before clearing browser data. Web searches and plugins

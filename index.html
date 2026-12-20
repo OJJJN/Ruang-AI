@@ -18,17 +18,17 @@ small,.info,.hint,#banner{font-size:13px}
 h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.03em;line-height:1.2}
 h1{font-size:clamp(32px,3vw,42px);margin:8px 0 18px}h2{font-size:28px;margin:0}h3{font-size:22px;margin:24px 0 10px}
 .off,#pick{display:none!important}
-aside{background:var(--side);display:flex;flex-direction:column;width:266px;flex:none;border-right:1px solid var(--line);padding:14px 12px 12px;overflow:auto}
+aside{background:var(--side);display:flex;flex-direction:column;gap:4px;width:266px;flex:none;border-right:1px solid var(--line);padding:14px 12px 12px;overflow:auto}
 .brand{display:flex;align-items:center;gap:9px;font:600 23px var(--serif);letter-spacing:-.8px;padding:4px 8px 22px}
 .brand>svg{width:27px;height:27px;stroke:var(--logo)}
 .brand small{font:600 10px Arial;letter-spacing:.7px;border:1px solid var(--line);color:var(--muted)!important;padding:3px 5px;border-radius:5px;vertical-align:middle;margin-left:4px}
 #collapse{margin-left:auto}
 .nav,#recent button{display:flex;width:100%;justify-content:flex-start;text-align:left;min-height:37px;border:0;padding:8px 11px;gap:12px;border-radius:9px;background:none;flex:none}
 .nav svg{color:var(--muted)}.nav.on,#recent button.selected{background:var(--hover);font-weight:600}
-#fresh{margin-bottom:6px}#fresh svg{color:var(--accent)}
+#fresh{margin-bottom:0}#fresh svg{color:var(--accent)}
 aside .label{display:block;font-size:12px;margin:22px 11px 6px;font-weight:600}
 #project{background:var(--card);margin:0 1px 8px;min-height:40px;font-weight:600}
-#recent{margin-bottom:15px}#recent button{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-size:14px;min-height:34px;font-weight:400}
+#recent{display:flex;flex-direction:column;gap:4px;margin-bottom:15px}#recent button{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;font-size:14px;min-height:34px;font-weight:400}
 #recent button:hover,.nav:hover{background:var(--hover)}
 .spacer{flex:1;min-height:18px}
 #settingsBtn{border-top:1px solid var(--line);border-radius:0;padding-top:14px;margin-top:4px}
@@ -37,7 +37,7 @@ header{min-height:68px;display:flex;align-items:center;gap:10px;padding:10px 23p
 #scope{cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
 #status{font-size:12px;white-space:nowrap;margin-left:auto}
 #status:before{content:"";background:var(--accent);display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;border-radius:50%}
-#notice{font-size:14px;max-height:110px;overflow:auto;padding:10px 18px;background:var(--tint);overflow-wrap:anywhere;cursor:pointer}
+#notice{font-size:14px;max-height:180px;overflow:auto;white-space:pre-wrap;padding:10px 18px;background:var(--tint);overflow-wrap:anywhere;cursor:pointer}
 .icon{width:36px;padding:0;min-height:36px;border:none;background:transparent;color:var(--muted)}
 #expand{display:none}.collapsed aside{display:none}.collapsed #expand{display:inline-flex}
 section{overflow:auto;flex:1;min-height:0}
@@ -204,13 +204,24 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 .pcModel small{display:block;font-size:13px;margin-top:5px}.pcModel[aria-pressed=true] b:before{content:'Selected · '}
 .pcActions{flex-wrap:wrap;margin-top:20px}.pcActions button{font-size:14px}#checkSkip{margin-right:auto;background:transparent;border-color:transparent;padding-inline:0}
 @media(max-width:510px){#checkNext{width:100%}.pcProfiles button{width:44%}}
+#setupProgress{margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#setupProgress .track{margin:10px 0 8px;height:7px}
+#setupStage{font-weight:600;font-size:14px}
+#setupOverall{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+#setupDetail,#setupMeta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#integrate{width:min(94vw,560px)}
+#integrateList{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#integrateList button{display:block;width:100%;text-align:left;padding:11px 14px;background:var(--card)}
+#integrateList b{font-weight:600}
+#integrateList small{display:block;margin-top:3px;color:var(--muted);font-weight:400}
+#integrateList .badge{float:right;font-size:11px;font-weight:600;color:var(--accent);background:var(--tint);border-radius:20px;padding:2px 8px;margin-left:8px}
 </style><aside>
 <div class=brand><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M4 12 20 3l16 9-16 9zM4 20l16 9 16-9M4 28l16 9 16-9"/></svg><span>Ruang AI</span><button id=collapse class=icon title="Close sidebar"></button></div>
 <button class=nav id=fresh>New chat</button><button class=nav id=manageBtn>Projects and history</button>
 <div class=label>Current project</div><select id=project aria-label="Current project"></select>
 <button class="nav on" id=home>Chat</button><button class=nav id=knowledgeBtn>Documents and memory</button>
 <div class=label>Tools</div>
-<button class=nav id=library>Models</button><button class=nav id=plug>Plugins</button><button class=nav id=skillsBtn>Skills</button><button class=nav id=scheduleBtn>Schedules</button><button class=nav id=vs>Open VS Code</button>
+<button class=nav id=library>Models</button><button class=nav id=plug>Plugins</button><button class=nav id=skillsBtn>Skills</button><button class=nav id=scheduleBtn>Schedules</button><button class=nav id=vs>Coding tools</button>
 <div id=recent></div><div class=spacer></div>
 <button class=nav id=settingsBtn>Settings and performance</button></aside>
 <main><header><button id=expand class=icon title="Open sidebar"></button><span id=scope></span><div id=status>Connecting…</div><button class=icon id=exportChat title="Export chat"></button><button class=icon id=quickTheme title="Switch theme"></button><button id=helpBtn class=icon title="Help and commands"></button></header>
@@ -219,7 +230,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div id=releaseRow><div><b>GPU memory</b><small id=gpuState>Checking model status…</small></div><button id=release>Unload model</button></div>
 <button id=exit>Quit Ruang AI</button></dialog>
 <dialog id=help><div class=row><h2>Help</h2><button class=icon title="Close" data-close></button></div><p>Help works offline without a model. Choose a command or type <b>/</b> in the message box.</p><div id=helpList></div><h3>Getting started</h3><p>Open Models to choose a model. Attach a document to add it to your project. Auto picks a model based on your task and available resources.</p></dialog>
-<dialog id=chooser><div class=row><h2>Choose a model</h2><button class=icon title="Close" data-close></button></div><div id=levels></div><div id=slider><input id=effort aria-label="Processing level" type=range min=0 max=2 value=1 step=1><div class=row><small>Fast</small><small>Balanced</small><small>Deep</small></div></div><div class=row><select id=mode aria-label="Select a model manually"><option value=auto>Auto</option><option value=fast>Fast</option><option value=medium>Balanced</option><option value=deep>Deep</option><option value=0>Qwen 3.5 4B</option><option value=1>Qwen Coder 1.5B</option><option value=3>Qwen 3.5 9B</option><option value=4>Gemma 4 E2B</option><option value=2>Heretic 4B · Uncensored</option></select><button id=editRoutes>Manage models</button></div></dialog>
+<dialog id=chooser><div class=row><h2>Choose a model</h2><button class=icon title="Close" data-close></button></div><div id=levels></div><div id=slider><input id=effort aria-label="Processing level" type=range min=0 max=2 value=1 step=1><div class=row><small>Fast</small><small>Balanced</small><small>Deep</small></div></div><div class=row><select id=mode aria-label="Select a model manually"><option value=auto>Auto</option><option value=fast>Fast</option><option value=medium>Balanced</option><option value=deep>Deep</option><option value=0>Qwen 3.5 4B</option><option value=1>Qwen Coder 1.5B</option><option value=3>Qwen 3.5 9B</option><option value=4>Gemma 4 E2B</option><option value=2>Heretic 4B · Uncensored</option></select><button id=editRoutes>Manage models</button></div></dialog><dialog id=integrate aria-labelledby=integrateTitle><div class=row><h2 id=integrateTitle>Add Ruang AI to a coding tool</h2><button class=icon data-close title="Close"></button></div><p>Your existing setup and default model stay untouched. Only missing Ruang AI entries are added, with a backup of any file that changes. Requires Qwen 3.5 4B ready.</p><div id=integrateList></div></dialog>
 <div id=notice class=off></div>
 <section id=scroll><div class=wrap>
 <div id=hub class=off>
@@ -239,7 +250,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 </div></div>
 <div id=models class=off><h1>Models</h1>
 <div class=modeltabs><button id=installTab>My models</button><button id=routeTab>Router</button><button id=catalogTab>Add model</button></div>
-<div id=installPanel><p>Choose the models to download. Existing models will be skipped.</p><div id=cards></div><div id=extras></div><button class=send id=setup>Check PC &amp; choose models</button><div id=banner></div>
+<div id=installPanel><p>Choose the models to download. Existing models will be skipped.</p><div id=cards></div><div id=extras></div><button class=send id=setup>Check PC &amp; choose models</button><div id=setupProgress class=off><div class=row><span id=setupStage></span><span id=setupOverall></span></div><div class=track><i id=setupBar style="display:block;height:100%;background:var(--accent);width:0%"></i></div><div id=setupDetail></div><div id=setupMeta></div></div><div id=banner></div>
 <details><summary>About installation</summary><p>If Ollama is missing, confirming setup installs it through WinGet and accepts the package agreements. <a href="https://ollama.com/download/windows" target=_blank rel=noreferrer>Download Ollama manually</a>.</p><small>Heretic is a community modification. Select it manually to use it.</small></details></div>
 <div id=routePanel class=off><h3 id=fitTitle></h3><div id=fitModes></div><p id=fitMeta></p><div id=fitRows></div><h3>Model routing</h3><label><input type=checkbox id=assign checked> Update recommendations when models are added</label><p>Recommendations use model size, type and GPU capacity. Manual choices stay pinned until you switch back to automatic selection.</p><div id=routes></div></div>
 <div id=catalogPanel class=off><p>Search the Ollama catalog or enter an exact model tag. Download size and runtime memory use differ.</p><div class=row><input id=modelQuery class=field placeholder="Try qwen3.5 or llama3.2:3b"><button id=searchModel class=send>Search</button></div><div id=listing></div><div id=downInfo></div></div></div>
@@ -352,7 +363,7 @@ async function openSetup(){
  line('Graphics',d.GPU||'Unknown')
  line('VRAM',d.VRAM?gb(d.FreeVRAM)+' free of '+gb(d.VRAM):'Unavailable · CPU estimate')
  line('Free storage',size(d.DiskFree))
- line('Ollama',d.Ollama?'Already installed':'Not installed')
+ line('Ollama',d.OllamaInstalled?('Installed'+(d.OllamaVersion?' '+d.OllamaVersion:'')+(d.OllamaRunning?' · running':' · not running')):'Not installed')
  let pick=d.Options.findIndex(o=>o.Fit.Status==='estimated'&&!o.Fit.Manual)
  add(panel,pick<0?'No automatic pick right now. Close busy apps and check again.':'Suggested for multitasking · '+names[pick],'pcPick')
  }else if(step===1){
@@ -374,7 +385,7 @@ async function openSetup(){
  for(let i of chosen)line(names[i],size(d.Options[i].Size))
  line('Model downloads',size(total()))
  line('Free storage',size(d.DiskFree))
- line('Ollama',d.Ollama?'Use existing installation':'Install with WinGet')
+ line('Ollama',d.OllamaInstalled?('Use existing installation'+(d.OllamaVersion?' '+d.OllamaVersion:'')+(d.OllamaRunning?' (running)':' (will be started)')):'Install with WinGet')
  hint(demo?'This simulates installation. Nothing will be downloaded.':d.Ollama?'Only the selected models will be downloaded.':'Confirming installs Ollama via WinGet and accepts its package and source agreements. The model total excludes Ollama.')
  if(d.DiskFree>=0&&d.DiskFree<total()+2**31){hint('Free up space first. Setup needs an extra 2 GB.');forward.disabled=true}
  forward.onclick=async()=>{
@@ -397,7 +408,18 @@ $('release').disabled=a.Busy||a.Loaded<0
 $('gpuState').textContent=a.Busy?"Wait until the response is complete before unloading the model.":a.Loaded<0?"No model is loaded. Other apps or the system may still be using memory.":"Unload "+(names[a.Loaded]||a.Extra)+" to free memory. The model stays installed and reloads with your next message."
 $('status').textContent=a.Busy?"Working…":a.Loaded>=0?(names[a.Loaded]||a.Extra)+" active":n+" / 5 starter models ready"
 $('setup').disabled=a.Installing;$('setup').textContent=a.Installing?'Setting up…':'Check PC & choose models'
-$('banner').textContent=a.Stage;$('cards').replaceChildren()
+$('banner').textContent=''
+let fmtB=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?Math.round(n/1e6)+' MB':n+' B'
+let showProg=a.Installing||['done','failed'].includes(a.Step)
+show('setupProgress',showProg)
+if(showProg){$('setupStage').textContent=a.Stage;$('setupOverall').textContent=a.Overall+'% overall';$('setupBar').style.width=a.Overall+'%';$('setupDetail').textContent=a.Detail||''
+let meta=[]
+meta.push('Ollama: '+(a.OllamaInstalled?('installed'+(a.OllamaVersion?' '+a.OllamaVersion:'')+(a.OllamaRunning?' · running':' · not running')):'not installed'))
+if(a.ModelTotal)meta.push('Model '+(a.ModelIndex||a.ModelTotal)+' of '+a.ModelTotal)
+if(a.TotalDownload)meta.push(fmtB(a.Downloaded)+' of '+fmtB(a.TotalDownload)+' downloaded')
+if(a.Skipped?.length)meta.push('Skipped (already installed): '+a.Skipped.join(', '))
+$('setupMeta').textContent=meta.join(' · ')}
+$('cards').replaceChildren()
 names.forEach((name,i)=>{let c=add($('cards'),'','card'),r=add(c,'','row'),l=add(r,'','');add(l,name,'','b');add(l,desc[i],'','small');add(r,a.Ready[i]?"Ready":a.Errors[i]?"Failed":i===a.Current?a.Percent+'%':"Not downloaded",'','span');if(a.Errors[i])add(c,a.Errors[i],'','em');if(i===a.Current)add(add(c,'','track'),'','','i').style.width=a.Percent+'%'})
 $('stats').replaceChildren()
 for(let [label,v,txt] of [['CPU',a.CPU],['RAM',a.RAM],['GPU',a.GPU,a.Total?a.GPU+'% · '+a.Temp+'°C':'—'],['VRAM',(a.Total-a.Free)*100/(a.Total||1),a.Total?((a.Total-a.Free)/1024).toFixed(1)+' / '+(a.Total/1024).toFixed(1)+' GB':'—']]){let gauge=add($('stats'),'','gauge'),line=add(gauge,label,'metric');add(line,txt||v+'%','','span');let i=add(add(gauge,'','track'),'','','i');i.style.width=v+'%';if(v>85)i.style.background='#e17681'}
@@ -554,7 +576,26 @@ action('mail',async()=>{if(!access)throw Error("Sign in with Google first.");let
 $('logout').onclick=()=>{auth=null;access='';$('client').value='';$('redirect').value='';show('gLink',false);output('');note("Gmail disconnected for this session.")}
 action('voices',async()=>{let v=await plugin('voices',{Token:$('xi').value});$('voice').replaceChildren(...v.voices.map(x=>new Option(x.name,x.voice_id)))})
 action('speak',async()=>{if(!await ask("Send this text to ElevenLabs and use credits?"))return;let r=await call('plugin/speak',{Token:$('xi').value,Voice:$('voice').value,Text:$('speech').value});if($('audio').src)URL.revokeObjectURL($('audio').src);$('mp3').href=$('audio').src=URL.createObjectURL(await r.blob());show('mp3',true)})
-$('vs').onclick=async()=>{if(!await ask("Open a separate VS Code profile and install Claude Code if missing? This profile uses Qwen 4B."))return;try{$('vs').disabled=true;note("Preparing the Claude Code profile and extension…");await call('vs');note("Open Claude Code in the Ruang AI Local window. Check /status before opening a project.")}catch(e){note(e.message)}finally{$('vs').disabled=false}}
+$('vs').onclick=async()=>{
+ let list=$('integrateList');list.replaceChildren();add(list,'Checking which tools are on this PC…','hint')
+ if(!$('integrate').open)$('integrate').showModal()
+ try{
+  let targets=await(await call('integrations',{})).json();list.replaceChildren()
+  for(let target of targets){
+   let b=add(list,'','','button')
+   if(target.Detected)add(b,'Detected','badge','span')
+   if(target.Manual)add(b,'Manual steps','badge','span')
+   add(b,target.Name,'','b');add(b,target.Detail,'','small')
+   b.onclick=async()=>{
+    for(let x of list.children)x.disabled=true
+    note('Adding Ruang AI to '+target.Name+'…')
+    try{let summary=await(await call('integrate',{Target:target.ID})).text();note(summary);$('integrate').close()}
+    catch(e){note(e.message)}
+    finally{for(let x of list.children)x.disabled=false}
+   }
+  }
+ }catch(e){list.replaceChildren();add(list,e.message,'hint')}
+}
 function openDetail(id){let d=$(id);d.open=true;d.scrollIntoView({block:'start'})}
 for(let b of document.querySelectorAll('[data-open]'))b.onclick=()=>openDetail(b.dataset.open)
 $('addserver').onclick=()=>{$('saved').value='';selectServer('');openDetail('custom')}
@@ -870,7 +911,7 @@ function modelState(a){
  latest=a
  let items=(a.Local||[]).slice()
  for(let i=0;i<5;i++)if(a.Ready[i]&&!items.some(m=>m.Name.toLowerCase()===baseTags[i].toLowerCase()))items.push({Name:baseTags[i],Size:[3300,986,2780,6600,4600][i]*1e6})
- $('downInfo').textContent=a.Downloading?"Downloading "+a.Downloading+' · '+a.Percent+'%':a.Stage
+ $('downInfo').textContent=a.Downloading?"Downloading "+a.Downloading+' · '+a.Percent+'% · '+a.Overall+'% overall':a.Stage
  if(JSON.stringify(items)===lastLocal)return
  lastLocal=JSON.stringify(items);local=items
  for(let o of [...$('mode').options])if(o.value.startsWith('extra-'))o.remove()

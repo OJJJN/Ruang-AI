@@ -17,7 +17,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Host", 403)
 		return
 	}
-	if r.URL.Path == "/v1/messages" || r.URL.Path == "/v1/messages/count_tokens" {
+	if r.URL.Path == "/v1/messages" || r.URL.Path == "/v1/messages/count_tokens" || r.URL.Path == "/v1/chat/completions" || r.URL.Path == "/v1/responses" || r.URL.Path == "/v1/models" {
 		gateway(w, r)
 		return
 	}
@@ -59,19 +59,29 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/compatibility":
 		checkFit(w, r)
-	case "/vs":
+	case "/integrations":
+		json.NewEncoder(w).Encode(listIntegrations())
+	case "/vs", "/integrate":
 		if !snapshot().Ready[0] {
-			http.Error(w, "Set up Qwen 4B first.", 409)
+			http.Error(w, "Set up Qwen 3.5 4B first (Models).", 409)
 			return
 		}
+		var req struct{ Target string }
+		json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&req)
+		if req.Target == "" {
+			req.Target = "claude"
+		}
 		if !vslock.TryLock() {
-			http.Error(w, "Preparing VS Code.", 409)
+			http.Error(w, "Preparing integration.", 409)
 			return
 		}
 		defer vslock.Unlock()
-		if e := launchVS(); e != nil {
-			http.Error(w, e.Error(), 500)
+		summary, e := integrate(req.Target)
+		if e != nil {
+			http.Error(w, strings.TrimSpace(summary+" "+e.Error()), 500)
+			return
 		}
+		fmt.Fprint(w, summary)
 	case "/catalog", "/local", "/download":
 		modelsAPI(w, r)
 	case "/office":

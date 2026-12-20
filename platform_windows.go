@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -30,7 +29,24 @@ func findEngine() string {
 	return p
 }
 func engineMissing() bool { return findEngine() == "" }
-func enginePath(allowInstall bool) (string, error) {
+func engineVersion() string {
+	bin := findEngine()
+	if bin == "" {
+		return ""
+	}
+	ctx, c := context.WithTimeout(root, 5*time.Second)
+	defer c()
+	b, e := command(ctx, bin, "--version").Output()
+	if e != nil {
+		return ""
+	}
+	fields := strings.Fields(strings.TrimSpace(string(b)))
+	if len(fields) == 0 {
+		return ""
+	}
+	return fields[len(fields)-1]
+}
+func enginePath(allowInstall bool, onWait func(time.Duration)) (string, error) {
 	if p := findEngine(); p != "" {
 		return p, nil
 	}
@@ -39,7 +55,24 @@ func enginePath(allowInstall bool) (string, error) {
 	}
 	ctx, c := context.WithTimeout(root, 45*time.Minute)
 	defer c()
+	done := make(chan struct{})
+	go func() {
+		started := time.Now()
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-ticker.C:
+				if onWait != nil {
+					onWait(time.Since(started))
+				}
+			}
+		}
+	}()
 	command(ctx, "winget.exe", "install", "--id", "Ollama.Ollama", "--exact", "--source", "winget", "--silent", "--disable-interactivity", "--accept-source-agreements", "--accept-package-agreements").Run()
+	close(done)
 	if p := findEngine(); p != "" {
 		return p, nil
 	}
@@ -88,59 +121,97 @@ func readStats() Metrics {
 	}
 	return m
 }
-func launchVS() error {
-	var code string
+func windowsIntegrationPaths() integrationPaths {
+	home, _ := os.UserHomeDir()
+	codexHome := os.Getenv("CODEX_HOME")
+	if codexHome == "" {
+		codexHome = filepath.Join(home, ".codex")
+	}
+	configDir, _ := os.UserConfigDir()
+	return integrationPaths{
+		VSCodeSettings:     filepath.Join(os.Getenv("APPDATA"), "Code", "User", "settings.json"),
+		ClaudeSettings:     filepath.Join(home, ".claude", "settings.json"),
+		ChatLanguageModels: filepath.Join(os.Getenv("APPDATA"), "Code", "User", "chatLanguageModels.json"),
+		CodexConfig:        filepath.Join(codexHome, "config.toml"),
+		CodexProfile:       filepath.Join(codexHome, "ruang-ai.config.toml"),
+		OpenCodeConfig:     filepath.Join(home, ".config", "opencode", "opencode.json"),
+		OpenCodeJSONC:      filepath.Join(home, ".config", "opencode", "opencode.jsonc"),
+		ContinueConfig:     filepath.Join(home, ".continue", "config.yaml"),
+		GatewayKeyFile:     filepath.Join(configDir, "RuangAI", "gateway.key"),
+		ExtensionsDir:      filepath.Join(home, ".vscode", "extensions"),
+	}
+}
+
+func listIntegrations() []integrationTarget {
+	return integrationTargets(windowsIntegrationPaths())
+}
+
+func findVSCode() string {
 	for _, base := range []string{filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs"), os.Getenv("ProgramFiles")} {
 		p := filepath.Join(base, "Microsoft VS Code", "Code.exe")
 		if _, e := os.Stat(p); e == nil {
-			code = p
-			break
+			return p
 		}
 	}
-	if code == "" {
-		return errors.New("Install the standard Windows edition of VS Code first.")
-	}
-	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "RuangAI", "VSCode")
-	conf := filepath.Join(dir, "Claude")
-	vars := map[string]string{"CLAUDE_CONFIG_DIR": conf, "ANTHROPIC_BASE_URL": "http://" + addr, "ANTHROPIC_AUTH_TOKEN": key, "ANTHROPIC_API_KEY": "", "ANTHROPIC_MODEL": tags[0], "ANTHROPIC_DEFAULT_SONNET_MODEL": tags[0], "ANTHROPIC_DEFAULT_OPUS_MODEL": tags[0], "ANTHROPIC_DEFAULT_HAIKU_MODEL": tags[0], "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "4096", "MAX_THINKING_TOKENS": "0"}
-	var env []string
-	var list []map[string]string
-	for k, v := range vars {
-		env = append(env, k+"="+v)
-		list = append(list, map[string]string{"name": k, "value": v})
-	}
-	save := func(path string, data any) error {
-		if e := os.MkdirAll(filepath.Dir(path), 0700); e != nil {
-			return e
+	return ""
+}
+
+// integrate merges the Ruang AI model into the chosen tool's existing
+// configuration (see vscode.go and integrations.go for the safety
+// rules) and returns a summary of what was added or left alone.
+// Claude Code and Copilot also open the user's own VS Code profile;
+// no separate profile is created and nothing needs setting up again.
+func integrate(target string) (string, error) {
+	paths := windowsIntegrationPaths()
+	base := "http://" + addr
+	switch target {
+	case "claude", "copilot":
+		code := findVSCode()
+		if code == "" {
+			return "", errors.New("Install the standard Windows edition of VS Code first.")
 		}
-		b, _ := json.MarshalIndent(data, "", "  ")
-		return os.WriteFile(path, b, 0600)
-	}
-	if e := save(filepath.Join(conf, "settings.json"), map[string]any{"env": vars, "model": tags[0]}); e != nil {
-		return e
-	}
-	if e := save(filepath.Join(dir, "User", "settings.json"), map[string]any{"claudeCode.disableLoginPrompt": true, "claudeCode.environmentVariables": list, "window.title": "Ruang AI Local - ${activeEditorShort}", "telemetry.telemetryLevel": "off"}); e != nil {
-		return e
-	}
-	ext := filepath.Join(dir, "extensions")
-	args := []string{"--user-data-dir", dir, "--extensions-dir", ext}
-	existing, _ := filepath.Glob(filepath.Join(ext, "anthropic.claude-code-*"))
-	if len(existing) == 0 {
-		ctx, c := context.WithTimeout(root, 4*time.Minute)
-		defer c()
-		cli := filepath.Join(filepath.Dir(code), "resources", "app", "out", "cli.js")
-		cmd := command(ctx, code, append(append([]string{cli}, args...), "--install-extension", "anthropic.claude-code")...)
-		cmd.Env = append(os.Environ(), "ELECTRON_RUN_AS_NODE=1")
-		if e := cmd.Run(); e != nil {
-			p := exec.Command(code, append(args, "--new-window")...)
-			p.Env = append(os.Environ(), env...)
-			p.Start()
-			return errors.New("Extension installation failed. In the local window, open Extensions, install Claude Code by Anthropic and reload.")
+		var merged vsMergeResult
+		var err error
+		if target == "claude" {
+			merged, err = mergeVSCodeConfig(paths.VSCodeSettings, paths.ClaudeSettings, base, key, tags[0])
+		} else {
+			merged, err = mergeCopilotConfig(paths.ChatLanguageModels, base, key, tags[0])
 		}
+		summary := merged.summary()
+		if err != nil {
+			return summary, err
+		}
+		summary += " If VS Code was already running, reload the window or start a new chat session so it re-reads the configuration."
+		if target == "claude" && !extensionInstalled(paths.ExtensionsDir, "anthropic.claude-code") {
+			ctx, c := context.WithTimeout(root, 4*time.Minute)
+			defer c()
+			cli := filepath.Join(filepath.Dir(code), "resources", "app", "out", "cli.js")
+			cmd := command(ctx, code, cli, "--install-extension", "anthropic.claude-code")
+			cmd.Env = append(os.Environ(), "ELECTRON_RUN_AS_NODE=1")
+			if e := cmd.Run(); e != nil {
+				exec.Command(code, "--new-window").Start()
+				return summary, errors.New("Claude Code extension installation failed. In VS Code, open Extensions, install Claude Code by Anthropic and reload.")
+			}
+			summary += " Claude Code extension installed into your profile."
+		}
+		if e := exec.Command(code, "--new-window").Start(); e != nil {
+			return summary, e
+		}
+		return summary, nil
+	case "codex":
+		merged, err := mergeCodexConfig(paths.CodexConfig, paths.CodexProfile, base, key, tags[0])
+		return merged.summary(), err
+	case "opencode":
+		merged, err := mergeOpenCodeConfig(paths.OpenCodeConfig, paths.OpenCodeJSONC, base, key, tags[0])
+		return merged.summary(), err
+	case "continue":
+		merged, err := mergeContinueConfig(paths.ContinueConfig, base, key, tags[0])
+		return merged.summary(), err
+	case "cline", "aider", "generic":
+		return manualIntegration(target, paths, base, tags[0]), nil
+	default:
+		return "", errors.New("Unknown integration target.")
 	}
-	p := exec.Command(code, append(args, "--new-window")...)
-	p.Env = append(os.Environ(), env...)
-	return p.Start()
 }
 
 func freeRAM() int {

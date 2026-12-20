@@ -14,6 +14,8 @@ type deviceInfo struct {
 	Threads, TotalMiB, AvailableMiB, VRAM, FreeVRAM int
 	DiskFree                                        int64
 	Ollama                                          bool
+	OllamaInstalled, OllamaRunning                  bool
+	OllamaVersion                                   string
 	Options                                         []starter
 }
 type starter struct {
@@ -25,7 +27,13 @@ type starter struct {
 
 func inspectPC(a State) deviceInfo {
 	d := systemInfo()
-	d.Ollama = a.Engine || !engineMissing()
+	d.OllamaInstalled = !engineMissing()
+	d.OllamaRunning = a.Engine
+	d.OllamaVersion = a.OllamaVersion
+	if d.OllamaVersion == "" && d.OllamaInstalled {
+		d.OllamaVersion = engineVersion()
+	}
+	d.Ollama = d.OllamaInstalled || d.OllamaRunning
 	d.Threads = runtime.NumCPU()
 	d.OS = runtime.GOOS
 	d.Arch = runtime.GOARCH
@@ -89,19 +97,18 @@ func setupAPI(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Review your model selection first.", 400)
 		return
 	}
-	chosen, size, e := selectedModels(p, snapshot())
+	_, size, e := selectedModels(p, snapshot())
 	if e != nil {
 		http.Error(w, e.Error(), 400)
-		return
-	}
-	if len(chosen) == 0 {
 		return
 	}
 	if disk := storageFree(); disk >= 0 && disk < size+diskReserve {
 		http.Error(w, "Free more space on the model drive and check again.", 409)
 		return
 	}
-	if e := setup(chosen, p.InstallOllama); e != nil {
+	// Pass the full selection so already-installed models are
+	// reported as skipped instead of silently disappearing.
+	if e := setup(p.Tags, p.InstallOllama); e != nil {
 		http.Error(w, e.Error(), 409)
 	}
 }
