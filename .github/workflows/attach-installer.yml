@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           file=RuangAI-Windows-0.2.2.zip
           tag=v0.2.2-beta
-          gh api "repos/$GH_REPO/contents/dist/$file?ref=6cd3b0df981f3a237c500090817f494b8d6078e2" -H 'Accept: application/vnd.github.raw+json' > "$file"
+          curl --fail --silent --show-error --location --retry 2 "https://raw.githubusercontent.com/$GH_REPO/6cd3b0df981f3a237c500090817f494b8d6078e2/dist/$file" -o "$file"
           echo "62ab1b46172a85caa087625f9f7d45c0c2ab81154670b6b9ac8f4e54ab422414  $file" | sha256sum -c -
           unzip -tq "$file"
           if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
