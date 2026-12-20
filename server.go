@@ -51,6 +51,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/compatibility":
+		checkFit(w, r)
 	case "/vs":
 		if !snapshot().Ready[0] {
 			http.Error(w, "Siapkan Qwen 4B terlebih dahulu.", 409)

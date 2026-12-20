@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"ruang/compatibility"
 	"time"
 )
 
@@ -31,7 +32,8 @@ func openUI() {
 			var m []modelFile
 			for i, t := range tags {
 				if a.Ready[i] {
-					m = append(m, modelFile{Name: t, Size: 2100000000})
+					entry, _ := compatibility.Lookup(t)
+					m = append(m, modelFile{Name: t, Size: entry.Bytes})
 				}
 			}
 			json.NewEncoder(w).Encode(map[string]any{"models": m})
@@ -58,3 +60,4 @@ func openUI() {
 	}))
 	fmt.Println(api)
 }
+func freeRAM() int { return 12000 }

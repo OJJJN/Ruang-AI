@@ -139,3 +139,16 @@ func launchVS() error {
 	p.Env = append(os.Environ(), env...)
 	return p.Start()
 }
+
+func freeRAM() int {
+	var v struct {
+		Length, Load uint32
+		Values       [7]uint64
+	}
+	v.Length = uint32(unsafe.Sizeof(v))
+	ok, _, _ := k.NewProc("GlobalMemoryStatusEx").Call(uintptr(unsafe.Pointer(&v)))
+	if ok == 0 {
+		return 0
+	}
+	return int(v.Values[1] >> 20)
+}

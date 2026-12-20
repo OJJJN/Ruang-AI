@@ -18,7 +18,7 @@ skor atau klaim yang belum diuji.
 
 ## Berikutnya
 
-1. **Database hardware + model + compatibility engine** — rekomendasi model
+1. **Perluas pemeriksaan perangkat** (database dan pratinjau memori sudah ada di main) — rekomendasi model
    berdasarkan riset dan benchmark, dengan label kepercayaan
    Verified/Benchmarked/Estimated/Unknown. Bukan sekadar muat di VRAM.
 2. **Jadwal sebagai layanan latar** — tugas tetap jalan saat jendela ditutup,

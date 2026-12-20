@@ -177,6 +177,15 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 .mini aside #collapse svg{transform:scaleX(-1)}
 .mini aside button:hover{background:var(--hover)}
 }
+
+#fitModes,#packTabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+#fitModes button[aria-pressed=true],#packTabs button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#packRows .item,#fitRows .item{gap:10px;overflow-wrap:anywhere}
+#packRows .item>div,#fitRows .item>div{flex:1;min-width:0}
+#packRows a{color:var(--ink);text-underline-offset:4px;font-size:14px}
+#packQuery{width:100%;margin:8px 0}
+#packNote,#fitMeta{font-size:14px;color:var(--muted)}
+#fitRows small,#packRows small{display:block}
 </style><aside>
 <div class=brand><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M4 12 20 3l16 9-16 9zM4 20l16 9 16-9M4 28l16 9 16-9"/></svg><span>Ruang AI</span><button id=collapse class=icon title="Tutup bilah samping"></button></div>
 <button class=nav id=fresh>Obrolan baru</button><button class=nav id=manageBtn>Proyek dan riwayat</button>
@@ -214,10 +223,12 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div class=modeltabs><button id=installTab>Terpasang</button><button id=routeTab>Router</button><button id=catalogTab>Tambah model</button></div>
 <div id=installPanel><p>Lima model bawaan diunduh satu per satu. Sediakan 25–30 GB untuk Ollama dan model. Unduhan yang sudah selesai akan dilewati.</p><div id=cards></div><div id=extras></div><button class=send id=setup>Siapkan semua model</button><div id=banner></div>
 <details><summary>Tentang instalasi</summary><p>Jika Ollama belum tersedia, WinGet akan memasangnya dan menerima ketentuan paket saat kamu memulai penyiapan. <a href="https://ollama.com/download/windows" target=_blank rel=noreferrer>Unduh Ollama secara manual</a>.</p><small>Heretic adalah model modifikasi komunitas. Pilih secara manual jika ingin menggunakannya.</small></details></div>
-<div id=routePanel class=off><h3>Atur pemilihan model</h3><label><input type=checkbox id=assign checked> Atur otomatis saat ada model baru</label><p>Rekomendasi mempertimbangkan ukuran, jenis model, dan kapasitas GPU. Pilihan manual tetap terkunci sampai kamu mengaktifkan rekomendasi lagi.</p><div id=routes></div></div>
+<div id=routePanel class=off><h3 id=fitTitle></h3><div id=fitModes></div><p id=fitMeta></p><div id=fitRows></div><h3>Atur pemilihan model</h3><label><input type=checkbox id=assign checked> Atur otomatis saat ada model baru</label><p>Rekomendasi mempertimbangkan ukuran, jenis model, dan kapasitas GPU. Pilihan manual tetap terkunci sampai kamu mengaktifkan rekomendasi lagi.</p><div id=routes></div></div>
 <div id=catalogPanel class=off><p>Cari model di katalog Ollama atau masukkan nama lengkapnya. Ukuran unduhan berbeda dari kebutuhan VRAM saat model berjalan.</p><div class=row><input id=modelQuery class=field placeholder="Contoh: qwen3.5 atau llama3.2:3b"><button id=searchModel class=send>Cari</button></div><div id=listing></div><div id=downInfo></div></div></div>
 <div id=skills class=off><div class=pill>INSTRUKSI LOKAL</div><h1>Skills</h1><p>Pilih pintasan untuk memulai obrolan atau buat instruksi sendiri. Impor SKILL.md hanya membaca teks.</p>
-<div class=grid id=skillslist></div>
+<div id=packTabs><button id=mineTab>Terpasang</button><button id=packTab>Katalog lokal</button><button id=hermesTab>Hermes</button></div>
+<input class=field id=packQuery placeholder="Cari nama, topik, atau perintah" aria-label="Cari skill">
+<p id=packNote></p><div id=packRows></div><div class=grid id=skillslist></div>
 <details id=editor><summary>Pasang atau buat skill</summary>
 <input id=fileSkill type=file accept=".md"><input id=skillName placeholder="Nama perintah"><input id=description placeholder="Deskripsi singkat"><textarea id=instruction style="height:170px" maxlength=4000 placeholder="Instruksi untuk model lokal…"></textarea><button class=send id=installSkill>Simpan skill</button><button id=deleteSkill>Hapus</button>
 <p>Periksa instruksi sebelum menyimpan. Skill tersimpan di browser lokal untuk profil ini. Isi maksimal 4.000 karakter.</p></details>
@@ -260,7 +271,7 @@ body.mini aside{width:68px;padding:14px 10px 12px;align-items:center;gap:4px;scr
 <div class=tiles><button data-q="Cari sumber tentang ">Riset web</button><button data-q="Tinjau kode berikut dan jelaskan letak masalahnya.&#10;">Tinjau kode</button><button data-q="Rangkum teks ini menjadi tiga poin utama.&#10;">Ringkas teks</button></div></div><div id=log></div></div>
 </div></section>
 <footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md" multiple><div id=labels></div><div class=box><textarea id=q rows=2 maxlength=5500 placeholder="Tulis pesan atau ketik /help" aria-label=Pesan></textarea><div class=bar><button class=icon id=attach title="Lampirkan dokumen"></button><button id=autoTool title="Pilih plugin sesuai permintaan"></button><button id=web title="Cari di web"></button><small id=count></small><button id=modelBtn title="Pilih model">Otomatis</button><button class=send id=send title="Kirim pesan"></button></div></div><small class=hint id=hint></small></footer></main>
-<script>
+<script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('off',!v)
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function drawTheme(){document.documentElement.toggleAttribute('data-dark',$('theme').value==='dark'||($('theme').value==='auto'&&systemTheme.matches))}
@@ -292,7 +303,7 @@ for(let [label,v,txt] of [['CPU',a.CPU],['RAM',a.RAM],['GPU',a.GPU,a.Total?a.GPU
 
 $('setup').onclick=async()=>{note('');await call('setup');update()}
 for(let id of ['exit','release'])$(id).onclick=async()=>{try{if(demo&&id==='exit'){ $('prefs').close();note('Tutup tab untuk keluar dari demo.');return}if(id==='exit'&&!await ask('Tutup sesi dan hentikan unduhan yang masih aktif?'))return;await call(id);if(id==='exit'){$('prefs').close();closed=true;document.body.textContent='Ruang AI ditutup. Kamu bisa menutup jendela ini.';window.close()}else{note('Memori model dibebaskan. Model akan dimuat lagi saat kamu mengirim pesan.');update()}}catch(e){note(e.message)}}
-function toggle(v){web=v;$('web').classList.toggle('active',v);paint('web','web','Web');$('web').setAttribute('aria-pressed',String(v));$('hint').textContent=v?'200 karakter awal pesan dikirim ke DuckDuckGo, lalu Wikipedia jika perlu. Jangan sertakan data pribadi.':'Tersimpan di perangkat ini. Ketik /help untuk melihat perintah.'}
+function toggle(v){web=v;$('web').classList.toggle('active',v);paint('web','web','Web');$('web').setAttribute('aria-pressed',String(v));$('hint').textContent=v?'200 karakter awal pesan dikirim ke DuckDuckGo, lalu Wikipedia jika perlu. Jangan sertakan data pribadi.':'Pencarian web otomatis untuk info terkini. Ketik /help untuk bantuan.'}
 $('web').onclick=()=>toggle(!web)
 $('q').oninput=()=>$('count').textContent=$('q').value.length+' / 5500'
 document.querySelectorAll('[data-q]').forEach((b,i)=>b.onclick=()=>{toggle(i===0);$('q').value=b.dataset.q;$('q').oninput();$('q').focus()})
@@ -375,12 +386,19 @@ let q=$('q').value.trim();if(!q)return
 if(/^\/ingat-global\s+/i.test(q)){let val=((localStorage.ruangGlobalMemory||'')+'\n'+q.replace(/^\/ingat-global\s+/i,'')).trim();if(val.length>1600)return note('Memori global penuh. Edit melalui Dokumen dan memori.');localStorage.ruangGlobalMemory=val;$('globalMemory').value=val;$('q').value='';$('q').oninput();note('Disimpan ke memori global.');return}
 if(/^\/ingat\s+/i.test(q)){let val=(project.memory+'\n'+q.replace(/^\/ingat\s+/i,'')).trim();if(val.length>1600)return note('Memori penuh. Edit melalui Dokumen dan memori.');$('memory').value=val;$('saveMemory').click();$('q').value='';$('q').oninput();return}
 let skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note('Isi pertanyaan setelah perintah skill.')}
+const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:''
+ const originalPrompt=$('q').value
+ if(researchMode){
+ const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':'DuckDuckGo, Wikipedia, dan Crossref'
+ if(!await ask('Kirim kueri berikut ke '+dest+'? Hanya 200 karakter pertama yang dikirim.\n\n'+Array.from(q).slice(0,200).join('')))return
+ if(controller)return
+ }
 controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput()
 let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};add(log,(skill?'/'+match[1]+' ':'')+q,'bubble user');let info=add(log,'Menyiapkan…','info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
-try{let started=performance.now();let toolRefs=await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
+try{let started=performance.now();let toolRefs=researchMode?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4):[])],sources=[]
 showRefs(links,refs)
-let useWeb=web||needsWeb(q);let res=await call('chat',{Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web,Messages:[...prior,msg]},controller.signal)
+let useWeb=!!researchMode||web||needsWeb(q);let res=await call('chat',{Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language,Research:researchMode,Messages:[...prior,msg]},controller.signal)
 let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
 for(let l of lines){let p=JSON.parse(l);if(p.error)throw Error(p.error)
@@ -390,8 +408,12 @@ if(p.text){if(!first){first=performance.now()-started;info.textContent+=' · mul
 if(p.sources)sources=p.sources;if(p.sources)p.sources.forEach((x,i)=>{let a=add(links,'['+(i+1)+'] '+x.Title,'','a');a.href=x.Link;a.target='_blank';a.rel='noopener noreferrer';a.dataset.tip=x.Snippet})
 if(p.speed)info.textContent+=' · '+p.speed.toFixed(1)+' tok/s'+(p.reason==='length'?' · batas output tercapai':'')
 }if(scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<330)scroll.scrollTop=scroll.scrollHeight}
+if(researchMode&&raw.trim()){
+ const ids=Array.from(raw.matchAll(/\[(\d+)\]/g),m=>Number(m[1]))
+ if(!ids.length||ids.some(i=>i<1||i>sources.length))info.textContent+=' · Periksa kutipan yang hilang atau di luar daftar'
+}
 if(raw.trim()){saveTurn({q,title:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,'Salin','','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent='Disalin'}}else throw Error('Jawaban kosong. Coba ulang.')
-}catch(e){if(/kosong/i.test(e.message)){info.textContent+=' · jawaban kosong';let b=add(log,'Coba lagi','','button');b.onclick=()=>{if(controller)return;$('q').value=q;send()}}else note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=q;$('q').oninput()}finally{controller=null;sending(false);update()}}
+}catch(e){if(/kosong/i.test(e.message)){info.textContent+=' · jawaban kosong';let b=add(log,'Coba lagi','','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?'Dihentikan.':e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText('Memproses…');await f();statusText('Selesai.')}catch(e){note(e.message);statusText('Belum berhasil.')}finally{$(id).disabled=false}}}
 async function plugin(name,data){return (await call('plugin/'+name,data)).json()}
@@ -420,6 +442,7 @@ $('addserver').onclick=()=>{$('saved').value='';selectServer('');openDetail('cus
 $('lookup').onkeydown=e=>{if(e.key==='Enter')$('discover').click()}
 action('discover',async()=>{let cat=$('catalog');cat.replaceChildren();let a=await plugin('registry',{Text:$('lookup').value.trim()});if(!a.length)note('Tidak ada server HTTPS Streamable HTTP yang sesuai pada halaman hasil ini.');for(let x of a){let b=add(cat,'','','button');add(b,x.Title,'','b');add(b,x.Snippet,'','small');b.onclick=()=>{$('addserver').click();$('url').value=x.Link;note('Periksa URL penyedia sebelum menghubungkan. Sebagian server memerlukan OAuth khusus yang belum didukung.')}}})
 action('findpaper',async()=>{let x=await plugin('papers',{Text:$('paperq').value});output(x.text||'Paper tidak ditemukan.');$('output').scrollIntoView()})
+const pack=window.RuangPack||{},reference=window.HermesIndex||[]
 let defaults={
 'review':['Review kode','Periksa kode. Urutkan masalah dari dampak tertinggi dan sertakan contoh input, perbaikan minimum, dan tes regresi. Hindari dugaan tanpa bukti.'],
 'paper':['Telaah jurnal','Bandingkan pertanyaan riset, metode, sampel, hasil, dan keterbatasan. Jangan mengarang sumber atau DOI. Tandai data yang tidak tersedia.'],
@@ -428,6 +451,29 @@ let defaults={
 'sql':['Review kueri','Jelaskan hasil kueri, kesalahan logika, risiko NULL atau duplikasi, dan usulkan cara memeriksa execution plan.'],
 'tesis':['Review tesis','Berikan daftar revisi singkat untuk mahasiswa. Periksa konsistensi rumusan masalah, tujuan, metode, sitasi dan batasan penelitian.']}
 let skills=new Map(Object.entries(defaults));try{let mine=JSON.parse(localStorage.getItem('ruangSkills'));if(mine)skills=new Map(mine)}catch{}
+let packTab='mine'
+function drawPack(){
+ const query=$('packQuery').value.toLowerCase().trim().replace(/^\//,'')
+ for(const id of ['mine','pack','hermes'])$(id+'Tab').setAttribute('aria-pressed',String(packTab===id))
+ $('packRows').replaceChildren()
+ show('skillslist',packTab==='mine')
+ if(packTab==='mine'){
+ let count=0
+ for(const c of $('skillslist').children){c.hidden=!c.textContent.toLowerCase().includes(query);if(!c.hidden)count++}
+ $('packNote').textContent=count+' skill · Pilih untuk mencoba atau edit instruksinya.';return}
+ let linked=packTab==='hermes'
+ let list=(linked?reference:Object.entries(pack).map(([n,[d,b]])=>[n,d,b])).filter(([n,d])=>(n+' '+d).toLowerCase().includes(query))
+ $('packNote').textContent=list.length+(linked?' referensi Hermes · Buka petunjuk asli di GitHub. Ruang AI tidak menjalankan skrip, terminal, atau dependensi Hermes.':' skill lokal · Tinjau instruksi sebelum memasang. Tiga skill riset memerlukan persetujuan untuk mencari di internet.')
+ for(const [n,d,b] of list){
+ let r=add($('packRows'),'','item'),label=add(r,'','')
+ add(label,linked?n:'/'+n,'','b');add(label,d,'','small')
+ if(linked){let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
+ if(Object.hasOwn(pack,n)){const btn=add(label,'Tinjau versi lokal','','button');btn.onclick=()=>{$('packTab').click();$('packQuery').value=n;drawPack();$('packRows').querySelector('button').click()}}}
+ else{let btn=add(r,skills.has(n)?'Lihat':'Tinjau','','button');btn.onclick=()=>{$('skillName').value=n;$('description').value=d;$('instruction').value=b;openDetail('editor')}}
+ }
+}
+for(const id of ['mine','pack','hermes'])$(id+'Tab').onclick=()=>{packTab=id;$('packQuery').value='';drawPack()}
+$('packQuery').oninput=drawPack
 $('skillsBtn').onclick=()=>{tab(true);show('models',false);show('skills',true);$('skillsBtn').classList.add('on');$('library').classList.remove('on')}
 $('scheduleBtn').onclick=()=>{tab(true);show('models',false);show('schedule',true);$('scheduleBtn').classList.add('on');$('library').classList.remove('on');renderSchedules()}
 $('addSched').onclick=()=>{let name=$('schedName').value.trim(),prompt=$('schedPrompt').value.trim(),every=Math.max(15,parseInt($('schedEvery').value)||1440);if(!name||!prompt)return note('Isi nama dan prompt jadwal.');schedules.push({id:uid(),name,prompt,every,enabled:true,next:nextRun(every,Date.now()),last:0});saveSchedules();renderSchedules();$('schedName').value='';$('schedPrompt').value='';note('Jadwal tersimpan. Pertama jalan '+new Date(schedules[schedules.length-1].next).toLocaleString('id-ID')+'.')}
@@ -438,12 +484,13 @@ function renderSkills(){
  for(let [name,[desc,body]] of skills){let c=add($('skillslist'),'','skillItem'),b=add(c,'','','button');add(b,'/'+name,'','b');add(b,desc,'','small');b.onclick=()=>{tab(false);$('q').value='/'+name+' '+$('q').value.replace(/^\/[-a-z0-9]+\s*/,'');$('q').oninput();$('q').focus()}
  let edit=add(c,'Edit','','button');edit.onclick=()=>{$('skillName').value=name;$('description').value=desc;$('instruction').value=body;openDetail('editor')}}
 }
-renderSkills()
+renderSkills();drawPack()
 $('fileSkill').onchange=async()=>{let f=$('fileSkill').files[0];if(!f)return;if(f.size>40000)return note('File terlalu besar. Impor instruksi singkat.');let m=(await f.text()).replace(/\r/g,'').trim().match(/^---\n([\s\S]+?)\n---\n([\s\S]+)$/);if(!m)return note('Format SKILL.md belum sesuai.');for(let [k,id] of [['name','skillName'],['description','description']])$(id).value=(m[1].split('\n').find(l=>l.startsWith(k+':'))||'').slice(k.length+1).trim().replace(/^['"]|['"]$/g,'');$('instruction').value=m[2].trim();note('Periksa isi skill sebelum menyimpan.')}
 async function saveSkill(remove){let n=$('skillName').value.trim(),b=$('instruction').value.trim(),d=$('description').value.trim()
+ if(['grounded-citations','papers','arxiv'].includes(n)&&!remove&&!await ask('Perintah ini memakai layanan pencarian eksternal. Setiap pencarian akan meminta persetujuan. Simpan?'))return
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(n)||!b||!d||b.length>4000)return note('Gunakan nama huruf kecil tanpa spasi, deskripsi, dan instruksi 1–4000 karakter.')
  if((remove||skills.has(n))&&!await ask((remove?'Hapus ':'Ganti ')+n+'?'))return
- if(remove)skills.delete(n);else skills.set(n,[d,b]);localStorage.setItem('ruangSkills',JSON.stringify([...skills]));renderSkills();$('editor').open=false;note(remove?'Skill dihapus.':'Skill siap dipakai lewat /'+n)}
+ if(remove)skills.delete(n);else skills.set(n,[d,b]);localStorage.setItem('ruangSkills',JSON.stringify([...skills]));renderSkills();$('mineTab').click();$('editor').open=false;note(remove?'Skill dihapus.':'Skill siap dipakai lewat /'+n)}
 $('installSkill').onclick=()=>saveSkill(false);$('deleteSkill').onclick=()=>saveSkill(true)
 $('exportChat').onclick=()=>{let text=$('log').innerText;if(!text)return note('Belum ada obrolan.');let a=document.createElement('a');a.download='RuangAI-'+new Date().toISOString().slice(0,10)+'.md';a.href=URL.createObjectURL(new Blob([text+'\n\n'+[...document.querySelectorAll('#log a')].map(a=>a.href).join('\n')],{type:'text/markdown'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 const demo=false
@@ -696,17 +743,40 @@ function modelState(a){
  let row=add($('extras'),'','card');add(row,m.Name,'','b');add(row,(m.Size/1e9).toFixed(2)+' GB · '+(tiers.filter((_,i)=>recommend(i)===m.Name).join(', ')||'Pilihan manual'),'','small')}
  levels();routeControls()
 }
-for(let id of ['install','route','catalog'])$(id+'Tab').onclick=()=>{for(let x of ['install','route','catalog']){show(x+'Panel',x===id);$(x+'Tab').classList.toggle('on',x===id)}if(id==='catalog'&&!$('listing').children.length)catalog('')}
+for(let id of ['install','route','catalog'])$(id+'Tab').onclick=()=>{for(let x of ['install','route','catalog']){show(x+'Panel',x===id);$(x+'Tab').classList.toggle('on',x===id)}if(id==='catalog'&&!$('listing').children.length)catalog('');if(id==='route')refreshFit()}
 $('installTab').click()
+const isID=navigator.language.toLowerCase().startsWith('id')
+const localeText=(en,id)=>isID?id:en
+let profile=localStorage.ruangFit||'balanced',fitRun=0
+if(!['eco','balanced','performance'].includes(profile))profile='balanced'
+$('fitTitle').textContent=localeText('Multitasking estimate','Perkiraan saat multitasking')
+for(const [key,en,id] of [['eco','Eco','Hemat'],['balanced','Balanced','Seimbang'],['performance','Performance','Performa'],['refresh','Recheck','Cek ulang']]){
+ let b=add($('fitModes'),localeText(en,id),'','button');b.dataset.profile=key;b.onclick=()=>{if(key!=='refresh'){profile=key;localStorage.ruangFit=key}refreshFit()}
+}
+function formatFit(f){
+ const label={estimated:['Likely fits','Diperkirakan muat'],review:['Check CPU offload','Periksa penggunaan CPU'],avoid:['Low headroom','Ruang terbatas'],unknown:['Check manually','Periksa manual'],wait:['PC busy','PC sibuk']}
+ return localeText(...(label[f.Status]||label.unknown))+(f.NeedMiB?' · ~'+(f.NeedMiB/1024).toFixed(1)+' GiB':'')+(f.Manual&&f.Status==='estimated'?localeText(' · Manual only',' · Manual saja'):'')
+}
+async function fits(tags){return (await call('compatibility',{Tags:tags,Profile:profile,Context:4096})).json()}
+async function refreshFit(){
+ let run=++fitRun
+ for(const b of $('fitModes').children)b.setAttribute('aria-pressed',String(b.dataset.profile===profile))
+ let tags=[...new Set([...baseTags,...local.map(x=>x.Name)])].slice(0,500)
+ try{let {device:d,fits:data}=await fits(tags);if(run!==fitRun)return
+ $('fitMeta').textContent=(d.Backend==='cpu'?localeText('CPU estimate','Estimasi CPU'):'GPU')+' · '+(d.RAMFree/1024).toFixed(1)+' GiB RAM · '+(d.VRAMFree/1024).toFixed(1)+' GiB VRAM '+localeText('free. Cold load at 4K context. Release the current model before checking. This preview does not change routing.','tersedia. Estimasi muat awal pada konteks 4K. Lepas model aktif sebelum mengecek. Pratinjau ini tidak mengubah router.')
+ $('fitRows').replaceChildren()
+ for(const tag of tags){const row=add($('fitRows'),'','item'),l=add(row,'','');add(l,shortName(tag),'','b');add(l,formatFit(data[tag]),'','small')}
+ }catch{$('fitMeta').textContent=localeText('Device data unavailable','Data perangkat belum tersedia')}}
 async function catalog(name){
  let q=$('modelQuery').value.trim();$('listing').textContent='Memuat katalog…'
  try{let rows=(!name&&q.includes(':'))?[{name:q,size:''}]:await(await call('catalog',{Name:name,Query:q})).json()
  $('listing').replaceChildren();if(name)add($('listing'),'Kembali ke hasil pencarian','','button').onclick=()=>catalog('')
+ const badges=[]
  for(let m of rows){let row=add($('listing'),'','item');let label=add(row,m.name,'mainItem')
- let size=parseFloat(m.size)||0;add(label,(m.size||'')+(size>=6&&m.size.includes('GB')?' · Berat untuk GPU 8 GB':''),'','small')
+ let badge=add(label,m.size||'','','small');if(m.name.includes(':'))badges.push([m.name,badge])
  let exact=m.name.includes(':'),b=add(row,exact?'Unduh':'Lihat versi','','button')
  b.onclick=async()=>{if(!exact)return catalog(m.name);if(demo)return note('Unduhan model hanya tersedia di aplikasi Windows.');if(!await ask('Unduh '+m.name+' dari Ollama? Ukuran '+(m.size||'belum diketahui')+'.'))return;try{await call('download',{Name:m.name});update();note('Unduhan dimulai. Lihat progres di Model AI.')}catch(e){note(e.message)}}}
- if(!rows.length)$('listing').textContent='Tidak ada hasil. Coba tulis nama lengkap beserta tag versi.'
+ if(badges.length)fits(badges.slice(0,500).map(x=>x[0])).then(r=>{for(const [tag,b] of badges)if(r.fits[tag])b.textContent+=(b.textContent?' · ':'')+formatFit(r.fits[tag])}).catch(()=>{});if(!rows.length)$('listing').textContent='Tidak ada hasil. Coba tulis nama lengkap beserta tag versi.'
  }catch(e){$('listing').textContent='Katalog tidak dapat dimuat. Masukkan nama lengkap, misalnya llama3.2:3b.'}}
 $('searchModel').onclick=()=>catalog('')
 $('modelQuery').onkeydown=e=>{if(e.key==='Enter')catalog('')}
