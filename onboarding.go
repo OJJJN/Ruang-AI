@@ -1,0 +1,120 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"ruang/compatibility"
+	"runtime"
+	"strings"
+)
+
+type deviceInfo struct {
+	CPU, GPU, OS, Arch                              string
+	Threads, TotalMiB, AvailableMiB, VRAM, FreeVRAM int
+	DiskFree                                        int64
+	Ollama                                          bool
+	Options                                         []starter
+}
+type starter struct {
+	Tag       string
+	Size      int64
+	Installed bool
+	Fit       compatibility.Fit
+}
+
+func inspectPC(a State) deviceInfo {
+	d := systemInfo()
+	d.Ollama = a.Engine || !engineMissing()
+	d.Threads = runtime.NumCPU()
+	d.OS = runtime.GOOS
+	d.Arch = runtime.GOARCH
+	d.VRAM = a.Total
+	d.FreeVRAM = a.Free
+	d.Options = starterOptions(d, a)
+	return d
+}
+func starterOptions(d deviceInfo, a State) []starter {
+	hw := compatibility.Device{RAMFree: d.AvailableMiB, VRAMFree: d.FreeVRAM, CPU: a.CPU, GPU: a.GPU, Backend: "cpu"}
+	if d.VRAM > 0 {
+		hw.Backend = "dedicated"
+	}
+	for i, tag := range tags {
+		m, _ := compatibility.Lookup(tag)
+		d.Options = append(d.Options, starter{tag, m.Bytes, a.Ready[i], compatibility.Estimate(m, hw, 4096, "balanced")})
+	}
+	return d.Options
+}
+
+type selection struct {
+	Tags                   []string
+	Confirm, InstallOllama bool
+}
+
+func selectedModels(p selection, a State) ([]string, int64, error) {
+	var out []string
+	var total int64
+	if !p.Confirm || len(p.Tags) == 0 || len(p.Tags) > len(tags) {
+		return nil, 0, errors.New("Select at least one model and confirm the download.")
+	}
+	seen := map[string]bool{}
+	for _, tag := range p.Tags {
+		found := false
+		for i, t := range tags {
+			if tag != t {
+				continue
+			}
+			found = true
+			if seen[tag] || a.Ready[i] {
+				break
+			}
+			seen[tag] = true
+			out = append(out, t)
+			m, _ := compatibility.Lookup(t)
+			total += m.Bytes
+			break
+		}
+		if !found {
+			return nil, 0, errors.New("Unknown starter model. Refresh the list and try again.")
+		}
+	}
+	return out, total, nil
+}
+
+const diskReserve int64 = 2 << 30
+
+func setupAPI(w http.ResponseWriter, r *http.Request) {
+	var p selection
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&p) != nil {
+		http.Error(w, "Review your model selection first.", 400)
+		return
+	}
+	chosen, size, e := selectedModels(p, snapshot())
+	if e != nil {
+		http.Error(w, e.Error(), 400)
+		return
+	}
+	if len(chosen) == 0 {
+		return
+	}
+	if disk := storageFree(); disk >= 0 && disk < size+diskReserve {
+		http.Error(w, "Free more space on the model drive and check again.", 409)
+		return
+	}
+	if e := setup(chosen, p.InstallOllama); e != nil {
+		http.Error(w, e.Error(), 409)
+	}
+}
+func readyModel(a State, t string) bool {
+	for _, m := range a.Local {
+		if strings.EqualFold(t, m.Name) {
+			return true
+		}
+	}
+	for i, k := range tags {
+		if k == t {
+			return a.Ready[i]
+		}
+	}
+	return false
+}

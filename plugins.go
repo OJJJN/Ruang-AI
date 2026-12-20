@@ -48,11 +48,11 @@ func request(ctx context.Context, u string, body any, headers map[string]string)
 	}
 	res, e := external.Do(r)
 	if e != nil {
-		return nil, errors.New("Koneksi layanan gagal. Cek alamat dan jaringan.")
+		return nil, errors.New("Could not connect. Check your network and the service address.")
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		res.Body.Close()
-		return nil, fmt.Errorf("Layanan membalas HTTP %d. Periksa akses, izin, atau kuota.", res.StatusCode)
+		return nil, fmt.Errorf("Service returned HTTP %d. Check access, permissions or quota.", res.StatusCode)
 	}
 	return res, nil
 }
@@ -67,7 +67,7 @@ func fetch(ctx context.Context, u string, b any, h map[string]string, v any) err
 func mcp(ctx context.Context, c Config) (any, error) {
 	u, e := url.Parse(c.URL)
 	if e != nil || u.User != nil || u.Hostname() == "" || (u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "127.0.0.1" || u.Hostname() == "localhost"))) {
-		return nil, errors.New("Gunakan URL HTTPS atau HTTP localhost.")
+		return nil, errors.New("Use HTTPS or a localhost HTTP URL.")
 	}
 	h := map[string]string{"Accept": "application/json, text/event-stream"}
 	if c.Token != "" {
@@ -113,7 +113,7 @@ func mcp(ctx context.Context, c Config) (any, error) {
 			return nil, errors.New(v.Error.Message)
 		}
 		if v.ID != id || v.Result == nil {
-			return nil, errors.New("Respons MCP tidak sesuai.")
+			return nil, errors.New("Invalid MCP response.")
 		}
 		return v.Result, nil
 	}
@@ -133,7 +133,7 @@ func mcp(ctx context.Context, c Config) (any, error) {
 func plugin(w http.ResponseWriter, r *http.Request) {
 	var c Config
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 100000)).Decode(&c) != nil {
-		http.Error(w, "Input tidak valid", 400)
+		http.Error(w, "Invalid input", 400)
 		return
 	}
 	ctx := r.Context()
@@ -150,7 +150,7 @@ func plugin(w http.ResponseWriter, r *http.Request) {
 		e = fetch(ctx, "https://api.elevenlabs.io/v2/voices?page_size=50", nil, map[string]string{"xi-api-key": c.Token}, &result)
 	case "/plugin/speak":
 		if !regexp.MustCompile("^[A-Za-z0-9_-]{1,90}$").MatchString(c.Voice) || c.Text == "" {
-			http.Error(w, "Pilih suara dan masukkan teks.", 400)
+			http.Error(w, "Choose a voice and enter text.", 400)
 			return
 		}
 		var res *http.Response

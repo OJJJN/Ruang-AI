@@ -35,25 +35,25 @@ func (r rich) text() string { return r.Text + strings.Join(r.Runs, "") }
 func office(b []byte) ([]part, error) {
 	z, e := zip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if e != nil {
-		return nil, errors.New("Dokumen rusak, terenkripsi, atau format lama. Gunakan DOCX atau XLSX.")
+		return nil, errors.New("File damaged, encrypted or outdated. Use DOCX or XLSX.")
 	}
 	by := map[string]*zip.File{}
 	var size uint64
 	for _, f := range z.File {
 		if f.UncompressedSize64 > 96<<20 {
-			return nil, errors.New("Isi arsip melebihi batas.")
+			return nil, errors.New("Archive exceeds the size limit.")
 		}
 		size += f.UncompressedSize64
 		by[f.Name] = f
 	}
 	if size > 96<<20 || len(z.File) > 5000 {
-		return nil, errors.New("Dokumen terlalu kompleks.")
+		return nil, errors.New("Document too complex.")
 	}
 	var out []part
 	parse := func(name string, fn func(*xml.Decoder) error) error {
 		f := by[name]
 		if f == nil {
-			return errors.New("Bagian dokumen tidak tersedia: " + name)
+			return errors.New("Missing document section " + name)
 		}
 		r, e := f.Open()
 		if e != nil {
@@ -106,11 +106,11 @@ func office(b []byte) ([]part, error) {
 					}
 				}
 				if doc.Len() > 5000000 {
-					return errors.New("Teks melebihi 5 MB.")
+					return errors.New("Text exceeds 5 MB.")
 				}
 			}
 		})
-		return []part{{"Dokumen", doc.String()}}, e
+		return []part{{"Document", doc.String()}}, e
 	}
 	var shared []string
 	if by["xl/sharedStrings.xml"] != nil {
@@ -169,7 +169,7 @@ func office(b []byte) ([]part, error) {
 		start, last := 0, 0
 		flush := func() {
 			if block.Len() > 0 {
-				out = append(out, part{fmt.Sprintf("%s · baris %d–%d", label, start, last), block.String()})
+				out = append(out, part{fmt.Sprintf("%s · rows %d–%d", label, start, last), block.String()})
 				block.Reset()
 				start = 0
 			}
@@ -202,7 +202,7 @@ func office(b []byte) ([]part, error) {
 					last = row.N
 					used += len(v) + len(c.Ref) + 3
 					if used > 5000000 {
-						return errors.New("Isi workbook melebihi 5 MB. Pisahkan sheet.")
+						return errors.New("Workbook exceeds 5 MB. Split the sheets.")
 					}
 					block.WriteString(c.Ref + "=" + v + "  ")
 				}
@@ -223,7 +223,7 @@ func office(b []byte) ([]part, error) {
 func extractOffice(w http.ResponseWriter, r *http.Request) {
 	b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 25<<20))
 	if e != nil {
-		http.Error(w, "Batas file 25 MB.", 413)
+		http.Error(w, "Files must be 25 MB or smaller.", 413)
 		return
 	}
 	v, e := office(b)

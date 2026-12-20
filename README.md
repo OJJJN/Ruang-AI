@@ -6,19 +6,19 @@ Ruang AI runs local models through Ollama on Windows. You can switch between a s
 
 [Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Previous beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.2.2-beta) · [Hermes credits](HERMES.md)
 
-Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. Most of the interface is in Indonesian.
+Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English.
 
 ## Getting started
 
 1. On Windows 11 x64, extract the ZIP and run the unsigned installer. Quit any older instance from Settings first.
-2. Leave setup checked to install Ollama via WinGet if needed and download five models. Allow 25–30 GB of free space. Uncheck it if you want to look around first.
+2. Open Ruang AI with your usual apps running. On a fresh setup, **Check your PC** estimates which starter models fit. Choose one or more and review the size. **Confirm and install** downloads only your selection and installs Ollama via WinGet if needed. You can also skip setup and return from **Models**. Existing models are reused. The VS Code profile and automatic plugin selection require Qwen 3.5 4B.
 3. Open Ruang AI and type `/help`. Help works without a model. Once a model is ready, attach a document to the project and ask a question about it.
 
-The app opens in Edge or your default browser at `127.0.0.1:17843`. Closing the window leaves the server running. Choose **Pengaturan → Keluar dari Ruang AI** to stop it. See [Panduan.txt](Panduan.txt) for the Indonesian guide.
+The app opens in Edge or your default browser at `127.0.0.1:17843`. Closing the window leaves the server running. Choose **Settings → Quit Ruang AI** to stop it. See [the Windows guide](Guide.txt).
 
 ## Choosing a model
 
-Open **Model AI → Router**. Check the available memory while the other apps you normally use are open. If a model is already loaded, release it before checking a cold start. Try Eco when you need room for a video call or an editor.
+Open **Models → Router**. Check the available memory while the other apps you normally use are open. If a model is already loaded, release it before checking a cold start. Try Eco when you need room for a video call or an editor.
 
 The preview estimates one text request at 4K context. Agent Mode uses the selected profile to check load and limit work. Ordinary chats keep the existing routing rules. Windows currently reads the first NVIDIA GPU through `nvidia-smi` and falls back to a CPU estimate if those readings are missing. See the [data and assumptions](compatibility/README.md) for other hardware, including shared memory.
 
@@ -30,7 +30,7 @@ Click **Agent** in the composer or type `/agent` before one request. For a meeti
 /agent /meeting-action-items /weekly-review-planning Turn these notes into a plan for next week.
 ```
 
-Without named steps the local model selects from 31 text procedures. The agent runs one at a time and reviews the draft before displaying the final answer. Click Stop to cancel. Five workflows are adapted from [Hermes Agent](HERMES.md). In **Skills → Hermes**, choose **Pakai di Agent Mode** to run one. The other upstream links are references.
+Without named steps the local model selects from 31 text procedures. The agent runs one at a time and reviews the draft before displaying the final answer. Click Stop to cancel. Five workflows are adapted from [Hermes Agent](HERMES.md). In **Skills → Hermes**, choose **Use in Agent Mode** to run one. The other upstream links are references.
 
 Eco allows one skill pass. Balanced and Performance allow two. Planning and final review add separate inference calls, so agent requests can take longer than a single chat. The runner checks memory before starting and load between stages. It can wait up to 15 seconds between stages. These are estimates, not hard limits. Use a smaller model if other apps need the GPU.
 
@@ -38,7 +38,7 @@ Agent Mode uses the current chat and document excerpts. It asks before a search 
 
 ## Research
 
-Open **Skills → Katalog lokal**, choose **Tinjau** to read the instructions, then **Simpan skill**. Try one of these in a new chat.
+Open **Skills → Local catalog**, choose **Review** to read the instructions, then **Save skill**. Try one of these in a new chat.
 
 | Command | Where it looks |
 | --- | --- |
@@ -48,7 +48,7 @@ Open **Skills → Katalog lokal**, choose **Tinjau** to read the instructions, t
 
 Each command shows the outbound query before sending it. Results are snippets or metadata. Open the links before relying on a claim. A warning flags missing or out-of-range citation numbers, but cannot tell whether a paper supports the answer.
 
-The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/hermes-agent/tree/02b8f3353462c1c459ea987b9c665aba91518ca3/skills). Look for **Tinjau versi lokal** to review an available local adaptation. Importing a `SKILL.md` reads text only. Scripts and external tools need separate setup. See [credits](HERMES.md).
+The **Hermes** tab links to [upstream skills](https://github.com/NousResearch/hermes-agent/tree/02b8f3353462c1c459ea987b9c665aba91518ca3/skills). Look for **Review local version** to review an available local adaptation. Importing a `SKILL.md` reads text only. Scripts and external tools need separate setup. See [credits](HERMES.md).
 
 ## Data and connections
 
@@ -70,4 +70,4 @@ go build -trimpath -ldflags="-s -w -H=windowsgui" -o RuangAI.exe .
 makensis installer.nsi
 ```
 
-On Linux, run `go test ./...` or use `RUANG_SIM=yes go run . --setup` to exercise the UI with simulated model responses. External search can still make real requests. The [roadmap](ROADMAP.md) tracks ongoing work.
+On Linux, run `go test ./...` or use `RUANG_SIM=yes go run .` to exercise the UI with simulated model responses. External search can still make real requests. The [roadmap](ROADMAP.md) tracks ongoing work.

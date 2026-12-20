@@ -18,17 +18,17 @@ func plan(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 64000)).Decode(&input) != nil || len(input.Tools) == 0 {
-		http.Error(w, "Pilih koneksi yang aktif.", 400)
+		http.Error(w, "Select an active connection.", 400)
 		return
 	}
 	if !gen.TryLock() {
-		http.Error(w, "Mesin sedang sibuk.", 409)
+		http.Error(w, "The engine is busy.", 409)
 		return
 	}
 	defer gen.Unlock()
 	a := snapshot()
 	if !a.Ready[0] {
-		http.Error(w, "Aktifkan Qwen 4B untuk memilih alat.", 409)
+		http.Error(w, "Set up Qwen 4B to select tools.", 409)
 		return
 	}
 	if a.Loaded != 0 {

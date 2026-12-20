@@ -5,7 +5,6 @@ package main
 import (
 	"net"
 	"net/http"
-	"os"
 	"time"
 )
 
@@ -21,7 +20,11 @@ func main() {
 	}
 	api = "http://" + port.Addr().String()
 	port.Close()
-	setup(len(os.Args) > 1 && os.Args[1] == "--setup")
+	if !engineMissing() {
+		_ = setup(nil, false)
+	} else {
+		stage("Choose models to get started")
+	}
 	go monitor()
 	go modelSync()
 	go http.Serve(ln, http.HandlerFunc(handler))

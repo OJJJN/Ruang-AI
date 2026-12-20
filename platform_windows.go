@@ -30,9 +30,12 @@ func findEngine() string {
 	return p
 }
 func engineMissing() bool { return findEngine() == "" }
-func enginePath() (string, error) {
+func enginePath(allowInstall bool) (string, error) {
 	if p := findEngine(); p != "" {
 		return p, nil
+	}
+	if !allowInstall {
+		return "", errors.New("Ollama is missing. Open Models to review setup.")
 	}
 	ctx, c := context.WithTimeout(root, 45*time.Minute)
 	defer c()
@@ -40,7 +43,7 @@ func enginePath() (string, error) {
 	if p := findEngine(); p != "" {
 		return p, nil
 	}
-	return "", errors.New("WinGet gagal. Pasang Ollama Windows lewat tautan di bawah dan klik Siapkan lagi.")
+	return "", errors.New("WinGet failed. Install Ollama for Windows using the link below and try again.")
 }
 func openUI() {
 	u := "http://" + addr + "/"
@@ -95,7 +98,7 @@ func launchVS() error {
 		}
 	}
 	if code == "" {
-		return errors.New("Pasang VS Code versi Windows standar terlebih dahulu.")
+		return errors.New("Install the standard Windows edition of VS Code first.")
 	}
 	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "RuangAI", "VSCode")
 	conf := filepath.Join(dir, "Claude")
@@ -132,7 +135,7 @@ func launchVS() error {
 			p := exec.Command(code, append(args, "--new-window")...)
 			p.Env = append(os.Environ(), env...)
 			p.Start()
-			return errors.New("Instalasi otomatis ekstensi gagal. Di jendela lokal buka Extensions, pasang Claude Code dari Anthropic, lalu muat ulang.")
+			return errors.New("Extension installation failed. In the local window, open Extensions, install Claude Code by Anthropic and reload.")
 		}
 	}
 	p := exec.Command(code, append(args, "--new-window")...)
@@ -151,4 +154,65 @@ func freeRAM() int {
 		return 0
 	}
 	return int(v.Values[1] >> 20)
+}
+
+func storageFree() int64 {
+	dir := os.Getenv("OLLAMA_MODELS")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return -1
+		}
+		dir = filepath.Join(home, ".ollama", "models")
+	}
+	dir = filepath.Clean(dir)
+	for {
+		if fi, err := os.Stat(dir); err == nil && fi.IsDir() {
+			break
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return -1
+		}
+		dir = parent
+	}
+	p, err := syscall.UTF16PtrFromString(dir)
+	if err != nil {
+		return -1
+	}
+	var free uint64
+	ok, _, _ := k.NewProc("GetDiskFreeSpaceExW").Call(uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&free)), 0, 0)
+	if ok == 0 {
+		return -1
+	}
+	return int64(free)
+}
+func systemInfo() deviceInfo {
+	d := deviceInfo{CPU: os.Getenv("PROCESSOR_IDENTIFIER"), DiskFree: storageFree()}
+	var m struct {
+		Length, Load uint32
+		Values       [7]uint64
+	}
+	m.Length = uint32(unsafe.Sizeof(m))
+	if ok, _, _ := k.NewProc("GlobalMemoryStatusEx").Call(uintptr(unsafe.Pointer(&m))); ok != 0 {
+		d.TotalMiB = int(m.Values[0] >> 20)
+		d.AvailableMiB = int(m.Values[1] >> 20)
+	}
+	ctx, c := context.WithTimeout(root, 3*time.Second)
+	defer c()
+	if b, e := command(ctx, "reg.exe", "query", `HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0`, "/v", "ProcessorNameString").Output(); e == nil {
+		if _, name, ok := strings.Cut(string(b), "REG_SZ"); ok {
+			d.CPU = strings.TrimSpace(name)
+		}
+	}
+	if b, e := command(ctx, "nvidia-smi.exe", "--query-gpu=name", "--format=csv,noheader", "-i", "0").Output(); e == nil {
+		d.GPU = strings.TrimSpace(string(b))
+	}
+	if d.GPU == "" {
+		b, e := command(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance Win32_VideoController).Name -join ', '").Output()
+		if e == nil {
+			d.GPU = strings.TrimSpace(string(b))
+		}
+	}
+	return d
 }

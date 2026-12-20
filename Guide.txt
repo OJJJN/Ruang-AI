@@ -1,0 +1,25 @@
+Ruang AI for Windows 11 x64
+
+Extract the ZIP. Quit an older instance from Settings before installing.
+Run the unsigned RuangAI-Setup executable. The installer adds Ruang AI
+for your Windows account. It does not install Ollama or download models.
+
+On first launch, leave your usual apps open. Check your PC estimates
+what will fit with those apps running. Choose models, review the sizes
+and confirm. If needed, this installs Ollama through WinGet and accepts
+its package and source agreements. Downloads require internet access.
+You can skip setup and type /help without a model.
+
+Open Models and choose Check PC & choose models to run the check again.
+The estimate uses a 4K context and leaves room for multitasking.
+Dedicated GPU readings require nvidia-smi on the first NVIDIA GPU.
+Without them, the estimate uses system RAM. Actual speed varies.
+VS Code integration and automatic plugin selection need Qwen 3.5 4B.
+
+Chats, documents and settings are stored in your browser profile.
+Export chats before clearing browser data. Web searches and plugins
+can send data outside your PC. Keep sensitive text out of queries.
+Closing a tab leaves the local server running. Use Settings > Quit Ruang AI.
+Uninstalling Ruang AI leaves Ollama, model files and browser data in place.
+
+https://github.com/OJJJN/Ruang-AI

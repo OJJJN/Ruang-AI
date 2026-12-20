@@ -47,7 +47,7 @@ func catalogPage(ctx context.Context, name, q string) ([]map[string]string, erro
 	}
 	if name != "" {
 		if !allowed.MatchString(name) || strings.Contains(name, ":") {
-			return nil, errors.New("Nama model tidak valid.")
+			return nil, errors.New("Invalid model name.")
 		}
 		u = "https://ollama.com/library/" + name + "/tags"
 	}
@@ -76,7 +76,10 @@ func catalogPage(ctx context.Context, name, q string) ([]map[string]string, erro
 	return out, nil
 }
 func modelsAPI(w http.ResponseWriter, r *http.Request) {
-	var v struct{ Name, Query string }
+	var v struct {
+		Name, Query            string
+		Confirm, InstallOllama bool
+	}
 	json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&v)
 	switch r.URL.Path {
 	case "/catalog":
@@ -93,32 +96,16 @@ func modelsAPI(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(snapshot().Local)
 	case "/download":
 		if !allowed.MatchString(v.Name) || !validLocal(modelFile{Name: v.Name, Size: 1}) {
-			http.Error(w, "Gunakan nama model lokal dari pustaka Ollama.", 400)
+			http.Error(w, "Use a local model name from the Ollama library.", 400)
 			return
 		}
-		mu.Lock()
-		if s.Installing || !s.Engine || s.Busy {
-			mu.Unlock()
-			http.Error(w, "Tunggu sampai mesin siap dan unduhan lain selesai.", 409)
+		if !v.Confirm {
+			http.Error(w, "Confirm the model download first.", 400)
 			return
 		}
-		s.Installing = true
-		s.Percent = 0
-		s.Downloading = v.Name
-		s.Stage = "Menyiapkan unduhan"
-		mu.Unlock()
-		go func() {
-			err := pullName(v.Name)
-			refresh()
-			mu.Lock()
-			defer mu.Unlock()
-			s.Installing = false
-			s.Downloading = ""
-			s.Stage = "Unduhan selesai"
-			if err != nil {
-				s.Stage = "Unduhan gagal. " + err.Error()
-			}
-		}()
+		if err := setup([]string{v.Name}, v.InstallOllama); err != nil {
+			http.Error(w, err.Error(), 409)
+		}
 	}
 }
 func choose(in Input, q string, a State) (int, string, string) {
@@ -128,17 +115,17 @@ func choose(in Input, q string, a State) (int, string, string) {
 		tier := 0
 		if n == 3 {
 			tier = 2
-		} else if complexTask.MatchString(q) || len(q) > 350 || in.Evidence != "" || regexp.MustCompile("(?i)kode|coding|python|sql|fungsi|buatkan|rangkum|ringkas|typescript|javascript|api |program").MatchString(q) {
+		} else if complexTask.MatchString(q) || len(q) > 350 || in.Evidence != "" || regexp.MustCompile("(?i)write code|code|function|summarize|kode|coding|python|sql|fungsi|buatkan|rangkum|ringkas|typescript|javascript|api |program").MatchString(q) {
 			tier = 1
 		}
 		selected = in.Mapping[tier]
-		why = []string{"Cepat", "Sedang", "Mendalam"}[tier] + " · " + why
+		why = []string{"Fast", "Balanced", "Deep"}[tier] + " · " + why
 		if selected != "" {
 			for _, v := range a.Local {
 				if v.Name == selected {
 					if a.Total == 0 && v.Size > 4200000000 || a.Total > 0 && (v.Size > int64(a.Total-950)*1048576 || a.Loaded < 0 && v.Size > int64(a.Free-750)*1048576) || a.RAM >= 85 || a.GPU >= 80 {
 						selected = tags[0]
-						why = "Hemat memori · beban PC tinggi"
+						why = "Saving memory · high system load"
 					}
 					break
 				}
@@ -155,16 +142,16 @@ func choose(in Input, q string, a State) (int, string, string) {
 			return 5, selected, why
 		}
 		if in.Mode != "auto" {
-			return -1, "", "Model belum tersedia. Buka Model lokal."
+			return -1, "", "Model unavailable. Open Models."
 		}
 	}
 	if !a.Ready[n] {
 		for _, i := range []int{0, 1, 4, 3} {
 			if a.Ready[i] && in.Mode == "auto" {
-				return i, tags[i], "Model cadangan"
+				return i, tags[i], "Fallback model"
 			}
 		}
-		return -1, "", "Model belum siap. Buka Model AI."
+		return -1, "", "Model not ready. Open Models."
 	}
 	return n, tags[n], why
 }

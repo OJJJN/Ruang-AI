@@ -3,25 +3,24 @@ Unicode true
 !define MUI_ICON "assets\ruang.ico"
 !define MUI_UNICON "assets\ruang.ico"
 Name "Ruang AI"
-OutFile "RuangAI-Setup-0.3.0-beta.1.exe"
+OutFile "RuangAI-Setup-0.3.0-beta.2.exe"
 InstallDir "$LOCALAPPDATA\Programs\RuangAI"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.3.0-beta.1 untuk Windows"
-!define MUI_WELCOMEPAGE_TEXT "Asisten lokal untuk riset, coding, dan obrolan.$\r$\n$\r$\nAplikasi akan dipasang untuk pengguna ini. Pilihan di akhir instalasi akan memasang Ollama lewat WinGet, menerima ketentuan paket, dan mengunduh lima model lewat internet. Sediakan 25–30 GB ruang kosong.$\r$\n$\r$\nJika memperbarui aplikasi, pilih Keluar di Ruang AI terlebih dahulu."
+!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.3.0-beta.2 for Windows"
+!define MUI_WELCOMEPAGE_TEXT "Install Ruang AI for your Windows account. Quit any previous instance from Settings first. You can check your PC and choose models after opening the app. This installer does not download models or install Ollama."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\RuangAI.exe"
-!define MUI_FINISHPAGE_RUN_PARAMETERS "--setup"
-!define MUI_FINISHPAGE_RUN_TEXT "Buka Ruang AI dan siapkan lima model"
+!define MUI_FINISHPAGE_RUN_TEXT "Open Ruang AI"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "Indonesian"
+!insertmacro MUI_LANGUAGE "English"
 Section
  SetOutPath "$INSTDIR"
  File "RuangAI.exe"
- File "Panduan.txt"
+ File "Guide.txt"
  File "Go-LICENSE.txt"
  File "HERMES-LICENSE.txt"
  File "HERMES.md"
@@ -31,7 +30,7 @@ Section
  CreateShortCut "$SMPROGRAMS\Ruang AI.lnk" "$INSTDIR\RuangAI.exe" "" "$INSTDIR\RuangAI.exe" 0
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayName" "Ruang AI"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayIcon" '"$INSTDIR\RuangAI.exe",0'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.3.0-beta.1"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.3.0-beta.2"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
@@ -39,6 +38,7 @@ Section "Uninstall"
  Delete "$SMPROGRAMS\Ruang AI.lnk"
  Delete "$INSTDIR\RuangAI.exe"
  Delete "$INSTDIR\Panduan.txt"
+ Delete "$INSTDIR\Guide.txt"
  Delete "$INSTDIR\Go-LICENSE.txt"
  Delete "$INSTDIR\HERMES-LICENSE.txt"
  Delete "$INSTDIR\HERMES.md"

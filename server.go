@@ -40,7 +40,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/oauth" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		fmt.Fprint(w, `<script>if(window.opener){window.opener.postMessage(location.search,location.origin);window.close()}</script>Kembali ke Ruang AI. Bila jendela ini tetap terbuka, salin URL lengkap ke kolom konfirmasi Gmail di Ruang AI.`)
+		fmt.Fprint(w, `<script>if(window.opener){window.opener.postMessage(location.search,location.origin);window.close()}</script>Return to Ruang AI. If this window stays open, paste the full URL in the Gmail confirmation field.`)
 		return
 	}
 	if r.URL.Path == "/" {
@@ -61,11 +61,11 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		checkFit(w, r)
 	case "/vs":
 		if !snapshot().Ready[0] {
-			http.Error(w, "Siapkan Qwen 4B terlebih dahulu.", 409)
+			http.Error(w, "Set up Qwen 4B first.", 409)
 			return
 		}
 		if !vslock.TryLock() {
-			http.Error(w, "Sedang menyiapkan VS Code.", 409)
+			http.Error(w, "Preparing VS Code.", 409)
 			return
 		}
 		defer vslock.Unlock()
@@ -81,12 +81,14 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case "/state":
 		json.NewEncoder(w).Encode(snapshot())
 	case "/setup":
-		setup(true)
+		setupAPI(w, r)
+	case "/device":
+		json.NewEncoder(w).Encode(inspectPC(snapshot()))
 	case "/chat":
 		chat(w, r)
 	case "/release", "/exit":
 		if !gen.TryLock() {
-			http.Error(w, "Hentikan jawaban dulu.", 409)
+			http.Error(w, "Stop the current response first.", 409)
 			return
 		}
 		defer gen.Unlock()

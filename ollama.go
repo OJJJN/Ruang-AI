@@ -68,16 +68,18 @@ func refresh() bool {
 	}
 	return true
 }
-func boot() error {
+func boot(allowInstall bool) error {
 	if refresh() {
 		return nil
 	}
-	stage("Menyiapkan Ollama lewat Windows Package Manager…")
-	bin, e := enginePath()
+	if allowInstall && engineMissing() {
+		stage("Installing Ollama with WinGet…")
+	}
+	bin, e := enginePath(allowInstall)
 	if e != nil {
 		return e
 	}
-	stage("Mengaktifkan mesin lokal…")
+	stage("Starting local engine…")
 	child = command(root, bin, "serve")
 	child.Env = append(os.Environ(), "OLLAMA_HOST="+strings.TrimPrefix(api, "http://"), "OLLAMA_MAX_LOADED_MODELS=1", "OLLAMA_NUM_PARALLEL=1", "OLLAMA_NO_CLOUD=1", "OLLAMA_KEEP_ALIVE=90s", "OLLAMA_CONTEXT_LENGTH=32768", "OLLAMA_FLASH_ATTENTION=1", "OLLAMA_KV_CACHE_TYPE=q8_0")
 	if e = child.Start(); e != nil {
@@ -90,7 +92,7 @@ func boot() error {
 			return nil
 		}
 	}
-	return errors.New("Ollama gagal dijalankan. Perbarui Ollama dan coba lagi.")
+	return errors.New("Could not start Ollama. Update Ollama and retry.")
 }
 func pullName(tag string) error {
 	ctx, c := context.WithTimeout(root, 12*time.Hour)
@@ -123,50 +125,67 @@ func pullName(tag string) error {
 		mu.Unlock()
 	}
 }
-func setup(install bool) {
+func setup(chosen []string, allowInstall bool) error {
 	mu.Lock()
-	if s.Installing {
+	if s.Installing || s.Busy {
 		mu.Unlock()
-		return
+		return errors.New("Wait for the current task to finish.")
+	}
+	if !s.Engine && !allowInstall && engineMissing() {
+		mu.Unlock()
+		return errors.New("Ollama not found. Check your PC and review setup again.")
 	}
 	s.Installing = true
+	s.Stage = "Checking Ollama…"
+	s.Percent = 0
 	mu.Unlock()
 	go func() {
-		defer func() { mu.Lock(); s.Installing = false; s.Current = -1; mu.Unlock() }()
-		if !install && engineMissing() {
-			stage("Siap untuk penyiapan awal")
+		defer func() { mu.Lock(); s.Installing = false; s.Downloading = ""; s.Current = -1; mu.Unlock() }()
+		if err := boot(allowInstall); err != nil {
+			stage(err.Error())
 			return
 		}
-		if e := boot(); e != nil {
-			stage(e.Error())
-			return
-		}
-		if install {
-			for i := range tags {
-				if snapshot().Ready[i] {
-					continue
-				}
-				mu.Lock()
-				s.Current = i
-				s.Percent = 0
-				s.Errors[i] = ""
-				s.Stage = "Menghubungkan…"
-				mu.Unlock()
-				e := pullName(tags[i])
-				mu.Lock()
-				if e != nil {
-					s.Errors[i] = e.Error()
-				} else {
-					s.Ready[i] = true
-				}
-				mu.Unlock()
+		failed := ""
+		for _, t := range chosen {
+			if readyModel(snapshot(), t) {
+				continue
 			}
-		}
-		if install {
+			i := -1
+			for j, k := range tags {
+				if k == t {
+					i = j
+					break
+				}
+			}
+			mu.Lock()
+			s.Current = i
+			s.Downloading = t
+			s.Percent = 0
+			s.Stage = "Connecting…"
+			if i >= 0 {
+				s.Errors[i] = ""
+			}
+			mu.Unlock()
+			err := pullName(t)
+			mu.Lock()
+			if err != nil {
+				failed = "Download failed for " + t + ". " + err.Error()
+				if i >= 0 {
+					s.Errors[i] = err.Error()
+				}
+			} else if i >= 0 {
+				s.Ready[i] = true
+			}
+			mu.Unlock()
 			refresh()
 		}
-		stage("Ollama siap")
+		if failed != "" {
+			stage(failed)
+		} else {
+			stage("Ollama ready")
+		}
 	}()
+	return nil
 }
 func monitor() {
 	for root.Err() == nil {

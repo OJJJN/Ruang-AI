@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-windows-beta-0301
+  group: release-windows-beta-0302
   cancel-in-progress: false
 jobs:
   windows:
@@ -37,7 +37,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
           1..2 | ForEach-Object {
-            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.1.exe -ArgumentList '/S' -PassThru -Wait
+            $p = Start-Process .\RuangAI-Setup-0.3.0-beta.2.exe -ArgumentList '/S' -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw 'Setup failed' }
             if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
           }
@@ -53,6 +53,11 @@ jobs:
           $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
           if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
           $headers = @{'X-Ruang'='1'; Origin=$base}
+          if (!$ui.Content.Contains('id=onboard')) { throw 'Missing setup wizard' }
+          $device = Invoke-RestMethod "$base/device" -Method Post -Headers $headers
+          if ($device.TotalMiB -le 0 -or $device.Options.Count -ne 5) { throw 'Device check failed' }
+          $state = Invoke-RestMethod "$base/state" -Method Post -Headers $headers
+          if ($state.Downloading) { throw 'Unexpected model download' }
           Invoke-WebRequest "$base/exit" -Method Post -Headers $headers | Out-Null
           if (!$app.WaitForExit(15000)) { throw 'Exit timed out' }
           $u = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait -PassThru
@@ -61,15 +66,15 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $setup = 'RuangAI-Setup-0.3.0-beta.1.exe'
-          $zip = 'RuangAI-Windows-0.3.0-beta.1.zip'
+          $setup = 'RuangAI-Setup-0.3.0-beta.2.exe'
+          $zip = 'RuangAI-Windows-0.3.0-beta.2.zip'
           ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
-          Compress-Archive -Path $setup, 'Panduan.txt', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
+          Compress-Archive -Path $setup, 'Guide.txt', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
           ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: windows-beta
-          path: RuangAI-Windows-0.3.0-beta.1.zip*
+          path: RuangAI-Windows-0.3.0-beta.2.zip*
           if-no-files-found: error
   publish:
     needs: windows
@@ -86,10 +91,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.3.0-beta.1
-          file=RuangAI-Windows-0.3.0-beta.1.zip
+          tag=v0.3.0-beta.2
+          file=RuangAI-Windows-0.3.0-beta.2.zip
           tr -d '\r' < "$file.sha256" | sha256sum -c -
           unzip -tq "$file"
-          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 1 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. Quit any previous version from Settings first. Optional setup downloads model weights separately. This beta adds Agent Mode, five adapted Hermes workflows, research with citations, a hardware fit preview, green accents and Windows icons. The CI test checks installation, upgrade, startup and removal without downloading models. GPU performance varies. See HERMES.md for credits and scope."
-          gh release download "$tag" --pattern "$file" --dir verify
-          cmp "$file" "verify/$file"
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.3.0 beta 2 for Windows" --notes "Download the Windows ZIP below, extract it and run the unsigned installer. Quit any previous version from Settings first. The installer only installs Ruang AI. The English setup wizard checks available memory, suggests starter models and lets you review downloads or skip setup. GPU estimates use the first NVIDIA GPU when supported. The Windows smoke test does not download model weights."

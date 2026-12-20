@@ -44,7 +44,7 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 	}
 	a := snapshot()
 	if !a.Ready[0] {
-		fail(503, "Siapkan Qwen 4B dulu")
+		fail(503, "Set up Qwen 4B first")
 		return
 	}
 	if a.Loaded != 0 {

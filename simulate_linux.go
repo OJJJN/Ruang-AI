@@ -15,10 +15,10 @@ import (
 func command(c context.Context, p string, args ...string) *exec.Cmd {
 	return exec.CommandContext(c, p, args...)
 }
-func readStats() Metrics          { return Metrics{8192, 7010, 7, 52, 45, 18} }
-func engineMissing() bool         { return true }
-func enginePath() (string, error) { return "", errors.New("Windows only") }
-func launchVS() error             { return nil }
+func readStats() Metrics              { return Metrics{8192, 7010, 7, 52, 45, 18} }
+func engineMissing() bool             { return true }
+func enginePath(bool) (string, error) { return "", errors.New("Windows only") }
+func launchVS() error                 { return nil }
 func openUI() {
 	if os.Getenv("RUANG_SIM") != "yes" {
 		quit()
@@ -47,7 +47,7 @@ func openUI() {
 				fmt.Fprintln(w, `{"message":{"content":"{\"name\":\"echo\",\"args\":{}}"}}`)
 				return
 			}
-			fmt.Fprintln(w, `{"message":{"content":"Contoh jawaban dari simulasi lokal."},"done":true,"eval_count":10,"eval_duration":200000000}`)
+			fmt.Fprintln(w, `{"message":{"content":"Sample reply from the local simulator."},"done":true,"eval_count":10,"eval_duration":200000000}`)
 		case "/api/ps":
 			fmt.Fprint(w, `{"models":[{"name":"test"}]}`)
 		case "/api/generate":
@@ -60,4 +60,8 @@ func openUI() {
 	}))
 	fmt.Println(api)
 }
-func freeRAM() int { return 12000 }
+func freeRAM() int       { return 12000 }
+func storageFree() int64 { return 70 << 30 }
+func systemInfo() deviceInfo {
+	return deviceInfo{CPU: "Simulated CPU", GPU: "Simulated GPU", DiskFree: storageFree(), TotalMiB: 16384, AvailableMiB: freeRAM()}
+}
