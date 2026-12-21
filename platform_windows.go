@@ -161,7 +161,7 @@ func findVSCode() string {
 // rules) and returns a summary of what was added or left alone.
 // Claude Code and Copilot also open the user's own VS Code profile;
 // no separate profile is created and nothing needs setting up again.
-func integrate(target string, install bool) (string, error) {
+func integrate(target string, install bool, model string) (string, error) {
 	paths := windowsIntegrationPaths()
 	base := "http://" + addr
 	installedNote := ""
@@ -194,7 +194,7 @@ func integrate(target string, install bool) (string, error) {
 		var merged vsMergeResult
 		var err error
 		if target == "claude-switch" {
-			merged, err = switchClaudeToRuang(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, tags[0])
+			merged, err = switchClaudeToRuang(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, model)
 		} else {
 			merged, err = restoreClaudeGateway(paths.VSCodeSettings, paths.ClaudeSettings, snapshot)
 		}
@@ -211,9 +211,9 @@ func integrate(target string, install bool) (string, error) {
 		var err error
 		if target == "claude" {
 			snapshot := filepath.Join(filepath.Dir(paths.ClaudeSettings), "ruang-ai-switch-backup.json")
-			merged, err = integrateClaude(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, tags[0])
+			merged, err = integrateClaude(paths.VSCodeSettings, paths.ClaudeSettings, snapshot, base, key, model)
 		} else {
-			merged, err = mergeCopilotConfig(paths.ChatLanguageModels, base, key, tags[0])
+			merged, err = mergeCopilotConfig(paths.ChatLanguageModels, base, key, model)
 		}
 		summary := merged.summary()
 		if err != nil {
@@ -225,16 +225,16 @@ func integrate(target string, install bool) (string, error) {
 		}
 		return summary + installedNote, nil
 	case "codex":
-		merged, err := mergeCodexConfig(paths.CodexConfig, paths.CodexProfile, base, key, tags[0])
+		merged, err := mergeCodexConfig(paths.CodexConfig, paths.CodexProfile, base, key, model)
 		return merged.summary() + installedNote, err
 	case "opencode":
-		merged, err := mergeOpenCodeConfig(paths.OpenCodeConfig, paths.OpenCodeJSONC, base, key, tags[0])
+		merged, err := mergeOpenCodeConfig(paths.OpenCodeConfig, paths.OpenCodeJSONC, base, key, model)
 		return merged.summary() + installedNote, err
 	case "continue":
-		merged, err := mergeContinueConfig(paths.ContinueConfig, base, key, tags[0])
+		merged, err := mergeContinueConfig(paths.ContinueConfig, base, key, model)
 		return merged.summary(), err
 	case "cline", "aider", "generic":
-		return manualIntegration(target, paths, base, tags[0]) + installedNote, nil
+		return manualIntegration(target, paths, base, model) + installedNote, nil
 	default:
 		return "", errors.New("Unknown integration target.")
 	}

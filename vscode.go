@@ -253,7 +253,7 @@ func manualResult(note string) vsMergeResult {
 func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model string) (vsMergeResult, error) {
 	manual := func(reason string) (vsMergeResult, error) {
 		return manualResult(reason + " To add Ruang AI by hand, set these environment variables for Claude Code (in ~/.claude/settings.json under \"env\", or in VS Code under claudeCode.environmentVariables): " +
-			"ANTHROPIC_CUSTOM_MODEL_OPTION=" + model + ", ANTHROPIC_CUSTOM_MODEL_OPTION_NAME=\"" + ruangModelName + "\", " +
+			"ANTHROPIC_CUSTOM_MODEL_OPTION=" + model + ", ANTHROPIC_CUSTOM_MODEL_OPTION_NAME=\"" + labelFor(model) + "\", " +
 			"and, only if you do not already use your own gateway, ANTHROPIC_BASE_URL=" + baseURL + " with ANTHROPIC_AUTH_TOKEN set to the token in the Ruang AI gateway key file. " +
 			"Your existing entries and default model were left untouched."), nil
 	}
@@ -393,7 +393,7 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 	case option == model:
 		result.Skipped = append(result.Skipped, "ANTHROPIC_CUSTOM_MODEL_OPTION (Ruang AI model row already present)")
 		for name, value := range map[string]string{
-			"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":        ruangModelName,
+			"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":        labelFor(model),
 			"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": ruangModelDesc,
 		} {
 			if values, _ := lookup(name); len(values) == 0 {
@@ -407,7 +407,7 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 	default:
 		for _, entry := range [][2]string{
 			{"ANTHROPIC_CUSTOM_MODEL_OPTION", model},
-			{"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME", ruangModelName},
+			{"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME", labelFor(model)},
 			{"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION", ruangModelDesc},
 		} {
 			if values, _ := lookup(entry[0]); len(values) > 0 {
@@ -426,7 +426,7 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 	if changed, err := mergeModelPicker(cl, model); err != nil {
 		return result, err
 	} else if changed {
-		result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+		result.Added = append(result.Added, "modelPicker row \""+labelFor(model)+"\" in "+cl.path)
 		result.Changed = true
 		if target != cl {
 			// Both files change: write the picker file first.
@@ -442,11 +442,11 @@ func mergeVSCodeConfig(vscodeSettings, claudeSettings, baseURL, token, model str
 
 	switch {
 	case customGateway || providerSetup:
-		result.Note = "The \"" + ruangModelName + "\" row now appears in the Claude Code model picker. Claude Code sends every model to one gateway, and yours still points at your existing gateway, which does not know the local model, so run Coding tools, Claude Code (VS Code) once more and approve the local proxy: the Ruang AI row then runs on this PC while your other models keep going to your gateway unchanged. Restore puts everything back exactly."
+		result.Note = "The \"" + labelFor(model) + "\" row now appears in the Claude Code model picker. Claude Code sends every model to one gateway, and yours still points at your existing gateway, which does not know the local model, so run Coding tools, Claude Code (VS Code) once more and approve the local proxy: the Ruang AI row then runs on this PC while your other models keep going to your gateway unchanged. Restore puts everything back exactly."
 	case ruangGateway:
-		result.Note = "Pick \"" + ruangModelName + "\" in the Claude Code model picker to use the local model."
+		result.Note = "Pick \"" + labelFor(model) + "\" in the Claude Code model picker to use the local model."
 	default:
-		result.Note = "No existing gateway was found, so Claude Code now talks to Ruang AI locally. Pick \"" + ruangModelName + "\" in the model picker; remove the ANTHROPIC_BASE_URL entry to go back to your previous sign-in."
+		result.Note = "No existing gateway was found, so Claude Code now talks to Ruang AI locally. Pick \"" + labelFor(model) + "\" in the model picker; remove the ANTHROPIC_BASE_URL entry to go back to your previous sign-in."
 	}
 
 	if !result.Changed {
@@ -514,7 +514,7 @@ func mergeModelPicker(cl *configFile, model string) (bool, error) {
 		if json.Unmarshal(o["model"], &m) == nil && m == model {
 			found = true
 			// Refresh a stale label/description on our own row.
-			label, _ := json.Marshal(ruangModelName)
+			label, _ := json.Marshal(labelFor(model))
 			desc, _ := json.Marshal(ruangModelDesc)
 			if string(o["label"]) != string(label) || string(o["description"]) != string(desc) {
 				o["label"] = label
@@ -534,7 +534,7 @@ func mergeModelPicker(cl *configFile, model string) (bool, error) {
 		}
 	}
 	if !found {
-		row, _ := json.Marshal(map[string]string{"model": model, "label": ruangModelName, "description": ruangModelDesc})
+		row, _ := json.Marshal(map[string]string{"model": model, "label": labelFor(model), "description": ruangModelDesc})
 		var r map[string]json.RawMessage
 		json.Unmarshal(row, &r)
 		options = append(options, r)
@@ -628,11 +628,11 @@ func switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, 
 			if backup, err := cl.write(true); err == nil {
 				result.Backup = backup
 				result.Changed = true
-				result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+				result.Added = append(result.Added, "modelPicker row \""+labelFor(model)+"\" in "+cl.path)
 			}
 		}
 		result.Skipped = append(result.Skipped, "Claude Code already points at the Ruang AI local proxy")
-		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" to run locally. Your other models are forwarded to your gateway unchanged. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + labelFor(model) + "\" to run locally. Your other models are forwarded to your gateway unchanged. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
 		return result, nil
 	}
 	// The upstream is whatever gateway is configured now, in
@@ -713,7 +713,7 @@ func switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, 
 	if slotFree {
 		for name, value := range map[string]string{
 			"ANTHROPIC_CUSTOM_MODEL_OPTION":             model,
-			"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":        ruangModelName,
+			"ANTHROPIC_CUSTOM_MODEL_OPTION_NAME":        labelFor(model),
 			"ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": ruangModelDesc,
 		} {
 			if err := set(cl, name, value); err != nil {
@@ -727,7 +727,7 @@ func switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, 
 		return result, err
 	} else if pickerChanged {
 		changed[cl] = true
-		result.Added = append(result.Added, "modelPicker row \""+ruangModelName+"\" in "+cl.path)
+		result.Added = append(result.Added, "modelPicker row \""+labelFor(model)+"\" in "+cl.path)
 	}
 	for _, f := range files {
 		if !changed[f] {
@@ -744,10 +744,10 @@ func switchClaudeToRuang(vscodeSettings, claudeSettings, snapshotPath, baseURL, 
 	}
 	if upstream.BaseURL != "" {
 		result.Added = append(result.Added, "Claude Code now goes through the Ruang AI local proxy; your gateway "+upstream.BaseURL+" still answers every other model")
-		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" to run locally. Your other models are forwarded to your gateway unchanged, with your original token. Keep Ruang AI running while you use Claude Code. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + labelFor(model) + "\" to run locally. Your other models are forwarded to your gateway unchanged, with your original token. Keep Ruang AI running while you use Claude Code. Use Coding tools, Claude Code: restore my gateway to undo this exactly."
 	} else {
 		result.Added = append(result.Added, "Claude Code gateway switched to Ruang AI locally")
-		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + ruangModelName + "\" in the model picker. Use Coding tools, Claude Code: restore my gateway to switch back exactly."
+		result.Note = "Reload the VS Code window (Ctrl+Shift+P, Developer: Reload Window), start a new Claude Code session, and pick \"" + labelFor(model) + "\" in the model picker. Use Coding tools, Claude Code: restore my gateway to switch back exactly."
 	}
 	return result, nil
 }

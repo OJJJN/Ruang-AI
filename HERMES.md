@@ -16,6 +16,6 @@ The following instructions were adapted from MIT-licensed SKILL.md files. We kep
 
 ## Other references
 
-The Hermes tab links to 185 upstream entries at the pinned revision. A link does not install code. Dependency indicators are hints from static inspection. Each upstream skill has its own terms. This release includes no Apache-licensed upstream skill bodies.
+The [optional Python runtime](https://github.com/NousResearch/hermes-agent/tree/v1.0.8) and 185 indexed guides use Hermes Agent v1.0.8. Installation verifies the source archive. Review & import checks each Markdown file against the embedded SHA-256 index before preview. Individual guide terms and dependencies apply. The five adapted workflows above keep their original attribution.
 
 The local implementations of grounded citations, arXiv lookup and systematic debugging follow ideas from [grounded-citations](https://github.com/NousResearch/hermes-agent/blob/02b8f3353462c1c459ea987b9c665aba91518ca3/skills/research/grounded-citations/SKILL.md), [arxiv](https://github.com/NousResearch/hermes-agent/blob/02b8f3353462c1c459ea987b9c665aba91518ca3/skills/research/arxiv/SKILL.md) and [systematic-debugging](https://github.com/NousResearch/hermes-agent/blob/02b8f3353462c1c459ea987b9c665aba91518ca3/skills/software-development/systematic-debugging/SKILL.md). Search uses Ruang AI's own HTTP clients and does not run upstream scripts. No endorsement is implied.

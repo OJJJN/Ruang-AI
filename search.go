@@ -142,28 +142,33 @@ func enrichSources(ctx context.Context, q string, rows []Source) []Source {
 				return
 			}
 			b, _ := io.ReadAll(io.LimitReader(res.Body, 900000))
-			text := cleanText(scriptPattern.ReplaceAllString(string(b), " "))
-			low := strings.ToLower(text)
-			var windows []string
-			seen := map[int]bool{}
-			for _, t := range tokens {
-				if at := strings.Index(low, t); at >= 0 {
-					start := max(0, at-220)
-					if seen[start] {
-						continue
-					}
-					seen[start] = true
-					windows = append(windows, text[start:min(len(text), at+420)])
-					if len(windows) >= 2 {
-						break
-					}
-				}
-			}
-			if len(windows) > 0 {
-				rows[i].Snippet = cleanText(strings.Join(windows, " … "))
+			full := strings.Join(strings.Fields(html.UnescapeString(htmlTagPattern.ReplaceAllString(scriptPattern.ReplaceAllString(string(b), " "), " "))), " ")
+			if best := excerpt(full, tokens); best != "" {
+				rows[i].Snippet = best
 			}
 		}(i)
 	}
 	wg.Wait()
 	return rows
+}
+
+func excerpt(text string, tokens []string) string {
+	runes := []rune(text)
+	best := ""
+	score := 0
+	for i := 0; i < len(runes); i += 280 {
+		part := string(runes[i:min(i+420, len(runes))])
+		low := strings.ToLower(part)
+		hits := 0
+		for _, t := range tokens {
+			if strings.Contains(low, t) {
+				hits++
+			}
+		}
+		if hits > score {
+			score = hits
+			best = part
+		}
+	}
+	return best
 }

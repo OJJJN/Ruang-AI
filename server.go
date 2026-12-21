@@ -48,6 +48,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"version": appVersion})
 		return
 	}
+	if r.URL.Path == "/bridge" {
+		relayHTTP(w, r)
+		return
+	}
 	if r.URL.Path == "/" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(page)
@@ -55,6 +59,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != "POST" || r.Header.Get("X-Ruang") != "1" || r.Header.Get("Origin") != "http://"+addr {
 		http.Error(w, "Origin", 403)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/tools/") {
+		toolsAPI(w, r)
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/plugin/") {
@@ -69,11 +77,9 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	case "/integrations":
 		json.NewEncoder(w).Encode(listIntegrations())
 	case "/vs", "/integrate":
-		if !snapshot().Ready[0] {
-			http.Error(w, "Set up Qwen 3.5 4B first (Models).", 409)
-			return
-		}
+
 		var req struct {
+			Model   string
 			Target  string
 			Install bool
 		}
@@ -86,7 +92,15 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer vslock.Unlock()
-		summary, e := integrate(req.Target, req.Install)
+		model := tags[0]
+		if req.Model != "" {
+			model = req.Model
+		}
+		if req.Target != "claude-restore" && !installed(model, snapshot()) {
+			http.Error(w, "Choose an installed model first.", 409)
+			return
+		}
+		summary, e := integrate(req.Target, req.Install, alias(model))
 		if e != nil {
 			http.Error(w, strings.TrimSpace(summary+" "+e.Error()), 500)
 			return

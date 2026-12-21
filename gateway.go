@@ -37,9 +37,11 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"object": "list", "data": []map[string]any{
-			{"id": tags[0], "object": "model", "owned_by": "ruang-ai"},
-		}})
+		models := []obj{}
+		for _, name := range installedNames(snapshot()) {
+			models = append(models, obj{"id": alias(name), "object": "model", "owned_by": "ruang-ai"})
+		}
+		json.NewEncoder(w).Encode(obj{"object": "list", "data": models})
 		return
 	}
 	if r.Method != "POST" {
@@ -64,7 +66,7 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 	// Anthropic requests for a model that is not the local one go to
 	// the user's own gateway, byte for byte, when a switch is active.
 	if strings.HasPrefix(r.URL.Path, "/v1/messages") {
-		if model, _ := data["model"].(string); model != tags[0] {
+		if model, _ := data["model"].(string); model != tags[0] && !strings.HasPrefix(model, "ruang-local-") {
 			if up := loadUpstreamGateway(); up != nil {
 				forwardUpstream(w, r, raw, up)
 				return
@@ -83,11 +85,13 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a := snapshot()
-	if !a.Ready[0] {
-		fail(503, "Set up Qwen 4B first")
+	model, _ := data["model"].(string)
+	selected := unalias(model)
+	if !installed(selected, a) {
+		fail(503, "Install the selected local model first")
 		return
 	}
-	if a.Loaded != 0 {
+	if activeTag(a) != selected {
 		if e := unload(); e != nil {
 			fail(503, e.Error())
 			return
@@ -95,10 +99,16 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 	}
 	mu.Lock()
 	s.Busy = true
-	s.Loaded = 0
+	s.Loaded = len(tags)
+	for i, t := range tags {
+		if t == selected {
+			s.Loaded = i
+		}
+	}
+	s.Extra = selected
 	mu.Unlock()
 	defer func() { mu.Lock(); s.Busy = false; mu.Unlock() }()
-	data["model"] = tags[0]
+	data["model"] = selected
 	// Fields Ollama's compatibility endpoints reject or ignore; the
 	// Responses API here is stateless, so clients must resend history
 	// (Codex and VS Code do when previous_response_id is absent).

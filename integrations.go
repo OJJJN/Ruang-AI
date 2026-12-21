@@ -493,6 +493,6 @@ func manualIntegration(target string, p integrationPaths, baseURL, model string)
 	default:
 		return manualTargetSummary("Other tool", "For any OpenAI-compatible tool use Base URL: "+baseURL+"/v1, "+
 			"API Key: "+keyHint+", Model ID: "+model+". For Anthropic Messages clients use "+baseURL+" as the base URL instead. "+
-			"Ruang AI must be running and the Qwen 3.5 4B model ready; requests are served locally by that model.")
+			"Ruang AI must be running and the selected model ready to serve requests locally.")
 	}
 }

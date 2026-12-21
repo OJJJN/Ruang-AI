@@ -16,25 +16,28 @@ import (
 )
 
 type Msg struct {
-	Role    string   `json:"role"`
-	Content string   `json:"content"`
-	Images  []string `json:"images,omitempty"`
+	Thinking string   `json:"thinking,omitempty"`
+	Role     string   `json:"role"`
+	Content  string   `json:"content"`
+	Images   []string `json:"images,omitempty"`
 }
 type Input struct {
-	Agent            bool
-	Steps            []string
-	Profile          string
-	Model            string
-	Mapping          [3]string
-	Mode             string
-	Skill            string
-	Memory           string
-	Evidence         string
-	Web              bool
-	WebAuto          bool
-	Locale, Research string
-	Images           []string
-	Messages         []Msg
+	Think, Hermes, HermesWeb bool
+	Searx                    string
+	Agent                    bool
+	Steps                    []string
+	Profile                  string
+	Model                    string
+	Mapping                  [3]string
+	Mode                     string
+	Skill                    string
+	Memory                   string
+	Evidence                 string
+	Web                      bool
+	WebAuto                  bool
+	Locale, Research         string
+	Images                   []string
+	Messages                 []Msg
 }
 
 var complexTask = regexp.MustCompile("(?i)analysis|compare|architecture|root cause|deep dive|deep research|mendalam|analisis|analisa|debug|refactor|arsitektur|architecture|bandingkan|bandingin|jurnal|tesis|review code|code review|reasoning|investigasi|akar masalah")
@@ -79,7 +82,7 @@ func chat(w http.ResponseWriter, r *http.Request) {
 	}
 	defer gen.Unlock()
 	var in Input
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 96000)).Decode(&in) != nil || len(in.Messages) == 0 {
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 34<<20)).Decode(&in) != nil || len(in.Messages) == 0 {
 		http.Error(w, "Message too long or empty.", 400)
 		return
 	}
@@ -111,7 +114,7 @@ func chat(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Model unavailable. Open Models.", 409)
 		return
 	}
-	if in.Agent {
+	if in.Agent || in.Hermes {
 		if in.Profile != "eco" && in.Profile != "performance" {
 			in.Profile = "balanced"
 		}
@@ -122,6 +125,9 @@ func chat(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		why = "Agent · " + in.Profile
+		if in.Hermes {
+			why = "Hermes · " + in.Profile
+		}
 	}
 	if !in.Agent && in.Mode == "auto" && a.Total > 0 && a.Loaded < 0 && (a.Free < 3900 || a.GPU > 90) {
 		http.Error(w, "GPU busy. Wait for the load to drop or select a model manually.", 409)
@@ -150,7 +156,17 @@ func chat(w http.ResponseWriter, r *http.Request) {
 		if in.Agent {
 			send(map[string]string{"step": "Finding sources"})
 		}
-		src := research(ctx, q, in.Locale, in.Research)
+		var src []Source
+		if in.Searx != "" && in.Research != "papers" && in.Research != "arxiv" {
+			var err error
+			src, err = searx(ctx, in.Searx, q)
+			if err != nil {
+				send(map[string]string{"error": err.Error()})
+				return
+			}
+		} else {
+			src = research(ctx, q, in.Locale, in.Research)
+		}
 		if len(src) == 0 && (in.Research == "papers" || in.Research == "arxiv") {
 			send(map[string]string{"error": "No relevant sources found. Try other keywords."})
 			return
@@ -177,6 +193,7 @@ func chat(w http.ResponseWriter, r *http.Request) {
 	msgs := []Msg{{Role: "system", Content: system}}
 	for _, m := range in.Messages {
 		if m.Role == "user" || m.Role == "assistant" {
+			m.Thinking = ""
 			msgs = append(msgs, m)
 		}
 	}
@@ -184,7 +201,7 @@ func chat(w http.ResponseWriter, r *http.Request) {
 		msgs[len(msgs)-1].Images = in.Images
 	}
 	opts := map[string]any{"num_ctx": 4096, "num_predict": 1200, "temperature": 0.45}
-	if in.Evidence != "" || in.Memory != "" || in.Web {
+	if len(in.Skill) > 4000 || in.Evidence != "" || in.Memory != "" || in.Web {
 		opts["num_ctx"] = 8192
 	}
 	if in.Agent {
@@ -210,6 +227,20 @@ func chat(w http.ResponseWriter, r *http.Request) {
 	s.Loaded = n
 	s.Extra = chosen
 	mu.Unlock()
+	if in.Hermes {
+		send(map[string]string{"step": "Running Hermes locally"})
+		result, err := hermesRun(ctx, in, chosen, msgs)
+		if err != nil {
+			send(map[string]string{"error": err.Error()})
+			return
+		}
+		send(map[string]string{"text": result})
+		return
+	}
+	if in.Think {
+		body["think"] = true
+		opts["num_predict"] = 3200
+	}
 	// Model lokal kadang selesai tanpa isi (mis. berhenti di token awal).
 	// Ulangi sekali otomatis sebelum menyerah ke pengguna.
 	for attempt := 0; attempt < 2; attempt++ {
@@ -224,6 +255,11 @@ func chat(w http.ResponseWriter, r *http.Request) {
 			opts["temperature"] = 0.65
 		}
 		sent, speed, reason, e := streamChat(ctx, body, send)
+		if e != nil && body["think"] == true && strings.Contains(strings.ToLower(e.Error()), "does not support think") {
+			delete(body, "think")
+			send(map[string]string{"step": "Thinking unavailable for this model"})
+			sent, speed, reason, e = streamChat(ctx, body, send)
+		}
 		if e != nil {
 			mu.Lock()
 			s.Loaded = -1
@@ -268,6 +304,9 @@ func streamChat(ctx context.Context, body map[string]any, send func(any)) (sent 
 		}
 		if v.Error != "" {
 			return sent, speed, reason, errors.New(v.Error)
+		}
+		if body["think"] == true && v.Message.Thinking != "" {
+			send(map[string]string{"thinking": v.Message.Thinking})
 		}
 		if strings.TrimSpace(v.Message.Content) != "" || sent {
 			if v.Message.Content != "" {

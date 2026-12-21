@@ -30,7 +30,7 @@ func listIntegrations() []integrationTarget {
 		ExtensionsDir:  filepath.Join(home, ".vscode", "extensions"),
 	})
 }
-func integrate(target string, install bool) (string, error) {
+func integrate(target string, install bool, model string) (string, error) {
 	return "Demo only: on Windows this merges the Ruang AI model into your existing " + target +
 		" configuration (with a backup, without changing your default model) or shows manual steps for tools whose settings cannot be written safely.", nil
 }
@@ -40,6 +40,9 @@ func openUI() {
 		quit()
 		return
 	}
+	mu.Lock()
+	s.Ready[1] = true
+	mu.Unlock()
 	ln := api[7:]
 	go http.ListenAndServe(ln, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -57,8 +60,16 @@ func openUI() {
 			time.Sleep(150 * time.Millisecond)
 			fmt.Fprintln(w, `{"status":"success"}`)
 		case "/api/chat":
-			var req struct{ Format string }
+			var req struct {
+				Format string
+				Think  bool
+			}
 			json.NewDecoder(r.Body).Decode(&req)
+			if req.Think {
+				fmt.Fprintln(w, `{"message":{"thinking":"Simulator test event."}}`)
+				w.(http.Flusher).Flush()
+				time.Sleep(200 * time.Millisecond)
+			}
 			if req.Format == "json" {
 				fmt.Fprintln(w, `{"message":{"content":"{\"name\":\"echo\",\"args\":{}}"}}`)
 				return

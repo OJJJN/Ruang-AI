@@ -3,11 +3,11 @@ Unicode true
 !define MUI_ICON "assets\ruang.ico"
 !define MUI_UNICON "assets\ruang.ico"
 Name "Ruang AI"
-OutFile "RuangAI-Setup-0.3.0-beta.8.exe"
+OutFile "RuangAI-Setup-0.4.0-beta.1.exe"
 InstallDir "$LOCALAPPDATA\Programs\RuangAI"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.3.0-beta.8 for Windows"
+!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.4.0-beta.1 for Windows"
 !define MUI_WELCOMEPAGE_TEXT "Install Ruang AI for your Windows account. Any running Ruang AI instance is closed first so the new version actually replaces the old one. You can check your PC and choose models after opening the app. This installer does not download models or install Ollama."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -28,6 +28,7 @@ Section
  SetOutPath "$INSTDIR"
  File "RuangAI.exe"
  File "Guide.txt"
+ File "ARCHITECTURE.md"
  File "Go-LICENSE.txt"
  File "HERMES-LICENSE.txt"
  File "HERMES.md"
@@ -37,7 +38,7 @@ Section
  CreateShortCut "$SMPROGRAMS\Ruang AI.lnk" "$INSTDIR\RuangAI.exe" "" "$INSTDIR\RuangAI.exe" 0
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayName" "Ruang AI"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayIcon" '"$INSTDIR\RuangAI.exe",0'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.3.0-beta.8"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.4.0-beta.1"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
@@ -48,6 +49,7 @@ Section "Uninstall"
  Delete "$INSTDIR\RuangAI.exe"
  Delete "$INSTDIR\Panduan.txt"
  Delete "$INSTDIR\Guide.txt"
+ Delete "$INSTDIR\ARCHITECTURE.md"
  Delete "$INSTDIR\Go-LICENSE.txt"
  Delete "$INSTDIR\HERMES-LICENSE.txt"
  Delete "$INSTDIR\HERMES.md"

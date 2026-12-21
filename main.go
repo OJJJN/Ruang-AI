@@ -5,10 +5,15 @@ package main
 import (
 	"net"
 	"net/http"
+	"os"
 	"time"
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--mcp" {
+		serveMCP(os.Stdin, os.Stdout)
+		return
+	}
 	ln, e := net.Listen("tcp", addr)
 	if e != nil && takeOverOldInstance("http://"+addr) {
 		// An older version held the port and was asked to exit;
