@@ -2,14 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 func random() string { var b [32]byte; rand.Read(b[:]); return hex.EncodeToString(b[:]) }
@@ -116,11 +119,53 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 		"previous_response_id", "conversation", "store", "truncation"} {
 		delete(data, field)
 	}
-	// Bound local Claude Code generations; upstream requests bypass this block.
+	// Apply the budget only to local Anthropic requests.
 	if r.URL.Path == "/v1/messages" {
-		const localMaxOutput = 8192
-		if n, ok := data["max_tokens"].(float64); ok && n > localMaxOutput {
-			data["max_tokens"] = localMaxOutput
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		meta, err := call(ctx, "show", map[string]any{"model": selected})
+		if err != nil {
+			cancel()
+			fail(503, "Unable to determine local model context: "+err.Error())
+			return
+		}
+		var info struct {
+			ModelInfo map[string]any `json:"model_info"`
+			Parameters string `json:"parameters"`
+		}
+		err = json.NewDecoder(meta.Body).Decode(&info)
+		meta.Body.Close()
+		cancel()
+		if err != nil {
+			fail(502, "Invalid local model metadata")
+			return
+		}
+		// The managed engine defaults to 32K. A model's explicit num_ctx
+		// may override it; the architecture limit is always an upper bound.
+		window := 32768
+		for _, line := range strings.Split(info.Parameters, "\n") {
+			fields := strings.Fields(line)
+			if len(fields) == 2 && fields[0] == "num_ctx" {
+				if n, e := strconv.Atoi(fields[1]); e == nil && n > 0 && n < window {
+					window = n
+				}
+			}
+		}
+		for name, value := range info.ModelInfo {
+			if strings.HasSuffix(name, ".context_length") {
+				if n, ok := value.(float64); ok && n > 0 && n < float64(window) {
+					window = int(n)
+				}
+			}
+		}
+		input, _ := json.Marshal(data)
+		// Conservative estimate, not a tokenizer. Reserve room for templates.
+		budget := window - (len(input)/2 + 512)
+		if budget <= 0 {
+			fail(400, "Local model context is full; shorten the conversation or select a larger context")
+			return
+		}
+		if n, ok := data["max_tokens"].(float64); !ok || n > float64(budget) {
+			data["max_tokens"] = budget
 		}
 	}
 	b, _ := json.Marshal(data)
