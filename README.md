@@ -4,11 +4,17 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.2) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.3) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## 0.4.0 beta 2
+## 0.4.0 beta 3
+
+See the [185-skill audit](SKILLS.md) for platform support, dependencies and limits. In Skills → Hermes, choose **Setup on use** to view supported downloads. **Ready** identifies a local file adapter. **Draft** and **Search** use the model and existing search services. **External setup** offers guidance only. **Unsupported OS** and **Review only** have no automatic setup.
+
+Try `/excel-author Make a table of next week's milestones`. Click **Download XLSX** below the answer. Other local adapters create Word, PDF, slide, image, notebook and text drafts. These adapters format model answers. They do not execute upstream scripts, run notebook cells, activate spreadsheet formulas or certify calculations.
+
+On the first use of `/pdf`, `/microsoft-office` or `/ascii-art`, uv fetches a pinned wheel from PyPI and verifies its SHA-256. Use **Remove package** to clear that skill's cache. Imported or customized instructions never install software and can override built-in commands of the same name.
 
 The full installer includes Python, uv, Node.js, Hermes Agent, the 185 indexed guides and the MCP helpers. Setup checks free space before closing the current app and includes room for unpacking. On first launch, choose your models. Ollama is installed on confirmation if needed. The model drive is checked again with 2 GiB reserved.
 

@@ -1,4 +1,4 @@
-# Ruang AI 0.4.0 beta 2
+# Ruang AI 0.4.0 beta 3
 
 The Windows executable serves the UI on `127.0.0.1:17843`. With `--mcp` it runs a separate stdio server for an external client. The desktop process must stay open.
 
@@ -54,3 +54,9 @@ Chats and imported instructions live in the browser profile. Treat imported inst
 The Windows setup checks free space in the temporary directory and the user profile. Required space includes compressed and expanded runtime files plus a reserve. A staged runtime replaces the previous managed copy only after extraction succeeds. The app loads Python, uv, Node.js, MarkItDown, Serena and the browser and OAuth helpers from the runtime directory beside the executable. The build checks the Hermes source archive and each guide. Only the selected guide is loaded for a request. Platform-specific apps, additional scripts, third-party accounts and browser installations may still be required. Uninstall removes the managed runtime. Files from earlier manual installs, OAuth caches and models remain.
 
 Search queries, plugin arguments and authorized results can leave your PC. A connected agent may send returned data to its own model provider. Only use a trusted SearXNG instance with JSON support. An external service can require separate login, quotas or payment.
+
+## First use of a skill
+
+The fixed adapter map in assets/audit.mjs selects a renderer. Only three additional wheels are allowed by skills.go. A setup request holds both the installation and generation locks. It rejects active model downloads, requires 2 GiB plus 256 MiB of headroom on the cache drive, and waits up to 30 seconds for CPU below 85%, RAM usage below 88% and at least 1 GiB available RAM. This is an admission check. It does not suspend a transfer already in progress.
+
+The bundled uv installs one hash-checked wheel without source builds or dependency resolution. Its other dependencies come from the bundled helper libraries. A temporary directory is promoted after rendering a sample successfully. Failed attempts are cleaned up. These optional files are in the per-user cache under RuangAI/skill-packs/py314 and may survive uninstall. The renderer accepts plain text and a fixed format. Keep notebooks unexecuted until you have reviewed the code.

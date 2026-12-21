@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const appVersion = "0.4.0-beta.2"
+const appVersion = "0.4.0-beta.3"
 const updateRepo = "OJJJN/Ruang-AI"
 
 var updateAPI = "https://api.github.com/repos/" + updateRepo + "/releases?per_page=10"

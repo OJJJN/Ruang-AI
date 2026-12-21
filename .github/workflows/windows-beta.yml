@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-windows-beta-0402
+  group: release-windows-beta-0403
   cancel-in-progress: false
 jobs:
   windows:
@@ -48,7 +48,7 @@ jobs:
           '!define REQUIRED_MB 2147483646' | Set-Content sizes.nsh -Encoding ascii
           & $compiler /V2 installer.nsi
           if ($LASTEXITCODE) { throw 'Storage check build failed' }
-          $p = Start-Process .\RuangAI-Setup-0.4.0-beta.2.exe -ArgumentList '/S' -PassThru -Wait
+          $p = Start-Process .\RuangAI-Setup-0.4.0-beta.3.exe -ArgumentList '/S' -PassThru -Wait
           if ($p.ExitCode -ne 112 -or (Test-Path "$env:LOCALAPPDATA\Programs\RuangAI\RuangAI.exe")) { throw "Low storage was not blocked cleanly ($($p.ExitCode))" }
           Copy-Item real-sizes.nsh sizes.nsh -Force
           & $compiler /V2 installer.nsi
@@ -58,7 +58,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
           1..2 | ForEach-Object {
-            $p = Start-Process .\RuangAI-Setup-0.4.0-beta.2.exe -ArgumentList '/S' -PassThru -Wait
+            $p = Start-Process .\RuangAI-Setup-0.4.0-beta.3.exe -ArgumentList '/S' -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw 'Setup failed' }
             if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
           }
@@ -72,7 +72,7 @@ jobs:
           $ui = Invoke-WebRequest $base
           if (!$ui.Content.Contains('agentBtn')) { throw 'Missing Agent Mode' }
           $ver = Invoke-RestMethod "$base/version"
-          if ($ver.version -ne '0.4.0-beta.2') { throw "Wrong running version: $($ver.version)" }
+          if ($ver.version -ne '0.4.0-beta.3') { throw "Wrong running version: $($ver.version)" }
           $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
           if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
           $headers = @{'X-Ruang'='1'; Origin=$base}
@@ -95,6 +95,8 @@ jobs:
           assert 'figma_get_design' in [t['name'] for t in json.loads(result.stdout)['result']['tools']]
           '@ | python - "$dir\RuangAI.exe"
           if ($LASTEXITCODE) { throw 'MCP test failed' }
+          python runtime/test_exports.py
+          if ($LASTEXITCODE) { throw 'First-use installation and export verification failed' }
           $device = Invoke-RestMethod "$base/device" -Method Post -Headers $headers
           if ($device.TotalMiB -le 0 -or $device.Options.Count -ne 5) { throw 'Device check failed' }
           $state = Invoke-RestMethod "$base/state" -Method Post -Headers $headers
@@ -108,15 +110,15 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $setup = 'RuangAI-Setup-0.4.0-beta.2.exe'
-          $zip = 'RuangAI-Windows-0.4.0-beta.2.zip'
+          $setup = 'RuangAI-Setup-0.4.0-beta.3.exe'
+          $zip = 'RuangAI-Windows-0.4.0-beta.3.zip'
           ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
-          Compress-Archive -CompressionLevel NoCompression -Path $setup, 'Guide.txt', 'ARCHITECTURE.md', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
+          Compress-Archive -CompressionLevel NoCompression -Path $setup, 'Guide.txt', 'ARCHITECTURE.md', 'SKILLS.md', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
           ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: windows-beta
-          path: RuangAI-Windows-0.4.0-beta.2.zip*
+          path: RuangAI-Windows-0.4.0-beta.3.zip*
           if-no-files-found: error
   publish:
     needs: windows
@@ -133,8 +135,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.4.0-beta.2
-          file=RuangAI-Windows-0.4.0-beta.2.zip
+          tag=v0.4.0-beta.3
+          file=RuangAI-Windows-0.4.0-beta.3.zip
           tr -d '\r' < "$file.sha256" | sha256sum -c -
           unzip -tq "$file"
-          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.4.0 beta 2 for Windows" --notes "Download and extract the full Windows ZIP. Run the unsigned installer once, then choose models. Setup checks storage and includes private copies of Python, uv, Node.js, Hermes, 185 skill guides, MarkItDown, Serena and browser helpers. Model downloads, optional service logins and skill-specific external apps remain separate. Older updaters have a 64 MiB limit. Upgrade from beta 1 by running this installer directly."
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.4.0 beta 3 for Windows" --notes "Full Windows ZIP with a 185-guide capability audit and 13 file export commands. PDF, DOCX and ASCII banners download a verified package from PyPI on first use. Other exports reuse bundled dependencies. The installer is unsigned. See SKILLS.md for platform limits and external setup. Upgrade from beta 1 or earlier using the full installer."

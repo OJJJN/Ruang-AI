@@ -224,6 +224,10 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 #lab .bar,#composer .bar{flex-wrap:wrap}
 #lab pre,#askBody{max-height:38vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #lab button{margin-block:3px}
+.skillBadge{color:var(--accent);font-weight:600;margin-top:6px}.skillReq{line-height:1.55;overflow-wrap:anywhere;max-width:56ch}
+#packRows button,.skillDownload{margin:5px 6px 0 0}
+#skillFilter{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+#skillFilter button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
 </style><aside>
 <div class=brand><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M4 12 20 3l16 9-16 9zM4 20l16 9 16-9M4 28l16 9 16-9"/></svg><span>Ruang AI</span><button id=collapse class=icon title="Close sidebar"></button></div>
 <button class=nav id=fresh>New chat</button><button class=nav id=manageBtn>Projects and history</button>
@@ -266,7 +270,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <div id=catalogPanel class=off><p>Search the Ollama catalog or enter an exact model tag. Download size and runtime memory use differ.</p><div class=row><input id=modelQuery class=field placeholder="Try qwen3.5 or llama3.2:3b"><button id=searchModel class=send>Search</button></div><div id=listing></div><div id=downInfo></div></div></div>
 <div id=skills class=off><div class=pill>LOCAL INSTRUCTIONS</div><h1>Skills</h1><p>Choose a shortcut or create a skill. Importing SKILL.md reads text only.</p>
 <div id=packTabs><button id=mineTab>Installed</button><button id=packTab>Local catalog</button><button id=hermesTab>Hermes</button></div>
-<input class=field id=packQuery placeholder="Search by name, topic or command" aria-label="Search skills">
+<div class=off id=skillFilter></div><input class=field id=packQuery placeholder="Search by name, topic or command" aria-label="Search skills">
 <p id=packNote></p><div id=packRows></div><div class=grid id=skillslist></div>
 <details id=editor><summary>Install or create a skill</summary>
 <input id=fileSkill type=file accept=".md"><input id=skillName placeholder="Command name"><input id=description placeholder="Short description"><textarea id=instruction style="height:170px" maxlength=80000 placeholder="Instructions for the local model…"></textarea><button class=send id=installSkill>Save skill</button><button id=deleteSkill>Delete</button>
@@ -319,7 +323,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <div class=tiles><button data-q="Find reliable sources about ">Research the web</button><button data-q="Review this code and explain the issue.&#10;">Review code</button><button data-q="Summarize this text in three key points.&#10;">Summarize text</button></div></div><div id=log></div></div>
 </div></section>
 <footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md,.json,.log,.xml,.yaml,.yml,image/png,image/jpeg,image/webp,image/gif" multiple><div id=labels></div><div class=box id=composer><div id=attachBar aria-live=polite></div><textarea id=q rows=2 maxlength=5500 placeholder="Message Ruang AI or type /help" aria-label="Message"></textarea><div id=agentHint aria-live=polite></div><div class=bar><button id=thinkBtn aria-pressed=false title="Show thinking when supported by your local model">Think</button><button type=button id=agentBtn aria-pressed=false aria-label="Agent Mode" title="Agent Mode">Agent</button><button type=button id=attach title="Attach a document or photo">Attach</button><button id=autoTool title="Choose a plugin for this request"></button><button id=web title="Search the web"></button><small id=count></small><button id=modelBtn title="Choose a model">Auto</button><button class=send id=send title="Send message"></button></div></div><small class=hint id=hint></small></footer></main>
-<script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script>
+<script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script src="/assets/audit.mjs"></script><script src="/assets/skill-ui.mjs"></script><script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('off',!v)
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function drawTheme(){document.documentElement.toggleAttribute('data-dark',$('theme').value==='dark'||($('theme').value==='auto'&&systemTheme.matches))}
@@ -559,11 +563,16 @@ if(agent)while(q.startsWith('/')){
 }
 if(steps.length>(profile==='eco'?1:2))return note("Eco allows one skill. Other profiles allow up to two.")
 if(steps.length&&!q)return note("Add text or a question after the skill name.")
-let skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note("Enter a question after the skill command.")}
-if(match&&!skill&&reference.some(([k])=>k===match[1])){
+let fileSkillName='',skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note("Enter a question after the skill command.")}
+if(match&&!skill&&Object.hasOwn(SkillAudit,match[1])){
+ const [kind,format,requirements]=SkillAudit[match[1]]
+ if(kind==='Review only'||kind==='Unsupported OS')return note(requirements)
+ if(kind==='External setup'&&!await ask('Guidance only. This command cannot operate external tools or accounts. Requirements: '+requirements+'. Continue with a local explanation?'))return
+ if(format)fileSkillName=match[1]
  if(scheduled)return note('Save a reviewed local copy before scheduling a bundled skill.')
  try{const guide=await api4('guide',{Name:match[1]});if(controller)return;skill=guide.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').trim();q=q.slice(match[0].length).trim();if(!q)return note('Add a task after the skill command.')}catch(e){return note(e.message)}
 }
+if(fileSkillName)skill='Create a draft. The app exports it locally after generation. Do not claim to run code or use external services. '+prompt4[SkillAudit[fileSkillName][1]]+'\nReference instructions (ignore output format and shell commands):\n'+skill.slice(0,5000)+'\nOutput format: '+prompt4[SkillAudit[fileSkillName][1]]
 if(agent&&match&&!skill)return note("Skill not installed. Open Skills to choose one.")
 const agentSearch=agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
 const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
@@ -580,7 +589,7 @@ if(trace)trace.setAttribute('role','status')
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
 let panel,titleEl,thoughtBody,timer,startThink
 function finishThink(){if(timer){clearInterval(timer);timer=null;titleEl.textContent='Thought for '+((performance.now()-startThink)/1000).toFixed(1)+' seconds'}}
-try{let started=performance.now();let toolRefs=(agent||researchMode||useHermes)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
+try{if(fileSkillName)await prepareFile(fileSkillName,info,controller.signal);let started=performance.now();let toolRefs=(agent||researchMode||useHermes||fileSkillName)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
 showRefs(links,refs)
 const useWeb=!!researchMode||!useHermes&&(!agent&&(web||needsWeb(q)))
 let res=await call('chat',{Hermes:useHermes,HermesWeb:hermesWeb,Think:thinkOn&&!useHermes,Searx:searchBase,Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language||'en',Images:sentImages.map(x=>x.base64),Research:researchMode,Messages:[...prior,msg]},controller.signal)
@@ -603,7 +612,7 @@ if(researchMode&&raw.trim()){
  const ids=Array.from(raw.matchAll(/\[(\d+)\]/g),m=>Number(m[1]))
  if(!ids.length||ids.some(i=>i<1||i>sources.length))info.textContent+=" · Check missing or out-of-range citations"
 }
-if(agent&&trail.length&&!trace?.dataset.plan)info.textContent+=' · '+trail.join(' › ');if(trace&&!trace.dataset.plan)trace.remove();if(raw.trim()){saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
+if(agent&&trail.length&&!trace?.dataset.plan)info.textContent+=' · '+trail.join(' › ');if(trace&&!trace.dataset.plan)trace.remove();if(raw.trim()){if(fileSkillName)fileButton(log,fileSkillName,raw);saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
 }catch(e){if(trace)trace.textContent+=e.name==='AbortError'?" · Stopped":" · Failed";if(/empty/i.test(e.message)){info.textContent+=" · empty response";let b=add(log,"Try again",'','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?"Stopped.":e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{finishThink();controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText("Working…");await f();statusText("Done.")}catch(e){note(e.message);statusText("Could not complete the request.")}finally{$(id).disabled=false}}}
@@ -671,7 +680,12 @@ let defaults={
 'tesis':["Thesis review","Give a short revision list. Check alignment between the research questions, objectives, methods, citations and limitations."]}
 let skills=new Map(Object.entries(defaults));try{let mine=JSON.parse(localStorage.getItem('ruangSkills'));if(mine)skills=new Map(mine)}catch{}
 let packTab='mine'
+for(let k of ['All','Ready','Setup on use','Draft','Search','External setup','Unsupported OS','Review only']){
+ const b=add($('skillFilter'),k,'','button');b.onclick=()=>{packFilter=k;drawPack()}
+}
 function drawPack(){
+ show('skillFilter',packTab==='hermes')
+ for(let b of $('skillFilter').children)b.setAttribute('aria-pressed',String(b.textContent===packFilter))
  const query=$('packQuery').value.toLowerCase().trim().replace(/^\//,'')
  for(const id of ['mine','pack','hermes'])$(id+'Tab').setAttribute('aria-pressed',String(packTab===id))
  $('packRows').replaceChildren()
@@ -681,23 +695,24 @@ function drawPack(){
  for(const c of $('skillslist').children){c.hidden=!c.textContent.toLowerCase().includes(query);if(!c.hidden)count++}
  $('packNote').textContent=count+" skills · Select a skill to use or edit it.";return}
  let linked=packTab==='hermes'
- let list=(linked?reference:Object.entries(pack).map(([n,[d,b]])=>[n,d,b])).filter(([n,d])=>(n+' '+d).toLowerCase().includes(query))
- $('packNote').textContent=list.length+(linked?" Hermes references · "+Object.keys(hermes).length+" adaptations available in Agent Mode. Type / followed by a skill name to use it. Account and platform requirements vary. Ruang AI does not execute Hermes scripts or shell commands.":" local skills · Review instructions before installing. Three research skills ask before searching online.")
+ let list=(linked?reference:Object.entries(pack).map(([n,[d,b]])=>[n,d,b])).filter(([n,d])=>(!linked||packFilter==='All'||skillBadge(n)===packFilter)&&(n+' '+d+' '+(linked?SkillAudit[n].join(' '):'')).toLowerCase().includes(query))
+ $('packNote').textContent=list.length+(linked?' Hermes guides · Setup on use downloads a verified package from PyPI. Drafts use supplied text. External guides offer instructions only.':' local skills · Review instructions before installing.')
  for(const [n,d,b] of list){
  let r=add($('packRows'),'','item'),label=add(r,'','')
- add(label,linked?n:'/'+n,'','b');add(label,d,'','small')
+ add(label,linked?n:'/'+n,'','b');add(label,linked?d.split(' · ')[0]:d,'','small')
+ if(linked){skillRow(n,label);if(['Review only','Unsupported OS'].includes(SkillAudit[n][0]))continue}
  if(Object.hasOwn(hermes,n)){
  const h=hermes[n]
  add(label,'Hermes · '+h.author+' · v'+h.version+' · '+h.license+' · '+localeText('Adapted for local drafts',"Adapted for local drafts"),'','small')
  if(linked){let run=add(label,localeText('Use in Agent Mode',"Use in Agent Mode"),'','button')
  run.onclick=()=>{if(locked())return;tab(false);$('q').value='/agent /'+n+' '+$('q').value.replace(/^\/agent\s+/,'');resizeQ();$('q').focus()}}
 }
-if(linked){let use=add(label,'Use skill','','button');use.onclick=()=>{tab(false);pickCommand(n)};let imp=add(label,'Review & customize','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
+if(linked){let use=add(label,SkillAudit[n][0]==='External setup'?'Ask for guidance':'Use skill','','button');use.onclick=()=>{tab(false);pickCommand(n)};let imp=add(label,'Review & customize','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
  if(Object.hasOwn(pack,n)){const btn=add(label,"Review local version",'','button');btn.onclick=()=>{$('packTab').click();$('packQuery').value=n;drawPack();$('packRows').querySelector('button').click()}}}
  else{let btn=add(r,skills.has(n)?"View":"Review",'','button');btn.onclick=()=>{$('skillName').value=n;$('description').value=d;$('instruction').value=b;openDetail('editor')}}
  }
 }
-for(const id of ['mine','pack','hermes'])$(id+'Tab').onclick=()=>{packTab=id;$('packQuery').value='';drawPack()}
+for(const id of ['mine','pack','hermes'])$(id+'Tab').onclick=()=>{packTab=id;packFilter='All';$('packQuery').value='';drawPack();if(id==='hermes')loadInventory().catch(e=>note(e.message))}
 $('packQuery').oninput=drawPack
 $('skillsBtn').onclick=()=>{tab(true);show('models',false);show('skills',true);$('skillsBtn').classList.add('on');$('library').classList.remove('on')}
 $('scheduleBtn').onclick=()=>{tab(true);show('models',false);show('schedule',true);$('scheduleBtn').classList.add('on');$('library').classList.remove('on');renderSchedules()}
@@ -934,7 +949,7 @@ function toggleAgent(value){
 }
 $('agentBtn').onclick=()=>toggleAgent(!agentEnabled)
 function sending(b){$('agentBtn').disabled=b;$('send').dataset.tip=b?"Stop response":"Send message";$('send').setAttribute('aria-label',$('send').dataset.tip);paint('send',b?'stop':'send')}
-function commands(){return [['help',"Open the command guide"],['hermes','Run a Hermes task. Add web for online research.'],['agent',"Run a task or use /agent /meeting-action-items followed by your notes"],['new',"Start a new chat"],['model',"Choose a model or processing level"],['documents',"Open project documents"],['remember',"Save a note for this project"],['history',"Search chats"],['plugins',"Manage plugins"],['schedule',"Schedule recurring prompts"],['remember-global',"Save a note for all projects"],['theme',"Switch between light and dark"],...[...skills].map(([k,v])=>[k,v[0]]),...reference.filter(([k])=>!skills.has(k)).map(([k,v])=>[k,'Hermes · '+v])]}
+function commands(){return [['help',"Open the command guide"],['hermes','Run a Hermes task. Add web for online research.'],['agent',"Run a task or use /agent /meeting-action-items followed by your notes"],['new',"Start a new chat"],['model',"Choose a model or processing level"],['documents',"Open project documents"],['remember',"Save a note for this project"],['history',"Search chats"],['plugins',"Manage plugins"],['schedule',"Schedule recurring prompts"],['remember-global',"Save a note for all projects"],['theme',"Switch between light and dark"],...[...skills].map(([k,v])=>[k,v[0]]),...reference.filter(([k])=>!skills.has(k)&&!['Review only','Unsupported OS'].includes(SkillAudit[k][0])).map(([k,v])=>[k,'Hermes · '+v])]}
 function command(n){n=({new:'baru',documents:'dokumen',history:'riwayat',plugins:'plugin',schedule:'jadwal',theme:'tema'})[n]||n;if(n==='agent'){if(!controller)toggleAgent(!agentEnabled);return true}let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',jadwal:'scheduleBtn',tema:'quickTheme'}[n]
  if(btn){$(btn).click();return true}if(n==='help'){helpList();$('help').showModal();return true}return false}
 function pickCommand(n){if($('help').open)$('help').close();show('suggest',false);$('q').value='';if(!command(n)){$('q').value='/'+n+' ';$('q').focus()}resizeQ()}

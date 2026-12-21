@@ -44,3 +44,10 @@ Closing a tab leaves the local server running. Use Settings > Quit Ruang AI.
 Uninstalling Ruang AI leaves Ollama, model files and browser data in place.
 
 https://github.com/OJJJN/Ruang-AI
+
+
+Skills > Hermes lists the requirements for each bundled guide.
+Use /pdf, /ascii-art or /microsoft-office to set up a verified package
+on first use. Internet access to PyPI is required for this step.
+Use Remove package in Skills to clear the extra files before uninstall.
+The full list of supported actions and limitations is in SKILLS.md.

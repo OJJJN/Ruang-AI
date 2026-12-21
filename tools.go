@@ -135,6 +135,19 @@ func toolsAPI(w http.ResponseWriter, r *http.Request) {
 	var e error
 	exe, _ := os.Executable()
 	switch r.URL.Path {
+	case "/tools/skills":
+		result = skillState()
+	case "/tools/prepare", "/tools/export", "/tools/remove":
+		if !req.Confirm {
+			http.Error(w, "Confirm first", 400)
+			return
+		}
+		result, e = skillAction(ctx, strings.TrimPrefix(r.URL.Path, "/tools/"), req.Name, req.Query)
+		if e == nil && r.URL.Path == "/tools/export" {
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Write(result.([]byte))
+			return
+		}
 	case "/tools/status":
 		data, _ := os.ReadFile(codexPath())
 		bridge.Lock()
