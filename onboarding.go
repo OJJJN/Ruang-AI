@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"ruang/compatibility"
 	"runtime"
@@ -102,8 +103,8 @@ func setupAPI(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, e.Error(), 400)
 		return
 	}
-	if disk := storageFree(); disk >= 0 && disk < size+diskReserve {
-		http.Error(w, "Free more space on the model drive and check again.", 409)
+	if err := checkSpace(storageFree(), size+diskReserve); err != nil {
+		http.Error(w, err.Error(), 409)
 		return
 	}
 	// Pass the full selection so already-installed models are
@@ -124,4 +125,14 @@ func readyModel(a State, t string) bool {
 		}
 	}
 	return false
+}
+
+func checkSpace(free, need int64) error {
+	if free < 0 {
+		return errors.New("Could not check available storage. Check the drive and retry.")
+	}
+	if free < need {
+		return fmt.Errorf("Free at least %d more MiB and try again.", (need-free+(1<<20)-1)>>20)
+	}
+	return nil
 }

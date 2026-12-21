@@ -262,6 +262,9 @@ func storageFree() int64 {
 		}
 		dir = filepath.Join(home, ".ollama", "models")
 	}
+	return diskAt(dir)
+}
+func diskAt(dir string) int64 {
 	dir = filepath.Clean(dir)
 	for {
 		if fi, err := os.Stat(dir); err == nil && fi.IsDir() {

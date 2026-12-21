@@ -140,7 +140,7 @@ func toolsAPI(w http.ResponseWriter, r *http.Request) {
 		bridge.Lock()
 		seen := bridge.seen
 		bridge.Unlock()
-		result = obj{"models": installedNames(snapshot()), "exe": exe, "config": codexPath(), "block": block(exe), "codex": fileExists(codexPath()) || binary("codex") != "" || binary("codex.cmd") != "", "configured": strings.Contains(string(data), block(exe)), "verified": seen, "uv": binary("uv") != "", "node": binary("node") != "", "helpers": fileExists(filepath.Join(homeTools(), "node", "node_modules", "@playwright", "mcp", "cli.js")), "hermes": fileExists(python()) && fileExists(filepath.Join(envDir(), "verified"))}
+		result = obj{"bundled": bundleDir() != "", "models": installedNames(snapshot()), "exe": exe, "config": codexPath(), "block": block(exe), "codex": fileExists(codexPath()) || binary("codex") != "" || binary("codex.cmd") != "", "configured": strings.Contains(string(data), block(exe)), "verified": seen, "uv": binary("uv") != "", "node": binary("node") != "", "helpers": fileExists(filepath.Join(homeTools(), "node", "node_modules", "@playwright", "mcp", "cli.js")), "hermes": fileExists(python()) && fileExists(filepath.Join(envDir(), "verified"))}
 	case "/tools/pending", "/tools/claim", "/tools/reply":
 		bridge.Lock()
 		if t := bridge.pending; t != nil {

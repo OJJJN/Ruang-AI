@@ -1,0 +1,9 @@
+/payload/
+/runtime.zip
+/sizes.nsh
+/real-sizes.nsh
+/.serena/
+/RuangAI*.exe
+/RuangAI-Windows-*.zip*
+/SHA256.txt
+__pycache__/

@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const appVersion = "0.4.0-beta.1"
+const appVersion = "0.4.0-beta.2"
 const updateRepo = "OJJJN/Ruang-AI"
 
 var updateAPI = "https://api.github.com/repos/" + updateRepo + "/releases?per_page=10"
@@ -139,60 +139,126 @@ func download(ctx context.Context, url string, limit int64) ([]byte, error) {
 
 // verifyAndExtract checks the ZIP checksum, then the installer checksum
 // inside it, and returns the installer path in a temp folder.
-func verifyAndExtract(zipBytes, shaBytes []byte) (string, error) {
-	want := strings.Fields(string(shaBytes))
-	if len(want) == 0 {
-		return "", errors.New("Update checksum is missing.")
+func verifyAndExtract(data, sha []byte) (string, error) {
+	return extractUpdate(bytes.NewReader(data), int64(len(data)), sha)
+}
+
+const maxPackage int64 = 1024 << 20
+
+func extractUpdate(file io.ReaderAt, size int64, sha []byte) (string, error) {
+	want := strings.Fields(string(sha))
+	h := sha256.New()
+	if _, err := io.Copy(h, io.NewSectionReader(file, 0, size)); err != nil {
+		return "", err
 	}
-	sum := sha256.Sum256(zipBytes)
-	if !strings.EqualFold(hex.EncodeToString(sum[:]), want[0]) {
-		return "", errors.New("Update download did not match its checksum. Nothing was installed.")
+	if len(want) == 0 || !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), want[0]) {
+		return "", errors.New("Update checksum mismatch")
 	}
-	z, e := zip.NewReader(bytes.NewReader(zipBytes), int64(len(zipBytes)))
+	z, e := zip.NewReader(file, size)
 	if e != nil {
-		return "", errors.New("Update package is damaged.")
+		return "", e
 	}
-	files := map[string][]byte{}
+	var setup *zip.File
+	var hashes []string
 	for _, f := range z.File {
-		if strings.Contains(f.Name, "..") || strings.Contains(f.Name, "/") || strings.Contains(f.Name, "\\") {
-			return "", errors.New("Update package contains an unsafe path.")
+		if !filepath.IsLocal(f.Name) || strings.ContainsAny(f.Name, "/\\:") {
+			return "", errors.New("Unsafe path")
 		}
-		r, e := f.Open()
-		if e != nil {
-			return "", e
+		if strings.HasPrefix(f.Name, "RuangAI-Setup-") && strings.HasSuffix(f.Name, ".exe") {
+			if setup != nil || f.UncompressedSize64 > uint64(maxPackage) {
+				return "", errors.New("Invalid installer")
+			}
+			setup = f
 		}
-		b, e := io.ReadAll(io.LimitReader(r, 64<<20))
-		r.Close()
-		if e != nil {
-			return "", e
+		if f.Name == "SHA256.txt" {
+			r, err := f.Open()
+			if err != nil {
+				return "", err
+			}
+			data, err := io.ReadAll(io.LimitReader(r, 4096))
+			r.Close()
+			if err != nil {
+				return "", err
+			}
+			hashes = strings.Fields(string(data))
 		}
-		files[f.Name] = b
 	}
-	var setupName string
-	for name := range files {
-		if strings.HasPrefix(name, "RuangAI-Setup-") && strings.HasSuffix(name, ".exe") {
-			setupName = name
-		}
+	if setup == nil || len(hashes) == 0 {
+		return "", errors.New("Incomplete package")
 	}
-	if setupName == "" || files["SHA256.txt"] == nil {
-		return "", errors.New("Update package is incomplete.")
-	}
-	inner := strings.Fields(string(files["SHA256.txt"]))
-	setupSum := sha256.Sum256(files[setupName])
-	if len(inner) == 0 || !strings.EqualFold(hex.EncodeToString(setupSum[:]), inner[0]) {
-		return "", errors.New("Installer did not match its checksum. Nothing was installed.")
+	if e = checkSpace(diskAt(os.TempDir()), int64(setup.UncompressedSize64)+(128<<20)); e != nil {
+		return "", e
 	}
 	dir, e := os.MkdirTemp("", "ruang-ai-update-")
 	if e != nil {
 		return "", e
 	}
-	path := filepath.Join(dir, setupName)
-	if e = os.WriteFile(path, files[setupName], 0o755); e != nil {
+	path := filepath.Join(dir, setup.Name)
+	good := false
+	defer func() {
+		if !good {
+			os.RemoveAll(dir)
+		}
+	}()
+	src, e := setup.Open()
+	if e != nil {
 		return "", e
 	}
+	defer src.Close()
+	dst, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0755)
+	if e != nil {
+		return "", e
+	}
+	h.Reset()
+	_, e = io.Copy(io.MultiWriter(dst, h), src)
+	closeErr := dst.Close()
+	if e != nil {
+		return "", e
+	}
+	if closeErr != nil {
+		return "", closeErr
+	}
+	if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), hashes[0]) {
+		return "", errors.New("Installer checksum mismatch")
+	}
+	good = true
 	return path, nil
 }
-
+func fetchUpdate(ctx context.Context, url string, sha []byte) (string, error) {
+	req, e := http.NewRequestWithContext(ctx, "GET", url, nil)
+	if e != nil {
+		return "", e
+	}
+	res, e := http.DefaultClient.Do(req)
+	if e != nil {
+		return "", e
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 || res.ContentLength > maxPackage {
+		return "", errors.New("Update download failed")
+	}
+	n := res.ContentLength
+	if n < 0 {
+		n = maxPackage
+	}
+	if e = checkSpace(diskAt(os.TempDir()), n*2+(128<<20)); e != nil {
+		return "", e
+	}
+	f, e := os.CreateTemp("", "ruang-release-*.zip")
+	if e != nil {
+		return "", e
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	n, e = io.Copy(f, io.LimitReader(res.Body, maxPackage+1))
+	if e != nil {
+		return "", e
+	}
+	if n > maxPackage {
+		return "", errors.New("Oversized update")
+	}
+	return extractUpdate(f, n, sha)
+}
 func updateAPIHandler(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/update/check" {
 		info, e := checkUpdate(r.Context())
@@ -218,19 +284,14 @@ func updateAPIHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Ruang AI "+appVersion+" is already the latest version.", 409)
 		return
 	}
-	ctx, c := context.WithTimeout(r.Context(), 5*time.Minute)
+	ctx, c := context.WithTimeout(r.Context(), 20*time.Minute)
 	defer c()
-	zipBytes, e := download(ctx, info.zipURL, 64<<20)
-	if e != nil {
-		http.Error(w, "Update download failed. Nothing was installed.", 502)
-		return
-	}
 	shaBytes, e := download(ctx, info.shaURL, 4096)
 	if e != nil {
 		http.Error(w, "Update checksum download failed. Nothing was installed.", 502)
 		return
 	}
-	installer, e := verifyAndExtract(zipBytes, shaBytes)
+	installer, e := fetchUpdate(ctx, info.zipURL, shaBytes)
 	if e != nil {
 		http.Error(w, e.Error(), 422)
 		return

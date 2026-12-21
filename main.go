@@ -3,13 +3,26 @@ package main
 // Ruang AI entry point.
 
 import (
+	"fmt"
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--unpack-runtime" {
+		exe, e := os.Executable()
+		if e == nil {
+			e = unpackBundle(filepath.Dir(exe))
+		}
+		if e != nil {
+			fmt.Println(e)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--mcp" {
 		serveMCP(os.Stdin, os.Stdout)
 		return

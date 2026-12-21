@@ -197,7 +197,7 @@ func serveMCP(in io.Reader, out io.Writer) {
 			default:
 				v = "2025-06-18"
 			}
-			reply["result"] = obj{"protocolVersion": v, "capabilities": obj{"tools": obj{}}, "serverInfo": obj{"name": "ruang-ai", "version": "0.4.0-beta.1"}}
+			reply["result"] = obj{"protocolVersion": v, "capabilities": obj{"tools": obj{}}, "serverInfo": obj{"name": "ruang-ai", "version": appVersion}}
 		case "ping":
 			reply["result"] = obj{}
 		case "tools/list":

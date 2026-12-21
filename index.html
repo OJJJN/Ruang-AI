@@ -285,7 +285,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <p>Restart the client and call ruang_status. Keep this window visible to review tool requests.</p></details>
 <details><summary>Figma · Read a frame</summary><p>Use a file content read token for this session. You can also paste a frame link in chat with Plugins on.</p><input type=password autocomplete=off id=figToken placeholder="Figma access token"><input id=figLink placeholder="Frame link with node-id"><button id=figRun>Read frame</button></details>
 <details><summary>Search provider</summary><input id=searxUrl placeholder="SearXNG base URL · JSON enabled"><button id=searxRun>Test and use</button><button id=resetSearch>Use default</button></details>
-<details><summary>Hermes and local tools</summary><p id=available4></p><p>Install uv for Hermes, Serena or MarkItDown. Use Node.js and browser helpers for Edge, Notion and Atlassian.</p><div class=bar><button data-install4=uv>Install uv</button><button data-install4=hermes>Install Hermes</button><button data-install4=node>Install Node.js</button><button data-install4=helpers>Browser & OAuth helpers</button></div>
+<details><summary>Hermes and local tools</summary><p id=available4></p><p>Full setup includes Hermes, Python, uv, Node.js, browser tools and 185 skill guides. Helpers start on demand.</p><div id=repairTools class=bar><button data-install4=uv>Install uv</button><button data-install4=hermes>Install Hermes</button><button data-install4=node>Install Node.js</button><button data-install4=helpers>Browser & OAuth helpers</button></div>
 <p>Try /hermes followed by a task, or /hermes web for web research. Use a model with tool support.</p>
 <select id=helper4 aria-label="Local tool"><option>Browser</option><option>MarkItDown</option><option>Serena</option><option>Notion</option><option>Atlassian</option></select>
 <input id=dir4 placeholder="Absolute project folder for Serena"><button id=connect4>Connect tool</button><button id=stop4>Stop helper</button></details><pre id=log4 aria-live=polite></pre></div><p>Connections last for this session. Each service has its own permissions and quotas.</p>
@@ -406,7 +406,7 @@ async function openSetup(){
  line('Free storage',size(d.DiskFree))
  line('Ollama',d.OllamaInstalled?('Use existing installation'+(d.OllamaVersion?' '+d.OllamaVersion:'')+(d.OllamaRunning?' (running)':' (will be started)')):'Install with WinGet')
  hint(demo?'This simulates installation. Nothing will be downloaded.':d.Ollama?'Only the selected models will be downloaded.':'Confirming installs Ollama via WinGet and accepts its package and source agreements. The model total excludes Ollama.')
- if(d.DiskFree>=0&&d.DiskFree<total()+2**31){hint('Free up space first. Setup needs an extra 2 GB.');forward.disabled=true}
+ if(d.DiskFree<0||d.DiskFree<total()+2**31){hint(d.DiskFree<0?'Could not check model storage. Check the drive and try again.':'Free '+Math.ceil((total()+2**31-d.DiskFree)/1048576)+' more MiB on the model drive. Setup reserves 2 GiB.');forward.disabled=true}
  forward.onclick=async()=>{
  forward.disabled=backPC.disabled=skipPC.disabled=true
  try{
@@ -560,6 +560,10 @@ if(agent)while(q.startsWith('/')){
 if(steps.length>(profile==='eco'?1:2))return note("Eco allows one skill. Other profiles allow up to two.")
 if(steps.length&&!q)return note("Add text or a question after the skill name.")
 let skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note("Enter a question after the skill command.")}
+if(match&&!skill&&reference.some(([k])=>k===match[1])){
+ if(scheduled)return note('Save a reviewed local copy before scheduling a bundled skill.')
+ try{const guide=await api4('guide',{Name:match[1]});if(controller)return;skill=guide.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').trim();q=q.slice(match[0].length).trim();if(!q)return note('Add a task after the skill command.')}catch(e){return note(e.message)}
+}
 if(agent&&match&&!skill)return note("Skill not installed. Open Skills to choose one.")
 const agentSearch=agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
 const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
@@ -678,7 +682,7 @@ function drawPack(){
  $('packNote').textContent=count+" skills · Select a skill to use or edit it.";return}
  let linked=packTab==='hermes'
  let list=(linked?reference:Object.entries(pack).map(([n,[d,b]])=>[n,d,b])).filter(([n,d])=>(n+' '+d).toLowerCase().includes(query))
- $('packNote').textContent=list.length+(linked?" Hermes references · "+Object.keys(hermes).length+" adaptations available in Agent Mode. Review and import instructions as slash commands. Dependencies are separate. Ruang AI does not execute Hermes scripts or shell commands.":" local skills · Review instructions before installing. Three research skills ask before searching online.")
+ $('packNote').textContent=list.length+(linked?" Hermes references · "+Object.keys(hermes).length+" adaptations available in Agent Mode. Type / followed by a skill name to use it. Account and platform requirements vary. Ruang AI does not execute Hermes scripts or shell commands.":" local skills · Review instructions before installing. Three research skills ask before searching online.")
  for(const [n,d,b] of list){
  let r=add($('packRows'),'','item'),label=add(r,'','')
  add(label,linked?n:'/'+n,'','b');add(label,d,'','small')
@@ -688,7 +692,7 @@ function drawPack(){
  if(linked){let run=add(label,localeText('Use in Agent Mode',"Use in Agent Mode"),'','button')
  run.onclick=()=>{if(locked())return;tab(false);$('q').value='/agent /'+n+' '+$('q').value.replace(/^\/agent\s+/,'');resizeQ();$('q').focus()}}
 }
-if(linked){let imp=add(label,'Review & import','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
+if(linked){let use=add(label,'Use skill','','button');use.onclick=()=>{tab(false);pickCommand(n)};let imp=add(label,'Review & customize','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
  if(Object.hasOwn(pack,n)){const btn=add(label,"Review local version",'','button');btn.onclick=()=>{$('packTab').click();$('packQuery').value=n;drawPack();$('packRows').querySelector('button').click()}}}
  else{let btn=add(r,skills.has(n)?"View":"Review",'','button');btn.onclick=()=>{$('skillName').value=n;$('description').value=d;$('instruction').value=b;openDetail('editor')}}
  }
@@ -930,7 +934,7 @@ function toggleAgent(value){
 }
 $('agentBtn').onclick=()=>toggleAgent(!agentEnabled)
 function sending(b){$('agentBtn').disabled=b;$('send').dataset.tip=b?"Stop response":"Send message";$('send').setAttribute('aria-label',$('send').dataset.tip);paint('send',b?'stop':'send')}
-function commands(){return [['help',"Open the command guide"],['hermes','Run an optional Hermes task. Add web for online research. Install in Plugins.'],['agent',"Run a task or use /agent /meeting-action-items followed by your notes"],['new',"Start a new chat"],['model',"Choose a model or processing level"],['documents',"Open project documents"],['remember',"Save a note for this project"],['history',"Search chats"],['plugins',"Manage plugins"],['schedule',"Schedule recurring prompts"],['remember-global',"Save a note for all projects"],['theme',"Switch between light and dark"],...[...skills].map(([k,v])=>[k,v[0]])]}
+function commands(){return [['help',"Open the command guide"],['hermes','Run a Hermes task. Add web for online research.'],['agent',"Run a task or use /agent /meeting-action-items followed by your notes"],['new',"Start a new chat"],['model',"Choose a model or processing level"],['documents',"Open project documents"],['remember',"Save a note for this project"],['history',"Search chats"],['plugins',"Manage plugins"],['schedule',"Schedule recurring prompts"],['remember-global',"Save a note for all projects"],['theme',"Switch between light and dark"],...[...skills].map(([k,v])=>[k,v[0]]),...reference.filter(([k])=>!skills.has(k)).map(([k,v])=>[k,'Hermes · '+v])]}
 function command(n){n=({new:'baru',documents:'dokumen',history:'riwayat',plugins:'plugin',schedule:'jadwal',theme:'tema'})[n]||n;if(n==='agent'){if(!controller)toggleAgent(!agentEnabled);return true}let btn={baru:'fresh',model:'modelBtn',dokumen:'knowledgeBtn',riwayat:'manageBtn',plugin:'plug',jadwal:'scheduleBtn',tema:'quickTheme'}[n]
  if(btn){$(btn).click();return true}if(n==='help'){helpList();$('help').showModal();return true}return false}
 function pickCommand(n){if($('help').open)$('help').close();show('suggest',false);$('q').value='';if(!command(n)){$('q').value='/'+n+' ';$('q').focus()}resizeQ()}

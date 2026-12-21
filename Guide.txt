@@ -2,7 +2,8 @@ Ruang AI for Windows 11 x64
 
 Extract the ZIP. Quit an older instance from Settings before installing.
 Run the unsigned RuangAI-Setup executable. The installer adds Ruang AI
-for your Windows account. It does not install Ollama or download models.
+for your Windows account after a disk space check. Python, uv, Node.js,
+Hermes, 185 skill guides and local helpers are included in the installer. It does not install Ollama or download models.
 
 On first launch, leave your usual apps open. Check your PC estimates
 what will fit with those apps running. Choose models, review the sizes
@@ -26,8 +27,8 @@ Claude Code.
 For optional tools, open Plugins. You can connect Codex and restart it
 to load the MCP entry. Call ruang_status to check the connection.
 Keep the window visible for approvals. Add a Figma token to read frames.
-Install uv and Hermes to run /hermes tasks. Review ARCHITECTURE.md
-before installing helpers or sharing data with other clients.
+Use /hermes to run a task. Review ARCHITECTURE.md
+before connecting helpers or sharing data with other clients.
 Turn on Think for models that stream separate thinking events.
 
 Attach documents or photos with the Attach button, drag and drop, or

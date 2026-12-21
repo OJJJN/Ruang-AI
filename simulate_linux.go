@@ -87,8 +87,9 @@ func openUI() {
 	}))
 	fmt.Println(api)
 }
-func freeRAM() int       { return 12000 }
-func storageFree() int64 { return 70 << 30 }
+func freeRAM() int        { return 12000 }
+func diskAt(string) int64 { return storageFree() }
+func storageFree() int64  { return 70 << 30 }
 func systemInfo() deviceInfo {
 	return deviceInfo{CPU: "Simulated CPU", GPU: "Simulated GPU", DiskFree: storageFree(), TotalMiB: 16384, AvailableMiB: freeRAM()}
 }

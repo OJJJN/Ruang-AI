@@ -49,12 +49,21 @@ func openPeer(name, dir string) (*peer, error) {
 	var cmd *exec.Cmd
 	switch name {
 	case "MarkItDown":
-		cmd = command(root, binary("uv"), "tool", "run", "markitdown-mcp==0.0.1a9")
+		if bundleDir() != "" {
+			cmd = command(root, python(), "-I", "-B", "-c", pyStart("helpers")+"from markitdown_mcp.__main__ import main;main()")
+		} else {
+			cmd = command(root, binary("uv"), "tool", "run", "markitdown-mcp==0.0.1a9")
+		}
 	case "Serena":
 		if !filepath.IsAbs(dir) {
 			return nil, errors.New("Enter an absolute project path")
 		}
-		cmd = command(root, binary("uv"), "tool", "run", "--from", "serena-agent==2.1.0", "serena", "start-mcp-server", "--project", dir, "--enable-web-dashboard", "false", "--enable-gui-log-window", "false")
+		args := []string{"start-mcp-server", "--project", dir, "--enable-web-dashboard", "false", "--enable-gui-log-window", "false"}
+		if bundleDir() != "" {
+			cmd = command(root, python(), append([]string{"-I", "-B", "-c", pyStart("helpers") + "from serena.cli import top_level;top_level()"}, args...)...)
+		} else {
+			cmd = command(root, binary("uv"), append([]string{"tool", "run", "--from", "serena-agent==2.1.0", "serena"}, args...)...)
+		}
 	case "Browser":
 		cmd = command(root, binary("node"), filepath.Join(base, "@playwright", "mcp", "cli.js"), "--headless", "--isolated", "--browser", "msedge")
 	case "Notion", "Atlassian":

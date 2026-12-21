@@ -4,16 +4,20 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.1) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.2) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## 0.4.0 beta 1
+## 0.4.0 beta 2
+
+The full installer includes Python, uv, Node.js, Hermes Agent, the 185 indexed guides and the MCP helpers. Setup checks free space before closing the current app and includes room for unpacking. On first launch, choose your models. Ollama is installed on confirmation if needed. The model drive is checked again with 2 GiB reserved.
+
+**Upgrading from beta 1 or earlier?** Download and run the installer directly. The old updater cannot handle packages over 64 MiB. Quit any active helpers first.
 
 - Turn on **Think** to see a collapsible, timed panel when a local model streams thinking events.
 - In **Plugins**, connect Codex, read a Figma frame, configure SearXNG or start a browser, document or code helper. Select **Copy MCP JSON** for another compatible client. Each external request needs approval in Ruang AI.
-- Try the optional Hermes runtime with `/hermes Summarize these notes`. For web research use `/hermes web` followed by your question. Install uv and Hermes in **Plugins → Hermes and local tools** first. Choose a model that handles tool calls.
-- Open **Skills → Hermes → Review & import** to inspect an upstream guide before saving it as a slash command. You can also import a private SKILL.md from disk. Long instructions may exceed your model's context.
+- Try the bundled Hermes runtime with `/hermes Summarize these notes`. For web research use `/hermes web` followed by your question. Choose a model that handles tool calls.
+- Open **Skills → Hermes → Use skill** or type the slash command directly. **Review & customize** saves a personal version. You can also import a private SKILL.md from disk. Long instructions may exceed your model's context.
 
 See [Architecture and permissions](ARCHITECTURE.md) for setup details, memory limits, supported tools and data flows.
 
@@ -76,12 +80,13 @@ The local API supports Anthropic Messages and OpenAI-compatible Chat Completions
 
 The checked-in Windows x64 icon resource comes from `assets/ruang.ico`. To regenerate it, run `go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico assets/ruang.ico -o icon_windows_amd64.syso`.
 
-Use Go 1.24.4 or later. For the installer, put NSIS 3 on your Windows PATH.
+Use Go 1.24.4 or later. For the full installer, use Windows x64 with Python 3.13, uv 0.13.15, Node 24 and NSIS 3 on PATH. Run the packaging script from a clean checkout. It downloads the release dependencies.
 
 ```powershell
 go test ./...
 go vet ./...
 go build -trimpath -ldflags="-s -w -H=windowsgui" -o RuangAI.exe .
+python runtime/bundle.py
 makensis installer.nsi
 ```
 

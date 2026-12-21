@@ -4,6 +4,7 @@ const log4=text=>$('log4').textContent=text
 $('thinkBtn').onclick=()=>{thinkOn=!thinkOn;$('thinkBtn').classList.toggle('active',thinkOn);$('thinkBtn').setAttribute('aria-pressed',String(thinkOn))}
 async function refresh4(){
  cap4=await api4('status')
+ show('repairTools',!cap4.bundled)
  $('bridgeInfo').textContent=['Codex '+(cap4.codex?'detected':'not detected'),cap4.configured?'Entry installed':'No matching entry',cap4.verified?'Bridge contacted this session':'Awaiting ruang_status'].join(' · ')
  $('reg4').textContent=cap4.configured?'Disconnect Codex':'Connect Codex'
  $('available4').textContent=['uv','node','helpers','hermes'].map(k=>k+' · '+(cap4[k]?'Installed':'Missing')).join('   /   ')
@@ -44,7 +45,7 @@ function removeManaged(){
 work4($('stop4'),async()=>{await api4('disconnect');removeManaged();log4('Helper stopped.')})
 work4($('connect4'),async()=>{
  let Service=$('helper4').value,Dir=Service==='Serena'?$('dir4').value.trim():''
- if(!await ask('Start '+Service+' '+Dir+' with your Windows account permissions? This can download packages, access files or open an OAuth login. Another active helper will stop.'))return
+ if(!await ask('Start '+Service+' '+Dir+' with your Windows account permissions? This can access files or open an OAuth login. Another active helper will stop.'))return
  log4('Starting '+Service+'…');removeManaged()
  let {tools}=await api4('managed',{Service,Dir,Confirm:true})
  if(!tools?.length)throw Error('No tools found.')

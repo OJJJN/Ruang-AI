@@ -7,17 +7,31 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-windows-beta-0401
+  group: release-windows-beta-0402
   cancel-in-progress: false
 jobs:
   windows:
     if: github.repository == 'OJJJN/Ruang-AI' && github.ref == 'refs/heads/main'
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Assemble portable runtime and verify 185 guides
+        shell: pwsh
+        run: |
+          python -m pip install uv==0.13.15
+          if ($LASTEXITCODE) { throw 'uv unavailable' }
+          python runtime/bundle.py
+          if ($LASTEXITCODE) { throw 'Portable runtime failed' }
+          Remove-Item payload -Recurse -Force
       - name: Test and compile
         shell: pwsh
         run: |
@@ -30,6 +44,13 @@ jobs:
           if ($LASTEXITCODE) { throw 'Build failed' }
           $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (!(Test-Path $compiler)) { choco install nsis --yes --no-progress }
+          Copy-Item sizes.nsh real-sizes.nsh
+          '!define REQUIRED_MB 2147483646' | Set-Content sizes.nsh -Encoding ascii
+          & $compiler /V2 installer.nsi
+          if ($LASTEXITCODE) { throw 'Storage check build failed' }
+          $p = Start-Process .\RuangAI-Setup-0.4.0-beta.2.exe -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 112 -or (Test-Path "$env:LOCALAPPDATA\Programs\RuangAI\RuangAI.exe")) { throw "Low storage was not blocked cleanly ($($p.ExitCode))" }
+          Copy-Item real-sizes.nsh sizes.nsh -Force
           & $compiler /V2 installer.nsi
           if ($LASTEXITCODE) { throw 'Installer failed' }
       - name: Install, update, check the app and uninstall
@@ -37,7 +58,7 @@ jobs:
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\RuangAI"
           1..2 | ForEach-Object {
-            $p = Start-Process .\RuangAI-Setup-0.4.0-beta.1.exe -ArgumentList '/S' -PassThru -Wait
+            $p = Start-Process .\RuangAI-Setup-0.4.0-beta.2.exe -ArgumentList '/S' -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw 'Setup failed' }
             if ((Get-FileHash "$dir\RuangAI.exe").Hash -ne (Get-FileHash RuangAI.exe).Hash) { throw 'Wrong binary' }
           }
@@ -51,13 +72,22 @@ jobs:
           $ui = Invoke-WebRequest $base
           if (!$ui.Content.Contains('agentBtn')) { throw 'Missing Agent Mode' }
           $ver = Invoke-RestMethod "$base/version"
-          if ($ver.version -ne '0.4.0-beta.1') { throw "Wrong running version: $($ver.version)" }
+          if ($ver.version -ne '0.4.0-beta.2') { throw "Wrong running version: $($ver.version)" }
           $null = Invoke-WebRequest "$base/favicon.ico" -OutFile check.ico
           if ((Get-FileHash check.ico).Hash -ne (Get-FileHash assets/ruang.ico).Hash) { throw 'Wrong icon' }
           $headers = @{'X-Ruang'='1'; Origin=$base}
           if (!$ui.Content.Contains('id=onboard')) { throw 'Missing setup wizard' }
           $tools = Invoke-RestMethod "$base/tools/status" -Method Post -Headers $headers -Body '{}'
           if (!$tools.block.Contains('--mcp')) { throw 'Missing MCP configuration' }
+          if (!$tools.bundled -or !$tools.hermes -or !$tools.node -or !$tools.uv -or !$tools.helpers) { throw 'Runtime unavailable' }
+          & "$dir\runtime\uv.exe" --version
+          if ($LASTEXITCODE) { throw 'uv unavailable' }
+          & "$dir\runtime\node.exe" --version
+          if ($LASTEXITCODE) { throw 'Node unavailable' }
+          & "$dir\runtime\python\python.exe" -I -B -c "import pathlib,sys,site;d=pathlib.Path(sys.executable).parent.parent;site.addsitedir(str(d/'core'));sys.path.insert(0,str(d/'hermes-1.0.8'/'hermes-agent-1.0.8'));from run_agent import AIAgent"
+          if ($LASTEXITCODE) { throw 'Hermes unavailable after relocation' }
+          $guide = Invoke-RestMethod "$base/tools/guide" -Method Post -Headers $headers -Body '{"Name":"meeting-action-items"}'
+          if (!$guide.Contains('meeting-action-items')) { throw 'Guide unavailable' }
           if (!$ui.Content.Contains('thinkBtn')) { throw 'Missing Think control' }
           @'
           import json, subprocess, sys
@@ -72,20 +102,21 @@ jobs:
           Invoke-WebRequest "$base/exit" -Method Post -Headers $headers | Out-Null
           if (!$app.WaitForExit(15000)) { throw 'Exit timed out' }
           $u = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait -PassThru
-          Start-Sleep 3
+          1..60 | ForEach-Object { if (Test-Path "$dir\runtime") { Start-Sleep 2 } }
+          if (Test-Path "$dir\runtime") { throw 'Runtime left behind' }
           if (Test-Path "$dir\RuangAI.exe") { throw 'Uninstall failed' }
       - name: Package
         shell: pwsh
         run: |
-          $setup = 'RuangAI-Setup-0.4.0-beta.1.exe'
-          $zip = 'RuangAI-Windows-0.4.0-beta.1.zip'
+          $setup = 'RuangAI-Setup-0.4.0-beta.2.exe'
+          $zip = 'RuangAI-Windows-0.4.0-beta.2.zip'
           ((Get-FileHash $setup).Hash.ToLower() + '  ' + $setup) | Set-Content SHA256.txt -Encoding ascii
-          Compress-Archive -Path $setup, 'Guide.txt', 'ARCHITECTURE.md', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
+          Compress-Archive -CompressionLevel NoCompression -Path $setup, 'Guide.txt', 'ARCHITECTURE.md', 'SHA256.txt', 'HERMES-LICENSE.txt', 'HERMES.md' -DestinationPath $zip
           ((Get-FileHash $zip).Hash.ToLower() + '  ' + $zip) | Set-Content "$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: windows-beta
-          path: RuangAI-Windows-0.4.0-beta.1.zip*
+          path: RuangAI-Windows-0.4.0-beta.2.zip*
           if-no-files-found: error
   publish:
     needs: windows
@@ -102,8 +133,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=v0.4.0-beta.1
-          file=RuangAI-Windows-0.4.0-beta.1.zip
+          tag=v0.4.0-beta.2
+          file=RuangAI-Windows-0.4.0-beta.2.zip
           tr -d '\r' < "$file.sha256" | sha256sum -c -
           unzip -tq "$file"
-          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.4.0 beta 1 for Windows" --notes "Download the Windows ZIP, verify its SHA256 and extract the unsigned installer. This beta adds optional Hermes Agent, reviewed skill imports, local model thinking panels, Codex MCP setup, read-only Figma frames and on-demand tools. Check your PC before choosing models. Install helpers separately in Plugins. External services require access and may charge for usage. See ARCHITECTURE.md in the ZIP for data flows and limits."
+          gh release create "$tag" "$file" "$file.sha256" --target "$GITHUB_SHA" --prerelease --title "Ruang AI 0.4.0 beta 2 for Windows" --notes "Download and extract the full Windows ZIP. Run the unsigned installer once, then choose models. Setup checks storage and includes private copies of Python, uv, Node.js, Hermes, 185 skill guides, MarkItDown, Serena and browser helpers. Model downloads, optional service logins and skill-specific external apps remain separate. Older updaters have a 64 MiB limit. Upgrade from beta 1 by running this installer directly."

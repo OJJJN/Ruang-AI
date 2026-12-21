@@ -21,6 +21,9 @@ var installScript string
 var runner string
 
 func homeTools() string {
+	if d := bundleDir(); d != "" {
+		return d
+	}
 	d := os.Getenv("LOCALAPPDATA")
 	if d == "" {
 		d, _ = os.UserCacheDir()
@@ -29,12 +32,22 @@ func homeTools() string {
 }
 func envDir() string { return filepath.Join(homeTools(), "hermes-1.0.8") }
 func python() string {
+	if d := bundleDir(); d != "" {
+		return filepath.Join(d, "python", "python.exe")
+	}
 	if runtime.GOOS == "windows" {
 		return filepath.Join(envDir(), "Scripts", "python.exe")
 	}
 	return filepath.Join(envDir(), "bin", "python")
 }
 func binary(name string) string {
+	if d := bundleDir(); d != "" && (name == "uv" || name == "node") {
+		p := filepath.Join(d, name+".exe")
+		if fileExists(p) {
+			return p
+		}
+		return ""
+	}
 	if path, e := exec.LookPath(name); e == nil {
 		return path
 	}
@@ -49,6 +62,9 @@ func binary(name string) string {
 var installing sync.Mutex
 
 func setupTool(ctx context.Context, name string) error {
+	if bundleDir() != "" {
+		return errors.New("Run the full installer to repair built-in tools")
+	}
 	if !installing.TryLock() {
 		return errors.New("Setup already running")
 	}
@@ -122,7 +138,7 @@ func hermesRun(ctx context.Context, in Input, model string, msgs []Msg) (string,
 		limit = 6
 	}
 	data, _ := json.Marshal(obj{"model": model, "limit": limit, "url": api + "/v1", "system": msgs[0].Content, "messages": msgs[1:], "web": in.HermesWeb})
-	cmd := command(ctx, python(), "-I", "-c", runner)
+	cmd := command(ctx, python(), "-I", "-B", "-c", pyStart("core")+runner)
 	cmd.Stdin = bytes.NewReader(data)
 	out, e := cmd.Output()
 	var v struct{ Text string }

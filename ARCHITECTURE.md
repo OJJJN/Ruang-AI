@@ -1,4 +1,4 @@
-# Ruang AI 0.4.0 beta 1
+# Ruang AI 0.4.0 beta 2
 
 The Windows executable serves the UI on `127.0.0.1:17843`. With `--mcp` it runs a separate stdio server for an external client. The desktop process must stay open.
 
@@ -51,6 +51,6 @@ flowchart TD
 
 Chats and imported instructions live in the browser profile. Treat imported instructions and retrieved text as untrusted. Review long instructions against your model context. Import reads the Markdown instructions only. No project scripts or private repositories are included.
 
-The optional tool directory is under %LOCALAPPDATA%/RuangAI/tools. Installing Hermes downloads a checksum-verified source archive and dependencies. Browser and OAuth support installs Node packages. MarkItDown and Serena use uv on demand. Third-party dependencies, OAuth sessions, user configuration, browser data, models and caches can remain after uninstall. Disconnect clients first.
+The Windows setup checks free space in the temporary directory and the user profile. Required space includes compressed and expanded runtime files plus a reserve. A staged runtime replaces the previous managed copy only after extraction succeeds. The app loads Python, uv, Node.js, MarkItDown, Serena and the browser and OAuth helpers from the runtime directory beside the executable. The build checks the Hermes source archive and each guide. Only the selected guide is loaded for a request. Platform-specific apps, additional scripts, third-party accounts and browser installations may still be required. Uninstall removes the managed runtime. Files from earlier manual installs, OAuth caches and models remain.
 
 Search queries, plugin arguments and authorized results can leave your PC. A connected agent may send returned data to its own model provider. Only use a trusted SearXNG instance with JSON support. An external service can require separate login, quotas or payment.
