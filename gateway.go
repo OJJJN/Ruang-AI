@@ -116,6 +116,13 @@ func gateway(w http.ResponseWriter, r *http.Request) {
 		"previous_response_id", "conversation", "store", "truncation"} {
 		delete(data, field)
 	}
+	// Bound local Claude Code generations; upstream requests bypass this block.
+	if r.URL.Path == "/v1/messages" {
+		const localMaxOutput = 8192
+		if n, ok := data["max_tokens"].(float64); ok && n > localMaxOutput {
+			data["max_tokens"] = localMaxOutput
+		}
+	}
 	b, _ := json.Marshal(data)
 	req, _ := http.NewRequestWithContext(r.Context(), "POST", api+r.URL.Path, bytes.NewReader(b))
 	req.Header.Set("Content-Type", "application/json")
