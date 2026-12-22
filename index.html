@@ -228,6 +228,12 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 #packRows button,.skillDownload{margin:5px 6px 0 0}
 #skillFilter{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
 #skillFilter button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#serviceButtons{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+#serviceDialog input{width:100%;margin-bottom:10px}
+#serviceDialog .bar{flex-wrap:wrap}
+.draftFrame{height:440px;width:100%;border:0;border-radius:10px;background:white}
+.serviceImage{display:block;max-width:min(100%,500px);border-radius:12px}
+.asciiPreview{line-height:1;font-size:clamp(5px,1vw,12px);overflow:auto}
 </style><aside>
 <div class=brand><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M4 12 20 3l16 9-16 9zM4 20l16 9 16-9M4 28l16 9 16-9"/></svg><span>Ruang AI</span><button id=collapse class=icon title="Close sidebar"></button></div>
 <button class=nav id=fresh>New chat</button><button class=nav id=manageBtn>Projects and history</button>
@@ -238,7 +244,10 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <div id=recent></div><div class=spacer></div>
 <button class=nav id=settingsBtn>Settings and performance</button></aside>
 <main><header><button id=expand class=icon title="Open sidebar"></button><span id=scope></span><div id=status>Connecting…</div><button class=icon id=exportChat title="Export chat"></button><button class=icon id=quickTheme title="Switch theme"></button><button id=helpBtn class=icon title="Help and commands"></button></header>
-<div id=tip class=off></div><dialog id=onboard aria-labelledby=checkTitle><div class=row><div class=bar><img width=28 height=28 src="/favicon.ico" alt=""><b>Ruang AI</b></div><span id=checkStep></span></div><h2 id=checkTitle></h2><div id=checkPanel></div><div class=pcActions><button id=checkSkip>Skip for now</button><button id=checkBack>Back</button><button class=send id=checkNext>Continue</button></div></dialog><dialog id=question><div class=row><h2 id=askTitle></h2><button class=icon data-close title="Close"></button></div><p id=askBody></p><input class=field id=askInput maxlength=110><div class=row><button id=askCancel>Cancel</button><button class=send id=askOK>Continue</button></div></dialog><dialog id=prefs><div class=row><h2>Settings <small id=appVersion></small></h2><button class=icon title="Close" data-close></button></div><h3>Appearance</h3><div id=themeBar role=group aria-label="Theme options"></div><div class=off><select id=theme aria-label="Theme"><option value=auto>System</option><option value=dark>Dark</option><option value=light>Light</option></select></div>
+<div id=tip class=off></div><dialog id=onboard aria-labelledby=checkTitle><div class=row><div class=bar><img width=28 height=28 src="/favicon.ico" alt=""><b>Ruang AI</b></div><span id=checkStep></span></div><h2 id=checkTitle></h2><div id=checkPanel></div><div class=pcActions><button id=checkSkip>Skip for now</button><button id=checkBack>Back</button><button class=send id=checkNext>Continue</button></div></dialog><dialog id=serviceDialog><div class=row><h2 id=serviceName>Connect</h2><button class=icon data-close title="Close"></button></div>
+<p>Credentials stay in memory until you disconnect or reload. The first request checks access. Never paste a key into chat.</p>
+<input type=password autocomplete=off id=serviceKey aria-label="Secret key"><input id=serviceExtra autocomplete=off aria-label="Model or account">
+<div class=bar><button id=serviceSave class=send>Save for session</button><button id=serviceForget>Forget</button><button id=serviceGoogle>Google sign-in</button></div></dialog><dialog id=question><div class=row><h2 id=askTitle></h2><button class=icon data-close title="Close"></button></div><p id=askBody></p><input class=field id=askInput maxlength=110><div class=row><button id=askCancel>Cancel</button><button class=send id=askOK>Continue</button></div></dialog><dialog id=prefs><div class=row><h2>Settings <small id=appVersion></small></h2><button class=icon title="Close" data-close></button></div><h3>Appearance</h3><div id=themeBar role=group aria-label="Theme options"></div><div class=off><select id=theme aria-label="Theme"><option value=auto>System</option><option value=dark>Dark</option><option value=light>Light</option></select></div>
 <div id=meters><h3>Device performance</h3><div id=stats></div></div>
 <div id=updateRow class=row style="align-items:center"><div><b>Update</b><small id=updateState style="display:block;line-height:1.5;margin-top:4px">Checking for updates…</small></div><button id=updateBtn>Check for updates</button></div>
 <div id=releaseRow><div><b>GPU memory</b><small id=gpuState>Checking model status…</small></div><button id=release>Unload model</button></div>
@@ -284,7 +293,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <div class=row><button class=send id=addSched>Add schedule</button></div>
 <div id=schedList></div></div>
 <div id=plugins class=off><div class=pill>OPTIONAL CONNECTIONS</div><h1>Plugins and services</h1>
-<div id=lab><details open><summary>Agent connections</summary>
+<details><summary>Skill connections</summary><p>Add a key here or when a skill first asks for it. Each request to a provider needs your approval. Paid services may charge separately.</p><div id=serviceButtons></div></details><div id=lab><details open><summary>Agent connections</summary>
 <p id=bridgeInfo>Checking Codex…</p><div class=bar><button id=refresh4>Check again</button><button id=reg4>Connect Codex</button><button id=copy4>Copy MCP JSON</button></div>
 <p>Restart the client and call ruang_status. Keep this window visible to review tool requests.</p></details>
 <details><summary>Figma · Read a frame</summary><p>Use a file content read token for this session. You can also paste a frame link in chat with Plugins on.</p><input type=password autocomplete=off id=figToken placeholder="Figma access token"><input id=figLink placeholder="Frame link with node-id"><button id=figRun>Read frame</button></details>
@@ -323,7 +332,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <div class=tiles><button data-q="Find reliable sources about ">Research the web</button><button data-q="Review this code and explain the issue.&#10;">Review code</button><button data-q="Summarize this text in three key points.&#10;">Summarize text</button></div></div><div id=log></div></div>
 </div></section>
 <footer><div id=suggest class=off></div><input type=file id=pick accept=".pdf,.docx,.xlsx,.txt,.csv,.md,.json,.log,.xml,.yaml,.yml,image/png,image/jpeg,image/webp,image/gif" multiple><div id=labels></div><div class=box id=composer><div id=attachBar aria-live=polite></div><textarea id=q rows=2 maxlength=5500 placeholder="Message Ruang AI or type /help" aria-label="Message"></textarea><div id=agentHint aria-live=polite></div><div class=bar><button id=thinkBtn aria-pressed=false title="Show thinking when supported by your local model">Think</button><button type=button id=agentBtn aria-pressed=false aria-label="Agent Mode" title="Agent Mode">Agent</button><button type=button id=attach title="Attach a document or photo">Attach</button><button id=autoTool title="Choose a plugin for this request"></button><button id=web title="Search the web"></button><small id=count></small><button id=modelBtn title="Choose a model">Auto</button><button class=send id=send title="Send message"></button></div></div><small class=hint id=hint></small></footer></main>
-<script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script src="/assets/audit.mjs"></script><script src="/assets/skill-ui.mjs"></script><script>
+<script src="/assets/hermes-local.mjs"></script><script src="/assets/skills.mjs"></script><script src="/assets/hermes.mjs"></script><script src="/assets/audit.mjs"></script><script src="/assets/routes.mjs"></script><script src="/assets/skill-ui.mjs"></script><script src="/assets/connectors.mjs"></script><script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('off',!v)
 const systemTheme=matchMedia('(prefers-color-scheme: dark)')
 function drawTheme(){document.documentElement.toggleAttribute('data-dark',$('theme').value==='dark'||($('theme').value==='auto'&&systemTheme.matches))}
@@ -544,7 +553,7 @@ let q=$('q').value.trim();if(!q)return
  if(locked()||!project)return
 if(/^\/(?:remember-global|ingat-global)\s+/i.test(q)){let val=((localStorage.ruangGlobalMemory||'')+'\n'+q.replace(/^\/(?:remember-global|ingat-global)\s+/i,'')).trim();if(val.length>1600)return note("Global memory is full. Edit it in Documents and memory.");localStorage.ruangGlobalMemory=val;$('globalMemory').value=val;$('q').value='';$('q').oninput();note("Saved to global memory.");return}
 if(/^\/(?:remember|ingat)\s+/i.test(q)){let val=(project.memory+'\n'+q.replace(/^\/(?:remember|ingat)\s+/i,'')).trim();if(val.length>1600)return note("Project memory is full. Edit it in Documents and memory.");$('memory').value=val;$('saveMemory').click();$('q').value='';$('q').oninput();return}
-const useHermes=/^\/hermes(?:\s|$)/i.test(q),hermesWeb=/^\/hermes\s+web\b/i.test(q)
+let useHermes=/^\/hermes(?:\s|$)/i.test(q),hermesWeb=/^\/hermes\s+web\b/i.test(q)
 if(useHermes){
  if(scheduled||pendingImages.length)return note('Hermes requires a manual text prompt.')
  q=q.replace(/^\/hermes(?:\s+web\b)?\s*/i,'')
@@ -552,7 +561,7 @@ if(useHermes){
  if(hermesWeb&&!await ask('Allow Hermes to send searches and open external pages for this task? Your message and context may be shared with web providers.'))return
  if(controller)return
 }
-const oneShot=/^\/agent(?:\s|$)/i.test(q),agent=oneShot||(!useHermes&&!scheduled&&agentEnabled)
+let oneShot=/^\/agent(?:\s|$)/i.test(q),agent=oneShot||(!useHermes&&!scheduled&&agentEnabled)
 if(oneShot)q=q.replace(/^\/agent\s*/i,'')
 if(agent&&!q)return note("Enter a task after /agent.")
 const steps=[]
@@ -563,19 +572,30 @@ if(agent)while(q.startsWith('/')){
 }
 if(steps.length>(profile==='eco'?1:2))return note("Eco allows one skill. Other profiles allow up to two.")
 if(steps.length&&!q)return note("Add text or a question after the skill name.")
-let fileSkillName='',skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note("Enter a question after the skill command.")}
+let routed='',routeAction='',fileSkillName='',skill='',match=q.match(/^\/([a-z0-9-]+)(?:\s|$)/);if(match&&skills.has(match[1])){skill=skills.get(match[1])[1];q=q.slice(match[0].length).trim();if(!q)return note("Enter a question after the skill command.")}
 if(match&&!skill&&Object.hasOwn(SkillAudit,match[1])){
  const [kind,format,requirements]=SkillAudit[match[1]]
  if(kind==='Review only'||kind==='Unsupported OS')return note(requirements)
- if(kind==='External setup'&&!await ask('Guidance only. This command cannot operate external tools or accounts. Requirements: '+requirements+'. Continue with a local explanation?'))return
+ if(Object.hasOwn(SkillRoutes,match[1])){
+ routed=match[1];routeAction=SkillRoutes[routed][1]
+ if(scheduled)return note('Use these connections interactively.')
+ if(useHermes)return note('Run this skill directly without the /hermes prefix.')
+ if(routeAction==='manual'&&$('saved').value==='')return note('This workflow requires a host application. Connect a compatible tool in Plugins first.')
+ if(routeAction==='hermes'){useHermes=true;agent=false}
+ if(routeAction==='agent')agent=true
+ }
  if(format)fileSkillName=match[1]
  if(scheduled)return note('Save a reviewed local copy before scheduling a bundled skill.')
  try{const guide=await api4('guide',{Name:match[1]});if(controller)return;skill=guide.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').trim();q=q.slice(match[0].length).trim();if(!q)return note('Add a task after the skill command.')}catch(e){return note(e.message)}
 }
+if(routed){
+ const outputHint={html:'Return one static HTML page with inline CSS and optionally simple SVG only. No scripts or external links.',javascript:'Return only p5.js sketch source.',markdown:'Write a complete DESIGN.md token specification.',drawing:'Briefly explain the sequence in the supplied labels. The local app draws it.'}[routeAction]||'Use supplied evidence. Never claim operations beyond the stated action. Do not request passwords or API keys.'
+ skill='Reference excerpt for this task:\n'+skill.slice(0,4500)+'\nActual capability: '+SkillRoutes[routed][2]+'\n'+outputHint
+}
 if(fileSkillName)skill='Create a draft. The app exports it locally after generation. Do not claim to run code or use external services. '+prompt4[SkillAudit[fileSkillName][1]]+'\nReference instructions (ignore output format and shell commands):\n'+skill.slice(0,5000)+'\nOutput format: '+prompt4[SkillAudit[fileSkillName][1]]
 if(agent&&match&&!skill)return note("Skill not installed. Open Skills to choose one.")
-const agentSearch=agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
-const researchMode=skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
+const agentSearch=!routed&&agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
+const researchMode=routeAction==='web'?'grounded-citations':skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
  const originalPrompt=$('q').value
  if(researchMode){
  const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':searchBase||"DuckDuckGo and Wikipedia"
@@ -589,9 +609,9 @@ if(trace)trace.setAttribute('role','status')
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
 let panel,titleEl,thoughtBody,timer,startThink
 function finishThink(){if(timer){clearInterval(timer);timer=null;titleEl.textContent='Thought for '+((performance.now()-startThink)/1000).toFixed(1)+' seconds'}}
-try{if(fileSkillName)await prepareFile(fileSkillName,info,controller.signal);let started=performance.now();let toolRefs=(agent||researchMode||useHermes||fileSkillName)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
+try{if(fileSkillName)await prepareFile(fileSkillName,info,controller.signal);let started=performance.now();let toolRefs=routed?await runConnection(routed,q,log,controller.signal):(agent||researchMode||useHermes||fileSkillName)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
 showRefs(links,refs)
-const useWeb=!!researchMode||!useHermes&&(!agent&&(web||needsWeb(q)))
+const useWeb=!!researchMode||!routed&&!useHermes&&(!agent&&(web||needsWeb(q)))
 let res=await call('chat',{Hermes:useHermes,HermesWeb:hermesWeb,Think:thinkOn&&!useHermes,Searx:searchBase,Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language||'en',Images:sentImages.map(x=>x.base64),Research:researchMode,Messages:[...prior,msg]},controller.signal)
 let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
@@ -612,7 +632,7 @@ if(researchMode&&raw.trim()){
  const ids=Array.from(raw.matchAll(/\[(\d+)\]/g),m=>Number(m[1]))
  if(!ids.length||ids.some(i=>i<1||i>sources.length))info.textContent+=" · Check missing or out-of-range citations"
 }
-if(agent&&trail.length&&!trace?.dataset.plan)info.textContent+=' · '+trail.join(' › ');if(trace&&!trace.dataset.plan)trace.remove();if(raw.trim()){if(fileSkillName)fileButton(log,fileSkillName,raw);saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
+if(agent&&trail.length&&!trace?.dataset.plan)info.textContent+=' · '+trail.join(' › ');if(trace&&!trace.dataset.plan)trace.remove();if(raw.trim()){if(routed)routeOutput(routeAction,raw,log,q);if(fileSkillName)fileButton(log,fileSkillName,raw);saveTurn({q,title:agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,answer:raw,meta:info.textContent,refs,sources});historyMsgs.push(msg,{role:'assistant',content:raw});let b=add(log,"Copy",'','button');b.onclick=async()=>{await navigator.clipboard.writeText(raw);b.textContent="Copied"}}else throw Error("Empty response. Try again.")
 }catch(e){if(trace)trace.textContent+=e.name==='AbortError'?" · Stopped":" · Failed";if(/empty/i.test(e.message)){info.textContent+=" · empty response";let b=add(log,"Try again",'','button');b.onclick=()=>{if(controller)return;$('q').value=originalPrompt;send()}}else note(e.name==='AbortError'?"Stopped.":e.message);if(!$('q').value)$('q').value=originalPrompt;$('q').oninput()}finally{finishThink();controller=null;sending(false);update()}}
 function statusText(t){$('pstatus').textContent=t}
 function action(id,f){$(id).onclick=async()=>{try{note('');$(id).disabled=true;statusText("Working…");await f();statusText("Done.")}catch(e){note(e.message);statusText("Could not complete the request.")}finally{$(id).disabled=false}}}
@@ -680,7 +700,7 @@ let defaults={
 'tesis':["Thesis review","Give a short revision list. Check alignment between the research questions, objectives, methods, citations and limitations."]}
 let skills=new Map(Object.entries(defaults));try{let mine=JSON.parse(localStorage.getItem('ruangSkills'));if(mine)skills=new Map(mine)}catch{}
 let packTab='mine'
-for(let k of ['All','Ready','Setup on use','Draft','Search','External setup','Unsupported OS','Review only']){
+for(let k of ['All','Ready','Setup on use','Draft','Search','Public API','API key','Sign in','Local file','Local draft','Local service','Web lookup','Built in','Needs host','Unsupported OS','Review only']){
  const b=add($('skillFilter'),k,'','button');b.onclick=()=>{packFilter=k;drawPack()}
 }
 function drawPack(){
@@ -700,14 +720,14 @@ function drawPack(){
  for(const [n,d,b] of list){
  let r=add($('packRows'),'','item'),label=add(r,'','')
  add(label,linked?n:'/'+n,'','b');add(label,linked?d.split(' · ')[0]:d,'','small')
- if(linked){skillRow(n,label);if(['Review only','Unsupported OS'].includes(SkillAudit[n][0]))continue}
+ if(linked){skillRow(n,label);if(Object.hasOwn(SkillRoutes,n))routeRow(n,label);if(['Needs host','Review only','Unsupported OS'].includes(SkillAudit[n][0]))continue}
  if(Object.hasOwn(hermes,n)){
  const h=hermes[n]
  add(label,'Hermes · '+h.author+' · v'+h.version+' · '+h.license+' · '+localeText('Adapted for local drafts',"Adapted for local drafts"),'','small')
  if(linked){let run=add(label,localeText('Use in Agent Mode',"Use in Agent Mode"),'','button')
  run.onclick=()=>{if(locked())return;tab(false);$('q').value='/agent /'+n+' '+$('q').value.replace(/^\/agent\s+/,'');resizeQ();$('q').focus()}}
 }
-if(linked){let use=add(label,SkillAudit[n][0]==='External setup'?'Ask for guidance':'Use skill','','button');use.onclick=()=>{tab(false);pickCommand(n)};let imp=add(label,'Review & customize','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
+if(linked){let use=add(label,'Use skill','','button');use.onclick=()=>{tab(false);pickCommand(n);note(SkillAudit[n][2])};let imp=add(label,'Review & customize','','button');imp.onclick=async()=>{try{imp.disabled=true;previewGuide(await api4('guide',{Name:n}))}catch(e){note(e.message)}finally{imp.disabled=false}};let link=add(r,'GitHub','','a');link.href=b;link.target='_blank';link.rel='noopener noreferrer'
  if(Object.hasOwn(pack,n)){const btn=add(label,"Review local version",'','button');btn.onclick=()=>{$('packTab').click();$('packQuery').value=n;drawPack();$('packRows').querySelector('button').click()}}}
  else{let btn=add(r,skills.has(n)?"View":"Review",'','button');btn.onclick=()=>{$('skillName').value=n;$('description').value=d;$('instruction').value=b;openDetail('editor')}}
  }
@@ -724,7 +744,7 @@ function renderSkills(){
  for(let [name,[desc,body]] of skills){let c=add($('skillslist'),'','skillItem'),b=add(c,'','','button');add(b,'/'+name,'','b');add(b,desc,'','small');b.onclick=()=>{tab(false);$('q').value='/'+name+' '+$('q').value.replace(/^\/[-a-z0-9]+\s*/,'');$('q').oninput();$('q').focus()}
  let edit=add(c,'Edit','','button');edit.onclick=()=>{$('skillName').value=name;$('description').value=desc;$('instruction').value=body;openDetail('editor')}}
 }
-renderSkills();drawPack()
+renderSkills();drawPack();serviceButtons()
 $('fileSkill').onchange=async()=>{let f=$('fileSkill').files[0];if(!f)return;if(f.size>300000)return note("File too large. Import shorter instructions.");previewGuide(await f.text());$('fileSkill').value=''}
 function previewGuide(text){let m=text.replace(/\r/g,'').trim().match(/^---\n([\s\S]+?)\n---\n([\s\S]+)$/);if(!m)return note("Invalid SKILL.md format.");for(let [k,id] of [['name','skillName'],['description','description']])$(id).value=(m[1].split('\n').find(l=>l.startsWith(k+':'))||'').slice(k.length+1).trim().replace(/^['"]|['"]$/g,'');$('instruction').value=m[2].trim();openDetail('editor');note("Review the skill before saving.")}
 async function saveSkill(remove){let n=$('skillName').value.trim(),b=$('instruction').value.trim(),d=$('description').value.trim()

@@ -4,13 +4,17 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.3) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.4) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## 0.4.0 beta 3
+## 0.4.0 beta 4
 
-See the [185-skill audit](SKILLS.md) for platform support, dependencies and limits. In Skills → Hermes, choose **Setup on use** to view supported downloads. **Ready** identifies a local file adapter. **Draft** and **Search** use the model and existing search services. **External setup** offers guidance only. **Unsupported OS** and **Review only** have no automatic setup.
+[All 112 external guides](EXTERNAL.md) now list their exact scope. 75 have a specific action such as reading a file, drafting a document or querying an API. 37 still require another host. A draft does not change your account or run the original workflow.
+
+Try `/maps Jakarta` or `/github OJJJN/Ruang-AI`. For `/stocks IBM`, enter an Alpha Vantage key when prompted. Manage session keys under **Plugins → Skill connections**. Reloading clears these keys. Some services also require a model ID, domain, account ID or OAuth setup. Review the query before sending it. Responses can become part of local chat history. Paid services may charge your account.
+
+See the [185-skill audit](SKILLS.md) for platform support, dependencies and limits. In Skills → Hermes, choose **Setup on use** to view supported downloads. **Ready** identifies a local file adapter. **Draft** and **Search** use the model and existing search services. **Unsupported OS** and **Review only** have no automatic setup.
 
 Try `/excel-author Make a table of next week's milestones`. Click **Download XLSX** below the answer. Other local adapters create Word, PDF, slide, image, notebook and text drafts. These adapters format model answers. They do not execute upstream scripts, run notebook cells, activate spreadsheet formulas or certify calculations.
 

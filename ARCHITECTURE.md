@@ -1,4 +1,4 @@
-# Ruang AI 0.4.0 beta 3
+# Ruang AI 0.4.0 beta 4
 
 The Windows executable serves the UI on `127.0.0.1:17843`. With `--mcp` it runs a separate stdio server for an external client. The desktop process must stay open.
 

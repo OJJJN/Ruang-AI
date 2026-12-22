@@ -1,33 +1,33 @@
 window.SkillAudit={
  "agent-merge-conflict-arbiter": [
-  "External setup",
+  "Local file",
   "",
-  "Git checkout, merge state and agent handoff"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "antigravity-cli": [
-  "External setup",
+  "Needs host",
   "",
   "Antigravity CLI (agy), account"
  ],
  "blackbox": [
-  "External setup",
+  "Needs host",
   "",
   "Blackbox CLI, account"
  ],
  "dynamic-workflow": [
-  "External setup",
+  "Built in",
   "",
-  "Hermes orchestration and subagent tools"
+  "Run the built-in sequential planner and review. No parallel workers."
  ],
  "grok": [
-  "External setup",
+  "API key",
   "",
-  "Grok CLI, xAI login"
+  "xAI API second opinion on your prompt only. No CLI, local files or terminal access."
  ],
  "opencode": [
-  "External setup",
+  "API key",
   "",
-  "OpenCode CLI and model provider"
+  "OpenRouter API second opinion on your prompt only. No CLI, local files or terminal access."
  ],
  "openhands": [
   "Unsupported OS",
@@ -35,19 +35,19 @@ window.SkillAudit={
   "linux / macos \u00b7 OpenHands CLI, provider and sandbox"
  ],
  "evm": [
-  "External setup",
+  "Public API",
   "",
-  "RPC service, wallet address \u00b7 terminal"
+  "Read Ethereum mainnet balance in hex wei. Enter a public address only."
  ],
  "hyperliquid": [
-  "External setup",
+  "Public API",
   "",
-  "Hyperliquid API"
+  "Read a mid price. Enter a symbol such as ETH."
  ],
  "solana": [
-  "External setup",
+  "Public API",
   "",
-  "Solana RPC and price data"
+  "Read mainnet SOL balance in lamports. Enter a public address only."
  ],
  "one-three-one-rule": [
   "Draft",
@@ -60,14 +60,14 @@ window.SkillAudit={
   "linux / macos \u00b7 Media services, video encoder \u00b7 ffmpeg \u00b7 ffprobe \u00b7 python3"
  ],
  "anatomy": [
-  "External setup",
+  "Local draft",
   "",
-  "Playwright and Chromium for rendering"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "archify": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML preview and validation tools"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "ascii-art": [
   "Export",
@@ -75,39 +75,39 @@ window.SkillAudit={
   "pyfiglet for text banners. Image conversion is separate"
  ],
  "auteur": [
-  "External setup",
+  "Local draft",
   "",
-  "Playwright and Chromium"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "baoyu-article-illustrator": [
-  "External setup",
+  "API key",
   "",
-  "Image generation provider"
+  "Generate one PNG with the OpenAI Image API. Credits required."
  ],
  "baoyu-comic": [
-  "External setup",
+  "API key",
   "",
-  "Image generation provider"
+  "Generate one PNG with the OpenAI Image API. Credits required."
  ],
  "brag-slim": [
-  "External setup",
+  "Needs host",
   "",
   "Video rendering tools"
  ],
  "brag": [
-  "External setup",
+  "Needs host",
   "",
   "Hyperframes, FFmpeg, GitHub access for private projects"
  ],
  "comfyui": [
-  "External setup",
+  "Local service",
   "",
-  "ComfyUI server, checkpoints and compute \u00b7 commands = python"
+  "Check the local ComfyUI queue and runtime. Requires an existing loopback server on port 8188."
  ],
  "concept-diagrams": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML and SVG viewer"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "creative-ideation": [
   "Draft",
@@ -115,12 +115,12 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "design-md": [
-  "External setup",
+  "Local draft",
   "",
-  "Node and @google/design.md CLI"
+  "Save a DESIGN.md draft locally. No CLI validation."
  ],
  "draw-your-font": [
-  "External setup",
+  "Needs host",
   "",
   "Node and draw-your-font \u00b7 node \u00b7 npx"
  ],
@@ -130,9 +130,9 @@ window.SkillAudit={
   "linux / macos \u00b7 Scheduler, memory and search"
  ],
  "excalidraw": [
-  "External setup",
+  "Local draft",
   "",
-  "Excalidraw viewer, cryptography for sharing"
+  "Build a local Excalidraw flow from one label per line."
  ],
  "heartmula": [
   "Unsupported OS",
@@ -140,22 +140,22 @@ window.SkillAudit={
   "linux / macos \u00b7 HeartMuLa weights and GPU"
  ],
  "hyperframes": [
-  "External setup",
+  "Needs host",
   "",
   "Hyperframes CLI and video encoder \u00b7 commands = node, ffmpeg, npx \u00b7 terminal"
  ],
  "impeccable": [
-  "External setup",
+  "Local draft",
   "",
-  "Impeccable CLI for validation"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "ip-as-logo": [
-  "External setup",
+  "API key",
   "",
-  "Image generation provider"
+  "Generate one PNG with the OpenAI Image API. Credits required."
  ],
  "kanban-video-orchestrator": [
-  "External setup",
+  "Needs host",
   "",
   "Kanban, delegated agents and media tools"
  ],
@@ -165,9 +165,9 @@ window.SkillAudit={
   "Pillow. Local text card only, no online templates"
  ],
  "mono-color": [
-  "External setup",
+  "API key",
   "",
-  "Image generation provider"
+  "Generate one PNG with the OpenAI Image API. Credits required."
  ],
  "pixel-art": [
   "Export",
@@ -175,9 +175,9 @@ window.SkillAudit={
   "Pillow. Local palette grid only"
  ],
  "pretext": [
-  "External setup",
+  "Local draft",
   "",
-  "Browser and Pretext JS"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "simple-english": [
   "Draft",
@@ -185,9 +185,9 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "sketch": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML viewer, GSD for scaffolding"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "social-media-content-calendar": [
   "Draft",
@@ -200,12 +200,12 @@ window.SkillAudit={
   "linux / macos \u00b7 Node and local web server"
  ],
  "tldraw-offline": [
-  "External setup",
+  "Needs host",
   "",
   "tldraw application and browser automation"
  ],
  "unreal-mcp": [
-  "External setup",
+  "Needs host",
   "",
   "Unreal Editor and MCP plugin \u00b7 Unreal Editor 5.8+ with the Unreal MCP plugin enabled and its server running"
  ],
@@ -215,14 +215,14 @@ window.SkillAudit={
   "Jupyter kernel and hamelnb for execution. Local export is an unexecuted notebook"
  ],
  "actual-setup": [
-  "External setup",
+  "Needs host",
   "",
   "Actual Computer account"
  ],
  "docker-management": [
-  "External setup",
+  "Local service",
   "",
-  "Docker Engine and CLI \u00b7 terminal"
+  "List running containers using your local Docker CLI. No container changes."
  ],
  "hermes-s6-container-supervision": [
   "Unsupported OS",
@@ -230,12 +230,12 @@ window.SkillAudit={
   "linux \u00b7 s6-overlay and container runtime"
  ],
  "inference-sh-cli": [
-  "External setup",
+  "Needs host",
   "",
   "inference.sh CLI and account"
  ],
  "pinggy-tunnel": [
-  "External setup",
+  "Needs host",
   "",
   "SSH and Pinggy service"
  ],
@@ -255,9 +255,9 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "agentmail": [
-  "External setup",
+  "API key",
   "",
-  "AgentMail account \u00b7 commands = agentmail \u00b7 name = AGENTMAIL_API_KEY \u00b7 prompt = AgentMail API key (starts with am_) \u00b7 help = Create one at https://console.agentmail.to \u2014 or run the CLI self-signup flow in references/signup.md to obtain a key without one. \u00b7 required_for = authenticating the agentmail CLI; not needed before self-signup \u00b7 optional = True"
+  "List AgentMail inboxes. Ask a question about your inbox list."
  ],
  "3-statement-model": [
   "Export",
@@ -290,9 +290,9 @@ window.SkillAudit={
   "openpyxl for table exports. No automatic formula execution"
  ],
  "polymarket": [
-  "External setup",
+  "Public API",
   "",
-  "Polymarket API"
+  "Find public market listings by keyword. Read only."
  ],
  "pptx-author": [
   "Export",
@@ -300,9 +300,9 @@ window.SkillAudit={
   "python-pptx for slide drafts"
  ],
  "stocks": [
-  "External setup",
+  "API key",
   "",
-  "Yahoo Finance or Alpha Vantage"
+  "Read a quote using Alpha Vantage. Enter a ticker."
  ],
  "minecraft-modpack-server": [
   "Unsupported OS",
@@ -310,24 +310,24 @@ window.SkillAudit={
   "linux / macos \u00b7 Java and game server files"
  ],
  "pokemon-player": [
-  "External setup",
+  "Needs host",
   "",
   "Emulator, game files and Python"
  ],
  "fitness-nutrition": [
-  "External setup",
+  "Public API",
   "",
-  "wger or USDA data service \u00b7 name = USDA_API_KEY \u00b7 prompt = USDA FoodData Central API key (free) \u00b7 help = Get one free at https://fdc.nal.usda.gov/api-key-signup/ \u2014 or skip to use DEMO_KEY with lower rate limits \u00b7 required_for = higher rate limits on food/nutrition lookups (DEMO_KEY works without signup) \u00b7 optional = True"
+  "Search USDA foods by name. Uses the demo quota or your USDA key."
  ],
  "neuroskill-bci": [
-  "External setup",
+  "Needs host",
   "",
   "NeuroSkill service and BCI device"
  ],
  "fastmcp": [
-  "External setup",
+  "Built in",
   "",
-  "fastmcp and httpx \u00b7 commands = python"
+  "Discover tools and schemas for the active MCP connection. No server creation."
  ],
  "mcp-oauth-remote-gateway": [
   "Unsupported OS",
@@ -335,27 +335,27 @@ window.SkillAudit={
   "linux / macos \u00b7 OAuth client and MCP gateway"
  ],
  "mcporter": [
-  "External setup",
+  "Built in",
   "",
-  "Node and mcporter \u00b7 commands = npx"
+  "Discover tools and schemas for the active MCP connection. No server creation."
  ],
  "gif-search": [
-  "External setup",
+  "API key",
   "",
-  "Tenor account \u00b7 env_vars = TENOR_API_KEY \u00b7 commands = curl, jq"
+  "Search GIFs with an GIPHY API key."
  ],
  "songsee": [
-  "External setup",
+  "Needs host",
   "",
   "Audio input \u00b7 commands = songsee"
  ],
  "accelerate": [
-  "External setup",
+  "Needs host",
   "",
   "accelerate \u00b7 torch \u00b7 transformers"
  ],
  "chroma": [
-  "External setup",
+  "Needs host",
   "",
   "chromadb \u00b7 sentence-transformers"
  ],
@@ -375,7 +375,7 @@ window.SkillAudit={
   "linux / macos \u00b7 flash-attn \u00b7 torch \u00b7 transformers"
  ],
  "llama-cpp": [
-  "External setup",
+  "Needs host",
   "",
   "llama-cpp-python>=0.2.0"
  ],
@@ -385,17 +385,17 @@ window.SkillAudit={
   "linux / macos \u00b7 vllm \u00b7 torch \u00b7 transformers"
  ],
  "lambda-labs": [
-  "External setup",
+  "Needs host",
   "",
   "GPU cloud account \u00b7 lambda-cloud-client>=1.0.0"
  ],
  "modal": [
-  "External setup",
+  "Local service",
   "",
-  "Modal account \u00b7 modal>=1.0"
+  "List deployed apps using the locally authenticated Modal CLI."
  ],
  "segment-anything-model": [
-  "External setup",
+  "Needs host",
   "",
   "segment-anything \u00b7 transformers>=4.30.0 \u00b7 torch>=1.7.0"
  ],
@@ -410,7 +410,7 @@ window.SkillAudit={
   "linux / macos \u00b7 obliteratus \u00b7 torch \u00b7 transformers \u00b7 bitsandbytes \u00b7 accelerate \u00b7 safetensors"
  ],
  "peft": [
-  "External setup",
+  "Needs host",
   "",
   "peft>=0.13.0 \u00b7 transformers>=4.45.0 \u00b7 torch>=2.0.0 \u00b7 bitsandbytes>=0.43.0"
  ],
@@ -420,22 +420,22 @@ window.SkillAudit={
   "linux / macos \u00b7 torch>=2.0 \u00b7 transformers"
  ],
  "pytorch-lightning": [
-  "External setup",
+  "Needs host",
   "",
   "lightning \u00b7 torch \u00b7 transformers"
  ],
  "dspy": [
-  "External setup",
+  "Needs host",
   "",
   "dspy \u00b7 openai \u00b7 anthropic"
  ],
  "saelens": [
-  "External setup",
+  "Needs host",
   "",
   "sae-lens>=6.0.0 \u00b7 transformer-lens>=2.0.0 \u00b7 torch>=2.0.0"
  ],
  "simpo": [
-  "External setup",
+  "Needs host",
   "",
   "torch \u00b7 transformers \u00b7 datasets \u00b7 trl \u00b7 accelerate"
  ],
@@ -475,14 +475,14 @@ window.SkillAudit={
   "linux / macos \u00b7 Stripe CLI and account"
  ],
  "box": [
-  "External setup",
+  "API key",
   "",
-  "Box account \u00b7 commands = box"
+  "List folder contents. Use 0 for the root folder."
  ],
  "canvas": [
-  "External setup",
+  "API key",
   "",
-  "Canvas account \u00b7 env_vars = CANVAS_API_TOKEN, CANVAS_BASE_URL"
+  "List active courses at your school. Ask a question about the list."
  ],
  "decision-questionnaire": [
   "Draft",
@@ -490,9 +490,9 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "google-workspace": [
-  "External setup",
+  "Sign in",
   "",
-  "gws CLI or Google SDK and OAuth \u00b7 path = google_token.json \u00b7 description = Google OAuth2 token (created by setup script) \u00b7 path = google_client_secret.json \u00b7 description = Google OAuth2 client credentials (downloaded from Google Cloud Console)"
+  "Read up to five Gmail inbox snippets by query. Google desktop OAuth setup or access token required."
  ],
  "here-now": [
   "Unsupported OS",
@@ -500,9 +500,9 @@ window.SkillAudit={
   "macos / linux \u00b7 here.now account \u00b7 commands = curl, file, jq \u00b7 terminal"
  ],
  "live-dashboard": [
-  "External setup",
+  "Local draft",
   "",
-  "Data source and dashboard host"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "memento-flashcards": [
   "Unsupported OS",
@@ -510,24 +510,24 @@ window.SkillAudit={
   "macos / linux \u00b7 Memento app \u00b7 terminal"
  ],
  "property-listings": [
-  "External setup",
+  "Web lookup",
   "",
-  "Listings data and desktop cards"
+  "Search once using the configured provider. No monitoring, alerts or purchases."
  ],
  "shop": [
-  "External setup",
+  "API key",
   "",
-  "Shopify CLI and account \u00b7 commands = curl, node"
+  "Search products by keyword using the Shopify Admin API."
  ],
  "siyuan": [
-  "External setup",
+  "Local service",
   "",
-  "SiYuan API \u00b7 env_vars = SIYUAN_TOKEN \u00b7 commands = curl, jq \u00b7 name = SIYUAN_TOKEN \u00b7 prompt = SiYuan API token \u00b7 help = Settings > About in SiYuan desktop app \u00b7 name = SIYUAN_URL \u00b7 prompt = SiYuan instance URL (default http://127.0.0.1:6806) \u00b7 required_for = remote instances"
+  "Search local SiYuan blocks through port 6806. Local API token required."
  ],
  "telephony": [
-  "External setup",
+  "API key",
   "",
-  "Twilio or voice provider account"
+  "List Twilio phone numbers only. No messages or outbound calls."
  ],
  "bioinformatics": [
   "Review only",
@@ -535,9 +535,9 @@ window.SkillAudit={
   "linux / macos \u00b7 Specialist review required. Automatic setup disabled"
  ],
  "blogwatcher": [
-  "External setup",
+  "Local file",
   "",
-  "Feed subscriptions \u00b7 commands = blogwatcher-cli"
+  "Read an RSS, Atom or JSON Feed file. One-time import only."
  ],
  "darwinian-evolver": [
   "Unsupported OS",
@@ -555,14 +555,14 @@ window.SkillAudit={
   "Specialist review required. Automatic setup disabled"
  ],
  "gitnexus-explorer": [
-  "External setup",
+  "Local file",
   "",
-  "GitNexus, Node and indexed project"
+  "Extract imports and dependency edges from selected JS, TS, Python or Go files. No GitNexus server."
  ],
  "llm-wiki": [
-  "External setup",
+  "Local file",
   "",
-  "Markdown vault, optional Obsidian CLI"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "osint-investigation": [
   "Review only",
@@ -570,9 +570,9 @@ window.SkillAudit={
   "Specialist review required. Automatic setup disabled"
  ],
  "parallel-cli": [
-  "External setup",
+  "API key",
   "",
-  "Parallel CLI and account"
+  "Search Parallel for a short keyword query."
  ],
  "qmd": [
   "Unsupported OS",
@@ -585,17 +585,17 @@ window.SkillAudit={
   "linux / macos \u00b7 semanticscholar \u00b7 arxiv \u00b7 habanero \u00b7 requests \u00b7 scipy \u00b7 numpy \u00b7 matplotlib \u00b7 SciencePlots \u00b7 terminal \u00b7 files"
  ],
  "rss-feeds": [
-  "External setup",
+  "Local file",
   "",
-  "Feed URL and HTTP client"
+  "Read an RSS, Atom or JSON Feed file. One-time import only."
  ],
  "scrapling": [
-  "External setup",
+  "Local file",
   "",
-  "Browser binaries for dynamic pages \u00b7 commands = scrapling, python"
+  "Extract text and headings from a saved HTML page. No live crawler."
  ],
  "1password": [
-  "External setup",
+  "Needs host",
   "",
   "1Password CLI and account"
  ],
@@ -625,24 +625,24 @@ window.SkillAudit={
   "linux / macos \u00b7 Specialist review required. Automatic setup disabled"
  ],
  "openhue": [
-  "External setup",
+  "Needs host",
   "",
   "Hue Bridge \u00b7 commands = openhue"
  ],
  "reddit-reading": [
-  "External setup",
+  "Public API",
   "",
-  "Reddit access for authenticated requests"
+  "Read public hot posts. Enter a subreddit name. Reddit may restrict access."
  ],
  "ast-grep": [
-  "External setup",
+  "Needs host",
   "",
   "ast-grep CLI"
  ],
  "code-wiki": [
-  "External setup",
+  "Local file",
   "",
-  "Repository file access and Mermaid viewer"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "grill-me": [
   "Draft",
@@ -655,12 +655,12 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "inspecting-hermes-desktop-dom": [
-  "External setup",
+  "Needs host",
   "",
   "Hermes Desktop and developer tools"
  ],
  "node-inspect-debugger": [
-  "External setup",
+  "Needs host",
   "",
   "Node inspector and local project"
  ],
@@ -675,37 +675,37 @@ window.SkillAudit={
   "linux / macos \u00b7 debugpy and target Python process"
  ],
  "rest-graphql-debug": [
-  "External setup",
+  "Local file",
   "",
-  "HTTP client and test API"
+  "Group errors in a supplied HAR by host, method and response status. No request replay."
  ],
  "subagent-driven-development": [
-  "External setup",
+  "Built in",
   "",
-  "Delegation API"
+  "Run the built-in sequential planner and review. No parallel workers."
  ],
  "cloudflare-temporary-deploy": [
-  "External setup",
+  "Needs host",
   "",
   "Wrangler and Cloudflare"
  ],
  "har-derived-api-client": [
-  "External setup",
+  "Local file",
   "",
-  "Browser and HAR capture"
+  "Summarize origins, HTTP methods and status codes in a local HAR. Does not import secrets or replay traffic."
  ],
  "page-agent": [
-  "External setup",
+  "Needs host",
   "",
   "Browser, page-agent and model provider"
  ],
  "publish-site": [
-  "External setup",
+  "Needs host",
   "",
   "Hosting account and deployment CLI"
  ],
  "scrollcraft": [
-  "External setup",
+  "Needs host",
   "",
   "Playwright and video provider"
  ],
@@ -730,44 +730,44 @@ window.SkillAudit={
   "macos \u00b7 Messages app \u00b7 commands = imsg"
  ],
  "claude-code": [
-  "External setup",
+  "API key",
   "",
-  "Claude Code CLI and provider"
+  "Anthropic API second opinion on your prompt only. No CLI, local files or terminal access."
  ],
  "codex": [
-  "External setup",
+  "API key",
   "",
-  "Codex CLI and provider"
+  "OpenAI API second opinion on your prompt only. No CLI, local files or terminal access."
  ],
  "computer-use": [
-  "External setup",
+  "Needs host",
   "",
   "Desktop control permissions"
  ],
  "hermes-agent": [
-  "External setup",
+  "Built in",
   "",
-  "Full Hermes CLI for configuration"
+  "Run a task through the bundled Hermes runtime without shell access."
  ],
  "architecture-diagram": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML and SVG viewer"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "ascii-video": [
-  "External setup",
+  "Local file",
   "",
-  "FFmpeg, fonts and video input"
+  "Convert a short browser-decodable video to a local animated ASCII preview. No audio export."
  ],
  "baoyu-infographic": [
-  "External setup",
+  "API key",
   "",
-  "Image provider"
+  "Generate one PNG with the OpenAI Image API. Credits required."
  ],
  "claude-design": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML viewer"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "humanizer": [
   "Draft",
@@ -775,19 +775,19 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "manim-video": [
-  "External setup",
+  "Needs host",
   "",
   "Manim CE, FFmpeg and optional LaTeX"
  ],
  "p5js": [
-  "External setup",
+  "Local draft",
   "",
-  "p5.js and browser"
+  "Save a sketch.js draft. Review before running with p5.js."
  ],
  "popular-web-designs": [
-  "External setup",
+  "Local draft",
   "",
-  "HTML viewer"
+  "Create and preview a static HTML draft. No scripts, network, deployment or live refresh."
  ],
  "songwriting-and-ai-music": [
   "Draft",
@@ -795,29 +795,29 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "sdlc-review": [
-  "External setup",
+  "Local file",
   "",
-  "Kanban access for handoffs \u00b7 kanban"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "email-inbox-triage": [
-  "External setup",
+  "Sign in",
   "",
-  "Mail account for live threads"
+  "Read up to five Gmail inbox snippets by query. Google desktop OAuth setup or access token required."
  ],
  "himalaya": [
-  "External setup",
+  "Local file",
   "",
-  "Mail account \u00b7 commands = himalaya"
+  "Read a local plain-text EML file. No IMAP setup or sending."
  ],
  "youtube-content": [
-  "External setup",
+  "API key",
   "",
-  "Transcript service or yt-dlp"
+  "Search video titles and descriptions by keyword. Does not fetch transcripts."
  ],
  "obsidian": [
-  "External setup",
+  "Local file",
   "",
-  "Obsidian vault"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "document-to-action-items": [
   "Draft",
@@ -825,9 +825,9 @@ window.SkillAudit={
   "Local model and supplied text"
  ],
  "maps": [
-  "External setup",
+  "Public API",
   "",
-  "OpenStreetMap and routing services \u00b7 terminal"
+  "Look up coordinates with Open-Meteo. Enter a place name."
  ],
  "meeting-action-items": [
   "Draft",
@@ -845,14 +845,14 @@ window.SkillAudit={
   "ReportLab for PDF creation. OCR and editing are separate"
  ],
  "product-price-monitor": [
-  "External setup",
+  "Web lookup",
   "",
-  "Search and scheduling"
+  "Search once using the configured provider. No monitoring, alerts or purchases."
  ],
  "teams-meeting-pipeline": [
-  "External setup",
+  "API key",
   "",
-  "Microsoft Graph credentials \u00b7 env_vars = MSGRAPH_TENANT_ID, MSGRAPH_CLIENT_ID, MSGRAPH_CLIENT_SECRET \u00b7 commands = hermes"
+  "List Teams meetings in your Outlook calendar over the next 7 days. No transcript download."
  ],
  "weekly-review-planning": [
   "Draft",
@@ -865,9 +865,9 @@ window.SkillAudit={
   "arXiv public API"
  ],
  "competitor-news-monitor": [
-  "External setup",
+  "Web lookup",
   "",
-  "Search and scheduling"
+  "Search once using the configured provider. No monitoring, alerts or purchases."
  ],
  "grounded-citations": [
   "Search",
@@ -880,47 +880,47 @@ window.SkillAudit={
   "linux / macos \u00b7 X API credentials \u00b7 commands = xurl"
  ],
  "codebase-inspection": [
-  "External setup",
+  "Local file",
   "",
-  "commands = pygount"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "dogfood": [
-  "External setup",
+  "Local file",
   "",
-  "Browser automation and authorized test site"
+  "Check labels, image alt text and duplicate IDs in a saved HTML page. Does not automate the live site."
  ],
  "github": [
-  "External setup",
+  "Public API",
   "",
-  "GitHub CLI and login for private actions"
+  "Read a public repository by owner/repo. Optional GitHub token for a private repo."
  ],
  "requesting-code-review": [
-  "External setup",
+  "Local file",
   "",
-  "Git, linters and project tests"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "simplify-code": [
-  "External setup",
+  "Local file",
   "",
-  "Agent delegation and project tests"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "spike": [
-  "External setup",
+  "Local file",
   "",
-  "Project-specific compiler and tests"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "systematic-debugging": [
-  "External setup",
+  "Local file",
   "",
-  "Logs and project test runner for verification"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "test-driven-development": [
-  "External setup",
+  "Local file",
   "",
-  "Project test runner"
+  "Choose source files or notes for a local review with line counts and excerpts. No writes or test execution."
  ],
  "blocked-page-recovery": [
-  "External setup",
+  "Needs host",
   "",
   "Alternate retrieval service"
  ]

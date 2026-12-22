@@ -187,6 +187,8 @@ func toolsAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		switch r.URL.Path {
+		case "/tools/provider":
+			result, e = runProvider(ctx, req.Name, req.Query, req.Token, req.Service)
 		case "/tools/codex":
 			e = register(codexPath(), exe, req.Name == "remove")
 		case "/tools/install":

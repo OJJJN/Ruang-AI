@@ -6,12 +6,12 @@ Var Available
 !define MUI_ICON "assets\ruang.ico"
 !define MUI_UNICON "assets\ruang.ico"
 Name "Ruang AI"
-OutFile "RuangAI-Setup-0.4.0-beta.3.exe"
+OutFile "RuangAI-Setup-0.4.0-beta.4.exe"
 InstallDir "$LOCALAPPDATA\Programs\RuangAI"
 RequestExecutionLevel user
 SetCompressor zlib
 ShowInstDetails show
-!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.4.0-beta.3 for Windows"
+!define MUI_WELCOMEPAGE_TITLE "Ruang AI 0.4.0-beta.4 for Windows"
 !define MUI_WELCOMEPAGE_TEXT "Storage check passed. $Available MiB available in your user profile. Setup requires ${REQUIRED_MB} MiB free, including temporary files and reserve.$\r$\n$\r$\nIncludes Python, uv, Hermes, 185 skill guides, Node.js and MCP helpers. Running copies will close.$\r$\n$\r$\nChoose your models after setup. Ollama and model downloads require internet and additional storage."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -89,6 +89,7 @@ Section
  File "Guide.txt"
  File "ARCHITECTURE.md"
  File "SKILLS.md"
+ File "EXTERNAL.md"
  File "Go-LICENSE.txt"
  File "HERMES-LICENSE.txt"
  File "HERMES.md"
@@ -98,7 +99,7 @@ Section
  CreateShortCut "$SMPROGRAMS\Ruang AI.lnk" "$INSTDIR\RuangAI.exe" "" "$INSTDIR\RuangAI.exe" 0
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayName" "Ruang AI"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayIcon" '"$INSTDIR\RuangAI.exe",0'
- WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.4.0-beta.3"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "DisplayVersion" "0.4.0-beta.4"
  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\RuangAI" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
@@ -111,6 +112,7 @@ Section "Uninstall"
  Delete "$INSTDIR\Guide.txt"
  Delete "$INSTDIR\ARCHITECTURE.md"
  Delete "$INSTDIR\SKILLS.md"
+ Delete "$INSTDIR\EXTERNAL.md"
  Delete "$INSTDIR\Go-LICENSE.txt"
  Delete "$INSTDIR\HERMES-LICENSE.txt"
  Delete "$INSTDIR\HERMES.md"
