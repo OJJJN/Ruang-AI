@@ -121,9 +121,9 @@ func searx(ctx context.Context, base, q string) ([]Source, error) {
 }
 func toolsAPI(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		ID, Name, Service, Dir, URL, Token, Query string
-		Args, Result                              obj
-		Confirm                                   bool
+		ID, Name, Service, Dir, URL, Token, Query, Locale, Profile string
+		Args, Result                                               obj
+		Confirm                                                    bool
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20)).Decode(&req) != nil {
 		http.Error(w, "Invalid input", 400)
@@ -135,6 +135,12 @@ func toolsAPI(w http.ResponseWriter, r *http.Request) {
 	var e error
 	exe, _ := os.Executable()
 	switch r.URL.Path {
+	case "/tools/search":
+		if !req.Confirm {
+			http.Error(w, "Search permission required", 400)
+			return
+		}
+		result = firstSearch(ctx, req.Query, req.Locale, req.Name, req.URL, req.Profile)
 	case "/tools/skills":
 		result = skillState()
 	case "/tools/prepare", "/tools/export", "/tools/remove":

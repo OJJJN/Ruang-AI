@@ -4,11 +4,15 @@
 
 Ruang AI runs local models through Ollama on Windows. You can switch between a small model for everyday questions and a larger one for code reviews or a folder of documents. Each project keeps its own chats, notes, and sources.
 
-[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.4) · [Hermes credits](HERMES.md)
+[Windows releases](https://github.com/OJJJN/Ruang-AI/releases) · [Latest beta](https://github.com/OJJJN/Ruang-AI/releases/tag/v0.4.0-beta.5) · [Hermes credits](HERMES.md)
 
 Choose the **RuangAI-Windows** ZIP under Assets. The two source archives contain code. The app and installer use English. Verify the ZIP against the attached `.sha256` file; `SHA256.txt` inside the ZIP covers the installer.
 
-## 0.4.0 beta 4
+## 0.4.0 beta 5
+
+**Web on** searches before each chat task, including writing, coding and Agent Mode. On first use, choose Continue to allow automatic queries or Cancel to work offline. Your preference survives new chats and restarts in this browser profile. No slash command or API key is needed. The bundled Hermes DDGS provider runs before plugins and model generation. If it cannot find a match, Ruang AI tries its built-in search. Custom SearXNG queries stay on that route. Paper searches use Crossref or arXiv.
+
+When search finds no relevant evidence, regular chat can still answer locally. Follow source links to verify important claims.
 
 [All 112 external guides](EXTERNAL.md) now list their exact scope. 75 have a specific action such as reading a file, drafting a document or querying an API. 37 still require another host. A draft does not change your account or run the original workflow.
 
@@ -25,8 +29,8 @@ The full installer includes Python, uv, Node.js, Hermes Agent, the 185 indexed g
 **Upgrading from beta 1 or earlier?** Download and run the installer directly. The old updater cannot handle packages over 64 MiB. Quit any active helpers first.
 
 - Turn on **Think** to see a collapsible, timed panel when a local model streams thinking events.
-- In **Plugins**, connect Codex, read a Figma frame, configure SearXNG or start a browser, document or code helper. Select **Copy MCP JSON** for another compatible client. Each external request needs approval in Ruang AI.
-- Try the bundled Hermes runtime with `/hermes Summarize these notes`. For web research use `/hermes web` followed by your question. Choose a model that handles tool calls.
+- In **Plugins**, connect Codex, read a Figma frame, configure SearXNG or start a browser, document or code helper. Select **Copy MCP JSON** for another compatible client. Plugin actions require confirmation.
+- Try the bundled Hermes runtime with `/hermes Summarize these notes`. For additional agent-directed searches use `/hermes web` followed by your question. Choose a model that handles tool calls.
 - Open **Skills → Hermes → Use skill** or type the slash command directly. **Review & customize** saves a personal version. You can also import a private SKILL.md from disk. Long instructions may exceed your model's context.
 
 See [Architecture and permissions](ARCHITECTURE.md) for setup details, memory limits, supported tools and data flows.
@@ -76,7 +80,7 @@ The Hermes index covers 185 guides. Saving a guide imports text instructions. To
 ## Data and connections
 
 - Chats, document excerpts, skills, and memory live in your browser profile without extra encryption. Export important chats before clearing site data. Global memory is shared across projects.
-- Questions about current events, weather, prices, or similar topics can trigger a web search even when the Web button is off. Up to 200 characters of the question may leave the device. Keep private data out of search queries and scheduled prompts.
+- Automatic queries can include up to 200 characters of the first line of the current task, including scheduled prompts. Search providers and pages can receive requests. History, memory, attachment contents and plugin outputs are excluded from automatic queries. Filters cannot detect all private data. Turn Web off before entering sensitive information. Local controls like /help never search. Explicit agent and plugin requests have separate permissions.
 - Scheduled prompts run while the window is open. A missed run can fire when you reopen it.
 - MCP, Gmail read-only access, and ElevenLabs are optional. Bring your own credentials.
 

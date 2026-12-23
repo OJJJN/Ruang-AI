@@ -1,6 +1,8 @@
-# Ruang AI 0.4.0 beta 4
+# Ruang AI 0.4.0 beta 5
 
 The Windows executable serves the UI on `127.0.0.1:17843`. With `--mcp` it runs a separate stdio server for an external client. The desktop process must stay open.
+
+The desktop composer calls /tools/search before plugins and /chat when Web is enabled. A single bounded worker uses Hermes 1.0.8’s DDGS adapter. The app ranks sources and passes results to /chat without a second search. The automatic lookup is separate from the optional Hermes agent. Eco, Balanced and Performance return up to 3, 5 and 8 sources. Custom SearXNG requests never fall back to a different provider.
 
 ## Model requests
 

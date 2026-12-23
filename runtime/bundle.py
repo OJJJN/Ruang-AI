@@ -42,7 +42,7 @@ def package():
     deps=tomllib.loads((src/"pyproject.toml").read_text("utf-8"))["project"]["dependencies"]
     req=dest/"hermes-requirements.txt"
     req.write_text("\n".join(deps),encoding="utf-8")
-    for folder, packages in [("core",["-r",req]),("helpers",["markitdown-mcp==0.0.1a9","serena-agent==2.1.0"]),("uv-dist",["uv==0.13.15"])]:
+    for folder, packages in [("core",["-r",req,"ddgs==9.16.1"]),("helpers",["markitdown-mcp==0.0.1a9","serena-agent==2.1.0"]),("uv-dist",["uv==0.13.15"])]:
         run(["uv","pip","install","--python",py,"--target",dest/folder,*packages])
     uvname="uv.exe" if windows else "uv"
     shutil.copy2(next(p for p in (dest/"uv-dist").rglob(uvname) if p.is_file()),dest/uvname)
@@ -51,7 +51,7 @@ def package():
         if binary.is_file() and binary.name in {uvname,"uvx.exe","uvx"}:
             binary.unlink()
     (src.parent/"verified").write_text("1.0.8")
-    for kind,code in [("core","from run_agent import AIAgent"),("helpers","from markitdown_mcp.__main__ import main;from serena.cli import top_level")]:
+    for kind,code in [("core","from run_agent import AIAgent;import ddgs;from plugins.web.ddgs.provider import _run_ddgs_search"),("helpers","from markitdown_mcp.__main__ import main;from serena.cli import top_level")]:
         run([py,"-I","-B","-c","import sys,site;site.addsitedir(sys.argv[1]);sys.path.insert(0,sys.argv[2]);"+code,dest/kind,src],env={**os.environ,"HERMES_HOME":str(root.parent/"test-hermes-home")})
     (dest/".ruang-bundle").write_text("1")
     size=0

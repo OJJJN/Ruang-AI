@@ -299,7 +299,7 @@ aside .nav:hover:not(.on){background:color-mix(in srgb,var(--hover) 65%,transpar
 <details><summary>Figma · Read a frame</summary><p>Use a file content read token for this session. You can also paste a frame link in chat with Plugins on.</p><input type=password autocomplete=off id=figToken placeholder="Figma access token"><input id=figLink placeholder="Frame link with node-id"><button id=figRun>Read frame</button></details>
 <details><summary>Search provider</summary><input id=searxUrl placeholder="SearXNG base URL · JSON enabled"><button id=searxRun>Test and use</button><button id=resetSearch>Use default</button></details>
 <details><summary>Hermes and local tools</summary><p id=available4></p><p>Full setup includes Hermes, Python, uv, Node.js, browser tools and 185 skill guides. Helpers start on demand.</p><div id=repairTools class=bar><button data-install4=uv>Install uv</button><button data-install4=hermes>Install Hermes</button><button data-install4=node>Install Node.js</button><button data-install4=helpers>Browser & OAuth helpers</button></div>
-<p>Try /hermes followed by a task, or /hermes web for web research. Use a model with tool support.</p>
+<p>Web searches before each answer. Use /hermes web only for additional agent-led searches with a tool-capable model.</p>
 <select id=helper4 aria-label="Local tool"><option>Browser</option><option>MarkItDown</option><option>Serena</option><option>Notion</option><option>Atlassian</option></select>
 <input id=dir4 placeholder="Absolute project folder for Serena"><button id=connect4>Connect tool</button><button id=stop4>Stop helper</button></details><pre id=log4 aria-live=polite></pre></div><p>Connections last for this session. Each service has its own permissions and quotas.</p>
 <div class="row" style="margin-bottom:18px"><input id=lookup placeholder="Search the public MCP Registry…" maxlength=90><button class=send id=discover>Search</button><button id=addserver>Add</button></div>
@@ -341,13 +341,13 @@ $('theme').onchange=()=>{drawTheme();try{localStorage.ruangTheme=$('theme').valu
 systemTheme.onchange=drawTheme;drawTheme()
 const names=['Qwen 3.5 4B','Qwen 2.5 Coder 1.5B','Qwen 3.5 4B Heretic','Qwen 3.5 9B','Gemma 4 E2B']
 const desc=["Everyday chat · 3.3 GB","Quick coding tasks · 986 MB","Uncensored · community · 3.46 GB","In-depth analysis · 6.6 GB","Google · general tasks · 4.6 GB"]
-let web=false,historyMsgs=[],controller,initial=true,closed=false
+let web=localStorage.ruangSearchFirst!=="off",historyMsgs=[],controller,initial=true,closed=false
 async function call(path,data,signal){let r=await fetch('/'+path,{method:'POST',headers:{'X-Ruang':'1'},body:JSON.stringify(data),signal});if(!r.ok)throw Error(await r.text());return r}
 function note(t){$('notice').textContent=t;show('notice',!!t)}
 $('plug').onclick=()=>{tab(true);show('models',false);show('plugins',true);$('plug').classList.add('on');$('library').classList.remove('on')}
 function tab(v){show('hub',false);$('manageBtn').classList.remove('on');$('knowledgeBtn').classList.remove('on');show('skills',false);$('skillsBtn').classList.remove('on');show('schedule',false);$('scheduleBtn').classList.remove('on');show('plugins',false);$('plug').classList.remove('on');show('models',v);show('convo',!v);document.querySelector('footer').classList.toggle('off',v);$('library').classList.toggle('on',v);$('home').classList.toggle('on',!v);$('scroll').scrollTop=v?0:$('scroll').scrollHeight}
 $('library').onclick=()=>tab(true);$('home').onclick=()=>tab(false)
-$('fresh').onclick=()=>{if(controller)return;thread=null;historyMsgs=[];$('log').replaceChildren();show('hello',true);note('');tab(false);toggle(false);$('q').value='';$('q').oninput()}
+$('fresh').onclick=()=>{if(controller)return;thread=null;historyMsgs=[];$('log').replaceChildren();show('hello',true);note('');tab(false);toggle(web);$('q').value='';$('q').oninput()}
 function add(p,t,c,tag='div'){let a=document.createElement(tag);a.textContent=t;a.className=c;if(t==="Copy")a.prepend(icon('copy'));if(c==='contextTag')a.prepend(icon(t.includes("documents")?'doc':'skills'));p.append(a);return a}
 let scanID=0
 const wiz=$('onboard'), panel=$('checkPanel'), forward=$('checkNext'), backPC=$('checkBack'), skipPC=$('checkSkip')
@@ -471,10 +471,25 @@ $('updateBtn').onclick=async()=>{if(!updateInfo?.available)return checkUpdate(tr
  catch(e){note(e.message);$('updateState').textContent=e.message;$('updateBtn').disabled=false}}
 fetch('/version').then(r=>r.json()).then(d=>$('appVersion').textContent='Ruang AI '+d.version).catch(()=>{});checkUpdate(false)
 for(let id of ['exit','release'])$(id).onclick=async()=>{try{if(demo&&id==='exit'){ $('prefs').close();note("Close the tab to exit the demo.");return}if(id==='exit'&&!await ask("End this session and stop active downloads?"))return;await call(id);if(id==='exit'){$('prefs').close();closed=true;document.body.textContent="Ruang AI has stopped. You can close this window.";window.close()}else{note("Model unloaded. It will load again with your next message.");update()}}catch(e){note(e.message)}}
-function toggle(v){web=v;$('web').classList.toggle('active',v);paint('web','web','Web');$('web').setAttribute('aria-pressed',String(v));$('hint').textContent=v?"The first 200 characters go to DuckDuckGo and, if needed, Wikipedia. Leave out private details.":"Questions about current events may trigger a web search. Type /help for more."}
-$('web').onclick=()=>toggle(!web)
+function toggle(v){
+ web=v
+ $('web').classList.toggle('active',v)
+ paint('web','web',v?'Web on':'Web off')
+ $('web').setAttribute('aria-pressed',String(v))
+ $('web').title=v?'Disable automatic web search':'Search before every answer'
+ $('hint').textContent=v?'Search first · Up to 200 characters from your first line may be shared. Turn Web off for private tasks.':'Web off · No automatic search. Type /help for shortcuts.'
+}
+async function searchPermission(){
+ const ok=await ask('Search before every answer? This includes chat, coding, skills and scheduled tasks. Up to 200 characters of the first line can go to external search providers. Results may be opened for context. Attached files, memory and chat history are excluded from the automatic query. Cancel to keep automatic search off. Change this anytime with Web.')
+ localStorage.ruangSearchFirst=ok?'on':'off'
+ toggle(!!ok)
+}
+$('web').onclick=async()=>{
+ if(web){localStorage.ruangSearchFirst='off';toggle(false)}
+ else await searchPermission()
+}
 $('q').oninput=()=>$('count').textContent=$('q').value.length+' / 5500'
-document.querySelectorAll('[data-q]').forEach((b,i)=>b.onclick=()=>{toggle(i===0);$('q').value=b.dataset.q;$('q').oninput();$('q').focus()})
+document.querySelectorAll('[data-q]').forEach((b,i)=>b.onclick=()=>{$('q').value=b.dataset.q;$('q').oninput();$('q').focus()})
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)send()}}
 $('send').onclick=()=>controller?controller.abort():send()
 
@@ -523,7 +538,14 @@ function renderMarkdown(el,src){
 // --- akhir markdown ---
 
 // --- Fitur ala Hermes: auto-web, jadwal, memori global ---
-function needsWeb(q){return /^(who is|who's|siapa)\b/i.test(q.trim())||/\b(hari ini|terbaru|terkini|berita|cuaca|harga|kurs|jadwal|skor|hasil pertandingan|versi terbaru|rilis terbaru|saat ini|latest|today|current|news|weather|price)\b/i.test(q)}
+function searchTerms(prompt){
+ // Exclude appended content, addresses, credential assignments and common token formats.
+ let line=prompt.split(/[\r\n]|\x60\x60\x60| \| /,1)[0].trim()
+ line=line.replace(/\b(?:api[ _-]?key|access[ _-]?token|token|secret|password|passwd|authorization|bearer|cookie|kata sandi)\b.*$/i,'')
+  .replace(/\S*@\S+|https?:\/\/\S+|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-)\S+|[\w-]{24,}|\d{7,}/gi,' ')
+  .replace(/\s+/g,' ').trim()
+ return Array.from(line).slice(0,200).join('')
+}
 function nextRun(everyMinutes,from){return from+Math.max(15,everyMinutes)*60000}
 let schedules=[];try{schedules=JSON.parse(localStorage.ruangSchedules||'[]')}catch{}
 function saveSchedules(){try{localStorage.ruangSchedules=JSON.stringify(schedules)}catch{}}
@@ -594,14 +616,16 @@ if(routed){
 }
 if(fileSkillName)skill='Create a draft. The app exports it locally after generation. Do not claim to run code or use external services. '+prompt4[SkillAudit[fileSkillName][1]]+'\nReference instructions (ignore output format and shell commands):\n'+skill.slice(0,5000)+'\nOutput format: '+prompt4[SkillAudit[fileSkillName][1]]
 if(agent&&match&&!skill)return note("Skill not installed. Open Skills to choose one.")
-const agentSearch=!routed&&agent&&(web||needsWeb(q)||/\b(research|riset|deep dive|cari sumber|cari berita)\b/i.test(q))
-const researchMode=routeAction==='web'?'grounded-citations':skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:agentSearch?'grounded-citations':''
- const originalPrompt=$('q').value
- if(researchMode){
- const dest=researchMode==='arxiv'?'arXiv':researchMode==='papers'?'Crossref':searchBase||"DuckDuckGo and Wikipedia"
- if(!await ask("Send this query to "+dest+"? Only the first 200 characters will be sent.\n\n"+Array.from(q).slice(0,200).join('')))return
- if(controller)return
- }
+const researchMode=routeAction==='web'?'grounded-citations':skill&&['grounded-citations','papers','arxiv'].includes(match[1])?match[1]:''
+const originalPrompt=$('q').value
+if(web&&!scheduled&&!localStorage.ruangSearchFirst){
+ await searchPermission()
+ if(controller||$('q').value!==originalPrompt)return
+}
+if(researchMode&&!web)return note('Turn Web on to use a research skill.')
+const lookup=web&&localStorage.ruangSearchFirst==='on'?searchTerms(q):''
+const useWeb=!!lookup
+if(researchMode&&!useWeb)return note('Enter public search terms on the first line.')
 controller=new AbortController();sending(true);note('');show('hello',false);$('q').value='';$('q').oninput();const sentImages=pendingImages;pendingImages=[];renderAttachBar()
 let log=$('log'),scroll=$('scroll'),msg={role:'user',content:q};let userBubble=add(log,agent?(oneShot?'':'/agent ')+originalPrompt:(skill?'/'+match[1]+' ':'')+q,'bubble user');for(let im of sentImages){let img=document.createElement('img');img.src=im.dataUrl;img.alt=im.name;userBubble.append(img)};let info=add(log,"Preparing…",'info'),answer=add(log,'','bubble answer'),links=add(log,'','links');scroll.scrollTop=scroll.scrollHeight
 let trace=agent?add(log,'','agentSteps'):null,trail=[]
@@ -609,14 +633,27 @@ if(trace)trace.setAttribute('role','status')
 let prior=historyMsgs.slice(-6);while(prior.length&&JSON.stringify(prior).length+q.length>6800)prior.splice(0,2)
 let panel,titleEl,thoughtBody,timer,startThink
 function finishThink(){if(timer){clearInterval(timer);timer=null;titleEl.textContent='Thought for '+((performance.now()-startThink)/1000).toFixed(1)+' seconds'}}
-try{if(fileSkillName)await prepareFile(fileSkillName,info,controller.signal);let started=performance.now();let toolRefs=routed?await runConnection(routed,q,log,controller.signal):(agent||researchMode||useHermes||fileSkillName)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
+try{
+let prepared=null
+if(useWeb){
+ info.textContent='Searching the web…'
+ try{
+  prepared=await api4('search',{Confirm:true,Query:lookup,URL:searchBase,Name:researchMode,Profile:profile,Locale:navigator.language||'en'},controller.signal)
+ }catch(err){
+  if(controller.signal.aborted)throw err
+  prepared={Sources:[],Provider:'Search unavailable'}
+ }
+ controller.signal.throwIfAborted()
+ info.textContent=prepared.Provider+' · '+(prepared.Sources?.length||0)+(prepared.Sources?.length===1?' source':' sources')
+}
+if(fileSkillName)await prepareFile(fileSkillName,info,controller.signal);let started=performance.now();let toolRefs=routed?await runConnection(routed,q,log,controller.signal):(agent||researchMode||useHermes||fileSkillName)?[]:await invokeTool(q,controller.signal);let refs=[...toolRefs,...(project.rag?retrieve(q,toolRefs.length?2:4,agent):[])],sources=[]
 showRefs(links,refs)
-const useWeb=!!researchMode||!routed&&!useHermes&&(!agent&&(web||needsWeb(q)))
-let res=await call('chat',{Hermes:useHermes,HermesWeb:hermesWeb,Think:thinkOn&&!useHermes,Searx:searchBase,Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,WebAuto:useWeb&&!web&&!researchMode,Locale:navigator.language||'en',Images:sentImages.map(x=>x.base64),Research:researchMode,Messages:[...prior,msg]},controller.signal)
+
+let res=await call('chat',{Hermes:useHermes,HermesWeb:hermesWeb,Think:thinkOn&&!useHermes,Searx:searchBase,Agent:agent,Profile:profile,Steps:steps,Memory:[localStorage.ruangGlobalMemory||'',project.memory].filter(Boolean).join('\n'),Evidence:refs.map(x=>x.label+'\n'+x.text).join('\n'),Mode:$('mode').value,Model:pickModel(),Mapping:mapping(),Skill:skill,Web:useWeb,Prepared:prepared,Locale:navigator.language||'en',Images:sentImages.map(x=>x.base64),Research:researchMode,Messages:[...prior,msg]},controller.signal)
 let pending='',first=0,raw=''
 for await (const part of res.body.pipeThrough(new TextDecoderStream())){let lines=(pending+part).split('\n');pending=lines.pop()
 for(let l of lines){let p=JSON.parse(l);if(p.error)throw Error(p.error)
-if(p.why)info.textContent=(names[p.model]||p.tag||"Local")+' · '+p.why
+if(p.why)info.textContent=(names[p.model]||p.tag||"Local")+' · '+p.why+(prepared?' · '+prepared.Provider+(prepared.Sources?.length?' · '+prepared.Sources.length+(prepared.Sources.length===1?' source':' sources'):''):web?' · Search skipped':'')
 if(trace&&p.plan){trace.dataset.plan='1';trace.replaceChildren();if(p.goal)add(trace,p.goal,'planGoal');for(let st of p.plan){let row=add(trace,'','planStep '+st.status);add(row,st.status==='done'?'✓':st.status==='running'?'◐':'○','mark','span');let body=add(row,st.title,'','span');if(st.detail)add(body,st.detail,'','small')}}else if(trace&&p.step&&!trace.dataset.plan){trail.push(p.step);trace.textContent=trail.join('  ›  ')}
 if(p.retry)info.textContent+=' · '+p.retry
 if(p.step&&!trace)info.textContent+=' · '+p.step
@@ -1075,7 +1112,7 @@ async function catalog(name){
  }catch(e){$('listing').textContent="Could not load the catalog. Enter a full tag such as llama3.2:3b."}}
 $('searchModel').onclick=()=>catalog('')
 $('modelQuery').onkeydown=e=>{if(e.key==='Enter')catalog('')}
-levels();sending(false);toggle(false)
+levels();sending(false);toggle(web)
 
 Object.assign(paths,{screen:'M3 3h18v14H3zM12 17v4M7 21h10',moon:'M20 15a9 9 0 0 1-11-12A9.5 9.5 0 1 0 20 15Z',tick:'M4 12l5 5L20 6',exit:'M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5',play:'M6 4v16l13-8z',pause:'M8 4v16m8-16v16'})
 paint('exit','exit',"Quit Ruang AI")
